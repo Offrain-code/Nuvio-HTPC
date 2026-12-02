@@ -248,6 +248,7 @@ data class HomeCatalogSettingsUiState(
     val tvRowTransition: HomeTvRowTransition = HomeTvRowTransition.Off,
     val tvFullBackdropEnabled: Boolean = false,
     val tvAmbientBackgroundEnabled: Boolean = false,
+    val tvTwoRowsEnabled: Boolean = false,
     val randomPlayEnabled: Boolean = false,
     val randomPlayIncludeCollections: Boolean = false,
     val randomPlayCategories: Set<RandomPlayCategory> = RandomPlayCategory.entries.toSet(),
@@ -317,6 +318,8 @@ data class HomeCatalogSettingsUiState(
             append(tvFullBackdropEnabled)
             append('|')
             append(tvAmbientBackgroundEnabled)
+            append('|')
+            append(tvTwoRowsEnabled)
             append('|')
             append(randomPlayEnabled)
             append('|')
@@ -582,6 +585,7 @@ private data class StoredHomeCatalogSettingsPayload(
     val tvRowTransition: HomeTvRowTransition = HomeTvRowTransition.Off,
     val tvFullBackdropEnabled: Boolean = false,
     val tvAmbientBackgroundEnabled: Boolean = false,
+    val tvTwoRowsEnabled: Boolean = false,
     val randomPlayEnabled: Boolean = false,
     val randomPlayIncludeCollections: Boolean = false,
     val randomPlayCategories: Set<RandomPlayCategory> = RandomPlayCategory.entries.toSet(),
@@ -666,6 +670,7 @@ object HomeCatalogSettingsRepository {
     private var tvRowTransition = HomeTvRowTransition.Off
     private var tvFullBackdropEnabled = false
     private var tvAmbientBackgroundEnabled = false
+    private var tvTwoRowsEnabled = false
     private var randomPlayEnabled = false
     private var randomPlayIncludeCollections = false
     private var randomPlayCategories = RandomPlayCategory.entries.toSet()
@@ -726,6 +731,7 @@ object HomeCatalogSettingsRepository {
         tvRowTransition = HomeTvRowTransition.Off
         tvFullBackdropEnabled = false
         tvAmbientBackgroundEnabled = false
+        tvTwoRowsEnabled = false
         resetRandomPlaySettings()
         definitions = emptyList()
         collectionDefinitions = emptyList()
@@ -791,6 +797,7 @@ object HomeCatalogSettingsRepository {
         tvRowTransition = HomeTvRowTransition.Off
         tvFullBackdropEnabled = false
         tvAmbientBackgroundEnabled = false
+        tvTwoRowsEnabled = false
         resetRandomPlaySettings()
         _uiState.value = HomeCatalogSettingsUiState()
     }
@@ -1455,6 +1462,19 @@ object HomeCatalogSettingsRepository {
     }
 
     /**
+     * Whether TV Mode with landscape cards shows two rows at once: the focused row, and the next one
+     * below it, with the hero's text moved up into the room above. Stored regardless of the mode
+     * being on, same as [setTvFullBackdropEnabled].
+     */
+    fun setTvTwoRowsEnabled(enabled: Boolean) {
+        ensureLoaded()
+        if (tvTwoRowsEnabled == enabled) return
+        tvTwoRowsEnabled = enabled
+        publish()
+        persist()
+    }
+
+    /**
      * Whether hovering a poster opens the preview card, stored per display mode rather than
      * globally: the preview suits Basic, where the page is otherwise static, and fights the
      * Adaptive hero, which is already reacting to the row under the pointer. TV Mode has no
@@ -1649,6 +1669,7 @@ object HomeCatalogSettingsRepository {
         tvRowTransition = HomeTvRowTransition.Off
         tvFullBackdropEnabled = false
         tvAmbientBackgroundEnabled = false
+        tvTwoRowsEnabled = false
         resetRandomPlaySettings()
         preferences.clear()
         normalizePreferences()
@@ -1785,6 +1806,7 @@ object HomeCatalogSettingsRepository {
             tvRowTransition = parsedPayload.tvRowTransition
             tvFullBackdropEnabled = parsedPayload.tvFullBackdropEnabled
             tvAmbientBackgroundEnabled = parsedPayload.tvAmbientBackgroundEnabled
+            tvTwoRowsEnabled = parsedPayload.tvTwoRowsEnabled
             randomPlayEnabled = parsedPayload.randomPlayEnabled
             randomPlayIncludeCollections = parsedPayload.randomPlayIncludeCollections
             randomPlayCategories = parsedPayload.randomPlayCategories
@@ -1978,6 +2000,7 @@ object HomeCatalogSettingsRepository {
             tvRowTransition = tvRowTransition,
             tvFullBackdropEnabled = tvFullBackdropEnabled,
             tvAmbientBackgroundEnabled = tvAmbientBackgroundEnabled,
+            tvTwoRowsEnabled = tvTwoRowsEnabled,
             randomPlayEnabled = randomPlayEnabled,
             randomPlayIncludeCollections = randomPlayIncludeCollections,
             randomPlayCategories = randomPlayCategories,
@@ -2096,6 +2119,7 @@ object HomeCatalogSettingsRepository {
                     tvRowDotsEnabled = tvRowDotsEnabled,
                     tvFullBackdropEnabled = tvFullBackdropEnabled,
                     tvAmbientBackgroundEnabled = tvAmbientBackgroundEnabled,
+                    tvTwoRowsEnabled = tvTwoRowsEnabled,
                     tvRowDotsAnchor = tvRowDotsAnchor,
                     tvRowTransition = tvRowTransition,
                     randomPlayEnabled = randomPlayEnabled,

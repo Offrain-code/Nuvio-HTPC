@@ -3723,6 +3723,9 @@
   <string name="settings_home_tv_full_backdrop_description">Lo sfondo occupa tutto lo schermo invece di sfumare sopra le locandine.</string>
   <string name="settings_home_tv_ambient_background">Sfondo ambientale</string>
   <string name="settings_home_tv_ambient_background_description">Tinge lo schermo con una sfumatura sfocata dello sfondo invece del nero.</string>
+    <string name="settings_home_tv_two_rows">Due righe</string>
+    <string name="settings_home_tv_two_rows_description">Mostra la riga successiva sotto quella selezionata e sposta in alto titolo, dettagli e cast.</string>
+    <string name="settings_home_tv_two_rows_needs_landscape">Richiede le schede orizzontali (Impostazioni &gt; Aspetto &gt; Modalità orizzontale per le locandine della riga).</string>
   <string name="settings_home_row_jump_dots">Puntini di salto riga</string>
   <string name="settings_home_row_jump_dots_description">Puntini cliccabili per navigare rapidamente.</string>
   <string name="settings_home_search_trailers">Trailer in Cerca</string>

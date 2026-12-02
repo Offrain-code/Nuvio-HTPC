@@ -3840,6 +3840,9 @@
     <string name="settings_home_tv_full_backdrop_description">De achtergrond vult het hele scherm in plaats van boven de posters weg te vagen.</string>
     <string name="settings_home_tv_ambient_background">Sfeerachtergrond</string>
     <string name="settings_home_tv_ambient_background_description">Kleurt het scherm met een vervaagde waas van de achtergrond in plaats van zwart.</string>
+    <string name="settings_home_tv_two_rows">Twee rijen</string>
+    <string name="settings_home_tv_two_rows_description">Toont de volgende rij onder de geselecteerde en schuift titel, details en cast omhoog.</string>
+    <string name="settings_home_tv_two_rows_needs_landscape">Vereist liggende kaarten (Instellingen &gt; Indeling &gt; Liggende posters).</string>
     <string name="settings_home_row_jump_dots">Rijsprongstippen</string>
     <string name="settings_home_row_jump_dots_description">Klikbare stippen om snel te navigeren.</string>
     <string name="settings_home_search_trailers">Trailers in Zoeken</string>

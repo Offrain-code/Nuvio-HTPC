@@ -3721,6 +3721,9 @@
     <string name="settings_home_tv_full_backdrop_description">Das Hintergrundbild füllt den ganzen Bildschirm, statt über den Postern auszublenden.</string>
     <string name="settings_home_tv_ambient_background">Ambient-Hintergrund</string>
     <string name="settings_home_tv_ambient_background_description">Färbt den Bildschirm mit einem verschwommenen Farbschleier des Hintergrundbilds statt mit Schwarz.</string>
+    <string name="settings_home_tv_two_rows">Zwei Reihen</string>
+    <string name="settings_home_tv_two_rows_description">Zeigt die nächste Reihe unter der ausgewählten und schiebt Titel, Details und Besetzung nach oben.</string>
+    <string name="settings_home_tv_two_rows_needs_landscape">Benötigt Querformat-Karten (Einstellungen &gt; Erscheinungsbild &gt; Querformat für Regalposter).</string>
     <string name="settings_home_row_jump_dots">Reihen-Sprungpunkte</string>
     <string name="settings_home_row_jump_dots_description">Anklickbare Punkte für schnelle Navigation.</string>
     <string name="settings_home_search_trailers">Trailer in der Suche</string>

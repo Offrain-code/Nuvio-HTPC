@@ -3721,6 +3721,9 @@
   <string name="settings_home_tv_full_backdrop_description">O fundo passa a ocupar o ecrã inteiro em vez de se esbater por cima dos pósteres.</string>
   <string name="settings_home_tv_ambient_background">Fundo ambiente</string>
   <string name="settings_home_tv_ambient_background_description">Tinge o ecrã com uma mancha desfocada do fundo em vez de preto.</string>
+    <string name="settings_home_tv_two_rows">Duas filas</string>
+    <string name="settings_home_tv_two_rows_description">Mostra a fila seguinte por baixo da selecionada e sobe o título, os detalhes e o elenco.</string>
+    <string name="settings_home_tv_two_rows_needs_landscape">Requer cartões horizontais (Definições &gt; Esquema &gt; Pósteres em modo horizontal).</string>
   <string name="settings_home_row_jump_dots">Pontos de salto de linha</string>
   <string name="settings_home_row_jump_dots_description">Pontos clicáveis para navegação rápida.</string>
   <string name="settings_home_search_trailers">Trailers na Pesquisa</string>

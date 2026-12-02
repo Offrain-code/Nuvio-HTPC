@@ -3731,6 +3731,9 @@
   <string name="settings_home_tv_full_backdrop_description">Tło zajmuje cały ekran zamiast zanikać nad plakatami.</string>
   <string name="settings_home_tv_ambient_background">Tło ambient</string>
   <string name="settings_home_tv_ambient_background_description">Zamiast czerni wypełnia ekran rozmytą poświatą tła.</string>
+    <string name="settings_home_tv_two_rows">Dwa rzędy</string>
+    <string name="settings_home_tv_two_rows_description">Pokazuje następny rząd pod wybranym i przesuwa tytuł, szczegóły i obsadę wyżej.</string>
+    <string name="settings_home_tv_two_rows_needs_landscape">Wymaga poziomych kart (Ustawienia &gt; Wygląd &gt; Tryb poziomy dla plakatów na półce).</string>
   <string name="settings_home_row_jump_dots">Kropki skoku do wiersza</string>
   <string name="settings_home_row_jump_dots_description">Klikalne kropki do szybkiej nawigacji.</string>
   <string name="settings_home_search_trailers">Zwiastuny w Wyszukiwaniu</string>

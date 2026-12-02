@@ -3731,6 +3731,9 @@
   <string name="settings_home_tv_full_backdrop_description">Pozadí zaplní celou obrazovku místo toho, aby se vytrácelo nad plakáty.</string>
   <string name="settings_home_tv_ambient_background">Ambientní pozadí</string>
   <string name="settings_home_tv_ambient_background_description">Místo černé obarví obrazovku rozmazaným závojem z pozadí.</string>
+    <string name="settings_home_tv_two_rows">Dva řádky</string>
+    <string name="settings_home_tv_two_rows_description">Zobrazí další řádek pod vybraným a posune název, údaje a obsazení výš.</string>
+    <string name="settings_home_tv_two_rows_needs_landscape">Vyžaduje karty na šířku (Nastavení &gt; Rozvržení &gt; Plakáty na šířku).</string>
   <string name="settings_home_row_jump_dots">Tečky pro přeskok řad</string>
   <string name="settings_home_row_jump_dots_description">Klikací tečky pro rychlou navigaci.</string>
   <string name="settings_home_search_trailers">Trailery ve Vyhledávání</string>

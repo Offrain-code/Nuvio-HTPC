@@ -2204,7 +2204,12 @@ private fun DesktopHomeHeroFrame(
                     placement = heroBadgePlacement,
                     immersiveMode = immersiveMode,
                     heroHeight = layout.heroHeight,
-                    immersiveBackdropHeight = immersiveBackdropHeight,
+                    // fork:tv-two-rows - at the shelf's edge, not the backdrop's portrait minimum: with
+                    // Two rows the shelf rises past that minimum and the badges landed in the first row.
+                    immersiveBackdropHeight = minOf(
+                        immersiveBackdropHeight,
+                        layout.heroHeight - immersiveContentBottomPadding + IMMERSIVE_HERO_LANDSCAPE_SHELF_OVERLAP,
+                    ),
                 ).graphicsLayer { alpha = 1f - heroFrost },
                 contentAlignment = heroBadgePlacement.heroDiscoveryMedalAlignment(),
             ) {
@@ -2705,6 +2710,16 @@ private fun DesktopHeroContentBlock(
                 item = item,
                 maxCount = 3,
             )
+            // Read before the logo: a stacked logo is centred over the genre line (fork:logo-weight).
+            val ageRating = item.ageRating?.trim()?.takeIf { it.isNotBlank() }
+            val genreParts = desktopHeroGenreParts(
+                item = item,
+                showExtendedMetadata = showExtendedMetadata,
+                showReleaseMetadata = showReleaseMetadata && !qualityBadgesEnabled,
+                includeAgeRating = false,
+            )
+            val genreRowShown = !item.heroMetadataPending && (genreParts.isNotEmpty() || ageRating != null)
+            var genreRowWidthPx by remember(item.type, item.id) { mutableIntStateOf(0) }
             val logoSlotModifier = if (immersiveBudget != null) {
                 // The weight hands the slot whatever the fixed rows leave; heightIn caps that at the
                 // natural slot height, and fillMaxHeight takes all of the capped room — without it
@@ -2782,6 +2797,15 @@ private fun DesktopHeroContentBlock(
                 // would drift with it. The margins are trimmed first (rememberHeroLogoModel), or
                 // a logo's baked-in padding would decide its position instead.
                 val logoAlignment = if (immersiveBudget != null) Alignment.BottomStart else Alignment.CenterStart
+                // fork:logo-weight - a stacked, near-square logo (Night of the Living Dead) is a narrow block at
+                // the left beside the wide one-line logos, so it is centred over the genre line (stackedHeroLogoBox).
+                // It keeps to the slot: growing past it ran into TV Mode's cast panel and off the top in Adaptive. Its shape is only known once loaded, so it is
+                // not drawn until then (nor, while the genre line is coming, before that line's width is known),
+                // and the shape is remembered by URL so the same title shows at once next time.
+                var logoAspect by remember(logoUrl) { mutableStateOf(HeroLogoAspects.get(logoUrl) ?: 0f) }
+                val stackedLogo = logoAspect > 0f && logoAspect < HERO_STACKED_LOGO_ASPECT
+                val logoWidthFraction = desktopHeroLogoWidthFraction(layout)
+                val logoBottomAligned = immersiveBudget != null
                 Box(
                     modifier = logoSlotModifier,
                     contentAlignment = logoAlignment,
@@ -2790,11 +2814,40 @@ private fun DesktopHeroContentBlock(
                         model = rememberHeroLogoModel(logoUrl),
                         contentDescription = item.name,
                         modifier = Modifier
-                            .fillMaxWidth(desktopHeroLogoWidthFraction(layout))
-                            .fillMaxHeight(),
+                            .graphicsLayer {
+                                alpha = if (logoAspect > 0f && (!stackedLogo || !genreRowShown || genreRowWidthPx > 0)) 1f else 0f
+                            }
+                            .then(
+                                if (stackedLogo) {
+                                    Modifier.layout { measurable, constraints ->
+                                        val box = stackedHeroLogoBox(
+                                            aspectRatio = logoAspect,
+                                            maxLogoWidth = constraints.maxWidth * logoWidthFraction,
+                                            slotHeight = constraints.maxHeight.toFloat(),
+                                            centreWidth = genreRowWidthPx.toFloat(),
+                                            bottomAligned = logoBottomAligned,
+                                        )
+                                        val placeable = measurable.measure(
+                                            Constraints.fixed(box.width.roundToInt().coerceAtLeast(1), box.height.roundToInt().coerceAtLeast(1)),
+                                        )
+                                        layout(constraints.maxWidth, constraints.maxHeight) {
+                                            placeable.place(box.x.roundToInt(), box.y.roundToInt())
+                                        }
+                                    }
+                                } else {
+                                    Modifier.fillMaxWidth(logoWidthFraction).fillMaxHeight()
+                                },
+                            ),
                         alignment = logoAlignment,
                         contentScale = ContentScale.Fit,
                         clipToBounds = false,
+                        onSuccess = { state ->
+                            val size = state.painter.intrinsicSize
+                            if (size.width > 0f && size.height > 0f) {
+                                logoAspect = size.width / size.height
+                                HeroLogoAspects.put(logoUrl, logoAspect)
+                            }
+                        },
                         onError = { state ->
                             heroImageLog.w(state.result.throwable) {
                                 "Hero logo failed; showing title: ${logoUrl.safeImageUrlForLog()}"
@@ -2864,16 +2917,10 @@ private fun DesktopHeroContentBlock(
             // overran the line on titles with three genres, a long release string and a quality set
             // beside them. With the badges off there is nothing to make room for, so the year and
             // runtime stay on the genre line and the footer disappears entirely.
-            val ageRating = item.ageRating?.trim()?.takeIf { it.isNotBlank() }
-            val genreParts = desktopHeroGenreParts(
-                item = item,
-                showExtendedMetadata = showExtendedMetadata,
-                showReleaseMetadata = showReleaseMetadata && !qualityBadgesEnabled,
-                includeAgeRating = false,
-            )
-            if (!item.heroMetadataPending && (genreParts.isNotEmpty() || ageRating != null)) {
+            if (genreRowShown) {
                 Spacer(modifier = Modifier.height(14.dp * sizeScale))
                 Row(
+                    modifier = Modifier.onSizeChanged { genreRowWidthPx = it.width },
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
@@ -3748,6 +3795,51 @@ internal fun desktopHeroLogoWidthFraction(layout: HomeHeroLayout): Float {
     // most of the growth, and a full-rate width bump would run a wide logo off the content column.
     val scaled = base * (1f + (layout.heroHeightScale - 1f) * 0.6f)
     return scaled.coerceIn(0.4f, 0.95f)
+}
+
+/** fork:logo-weight - where a stacked logo is drawn in its slot, in px. */
+internal data class HeroLogoBox(val x: Float, val y: Float, val width: Float, val height: Float)
+
+/** Logos narrower than this (width / height, trimmed) are "stacked" and get [stackedHeroLogoBox]. */
+internal const val HERO_STACKED_LOGO_ASPECT = 2f
+
+/**
+ * fork:logo-weight - a stacked logo of [aspectRatio] fitted to a slot [slotHeight] tall whose logos may be
+ * [maxLogoWidth] wide, centred over the first [centreWidth] px (the genre line), or at the start when that
+ * is unknown (0) or narrower than the logo. On the slot's bottom in TV Mode ([bottomAligned]), else centred
+ * in it, as the other logos are.
+ */
+internal fun stackedHeroLogoBox(
+    aspectRatio: Float,
+    maxLogoWidth: Float,
+    slotHeight: Float,
+    centreWidth: Float,
+    bottomAligned: Boolean,
+): HeroLogoBox {
+    var height = slotHeight
+    var width = height * aspectRatio
+    if (width > maxLogoWidth && maxLogoWidth > 0f) {
+        width = maxLogoWidth
+        height = width / aspectRatio
+    }
+    val x = if (centreWidth > width) (centreWidth - width) / 2f else 0f
+    val y = if (bottomAligned) slotHeight - height else (slotHeight - height) / 2f
+    return HeroLogoBox(x, y, width, height)
+}
+
+/** fork:logo-weight - logo shapes by URL, so a title seen before is laid out right on its first frame. */
+internal object HeroLogoAspects {
+    private const val MAX = 512
+    private val aspects = LinkedHashMap<String, Float>()
+
+    fun get(url: String): Float? = synchronized(aspects) { aspects[url] }
+
+    fun put(url: String, aspect: Float) {
+        synchronized(aspects) {
+            aspects[url] = aspect
+            if (aspects.size > MAX) aspects.remove(aspects.keys.first())
+        }
+    }
 }
 
 internal fun desktopHeroLogoSlotHeight(layout: HomeHeroLayout): Dp {

@@ -3725,6 +3725,9 @@
     <string name="settings_home_tv_full_backdrop_description">Le fond passe en plein écran au lieu de s’estomper au-dessus des affiches.</string>
     <string name="settings_home_tv_ambient_background">Arrière-plan d’ambiance</string>
     <string name="settings_home_tv_ambient_background_description">Teinte l’écran d’un voile flouté du fond au lieu du noir.</string>
+    <string name="settings_home_tv_two_rows">Deux rangées</string>
+    <string name="settings_home_tv_two_rows_description">Affiche la rangée suivante sous celle sélectionnée et remonte le titre, les détails et la distribution.</string>
+    <string name="settings_home_tv_two_rows_needs_landscape">Nécessite les cartes paysage (Paramètres &gt; Apparence &gt; Affiches en mode paysage).</string>
     <string name="settings_home_row_jump_dots">Points de saut de rangée</string>
     <string name="settings_home_row_jump_dots_description">Points cliquables pour naviguer rapidement.</string>
     <string name="settings_home_search_trailers">Bandes-annonces dans la recherche</string>

@@ -3720,6 +3720,9 @@
   <string name="settings_home_tv_full_backdrop_description">Arka plan, posterlerin üstünde solmak yerine tam ekran olur.</string>
   <string name="settings_home_tv_ambient_background">Ortam arka planı</string>
   <string name="settings_home_tv_ambient_background_description">Ekranı siyah yerine arka planın bulanık bir renk yıkamasıyla renklendirir.</string>
+    <string name="settings_home_tv_two_rows">İki sıra</string>
+    <string name="settings_home_tv_two_rows_description">Seçili sıranın altında sonraki sırayı gösterir; başlığı, ayrıntıları ve oyuncuları yukarı taşır.</string>
+    <string name="settings_home_tv_two_rows_needs_landscape">Yatay kartlar gerekir (Ayarlar &gt; Görünüm &gt; Raf posterleri için yatay mod).</string>
   <string name="settings_home_row_jump_dots">Satır atlama noktaları</string>
   <string name="settings_home_row_jump_dots_description">Hızlı gezinme için tıklanabilir noktalar.</string>
   <string name="settings_home_search_trailers">Aramada fragmanlar</string>

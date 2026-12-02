@@ -3834,6 +3834,9 @@
     <string name="settings_home_tv_full_backdrop_description">背景画像がポスターの上でフェードせず、全画面になります。</string>
     <string name="settings_home_tv_ambient_background">アンビエント背景</string>
     <string name="settings_home_tv_ambient_background_description">黒の代わりに、背景画像をぼかした色合いで画面を染めます。</string>
+    <string name="settings_home_tv_two_rows">2列表示</string>
+    <string name="settings_home_tv_two_rows_description">選択中の列の下に次の列を表示し、タイトル・詳細・キャストを上に移動します。</string>
+    <string name="settings_home_tv_two_rows_needs_landscape">横長カードが必要です（設定 &gt; レイアウト &gt; 横向きポスター）。</string>
     <string name="settings_home_row_jump_dots">行ジャンプのドット</string>
     <string name="settings_home_row_jump_dots_description">すばやく移動するためのクリックできるドット。</string>
     <string name="settings_home_search_trailers">検索での予告編</string>

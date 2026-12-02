@@ -3718,6 +3718,9 @@
   <string name="settings_home_tv_full_backdrop_description">Latar belakang menjadi layar penuh, bukan memudar di atas poster.</string>
   <string name="settings_home_tv_ambient_background">Latar belakang ambient</string>
   <string name="settings_home_tv_ambient_background_description">Memberi rona pada layar dengan wash buram dari latar belakang, bukan warna hitam.</string>
+    <string name="settings_home_tv_two_rows">Dua baris</string>
+    <string name="settings_home_tv_two_rows_description">Menampilkan baris berikutnya di bawah baris yang dipilih dan menggeser judul, detail, dan pemeran ke atas.</string>
+    <string name="settings_home_tv_two_rows_needs_landscape">Memerlukan kartu lanskap (Pengaturan &gt; Tata Letak &gt; Poster Lanskap).</string>
   <string name="settings_home_row_jump_dots">Titik lompat baris</string>
   <string name="settings_home_row_jump_dots_description">Titik yang dapat diklik untuk navigasi cepat.</string>
   <string name="settings_home_search_trailers">Trailer di Pencarian</string>

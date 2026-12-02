@@ -3854,6 +3854,9 @@
     <string name="settings_home_tv_full_backdrop_description">Фон занимает весь экран, а не угасает над постерами.</string>
     <string name="settings_home_tv_ambient_background">Фон окружения</string>
     <string name="settings_home_tv_ambient_background_description">Подкрашивает экран размытой заливкой из фона вместо чёрного.</string>
+    <string name="settings_home_tv_two_rows">Два ряда</string>
+    <string name="settings_home_tv_two_rows_description">Показывает следующий ряд под выбранным и поднимает название, сведения и актёров выше.</string>
+    <string name="settings_home_tv_two_rows_needs_landscape">Нужны горизонтальные карточки (Настройки &gt; Макет &gt; Горизонтальные постеры).</string>
     <string name="settings_home_row_jump_dots">Точки перехода между строками</string>
     <string name="settings_home_row_jump_dots_description">Кликабельные точки для быстрой навигации.</string>
     <string name="settings_home_search_trailers">Трейлеры в поиске</string>

@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- **TV Mode: Two Rows** - Settings > Home screen > **Two rows** (TV Mode with Settings > Layout > Landscape posters on, off by default) shows the next row under the focused one, dimmed, and moves the title, details and cast up into the space above, with the discovery badges kept above the first row. The cards stay the same size. The lower row is a preview: clicking one of its cards opens it, while hovering it does not move the focus. Down moves the pair along one row.
+
+### Changed
+
+- **Clearer YouTube "Not A Bot" Message** - when a YouTube tab video won't open because YouTube asks to confirm you're not a bot, the message now says what to do. Signed out, it suggests signing in under Settings > YouTube account. Signed in and refused as the account too, it says the sign-in has probably expired (sign out and back in), and to check the PC's clock and time zone and try without a VPN if it keeps happening. Signed in otherwise, it says YouTube puts the check on the connection, not the account, and that it is common on VPNs, proxies and shared networks: a reporter's log showed a working sign-in (every feed loaded) on a connection YouTube was throttling, where the account retry only got "The page needs to be reloaded", which is no verdict on the sign-in. Other sign-in walls keep YouTube's own wording. Not yet tried.
+- **YouTube Videos Get Past The "Not A Bot" Check** - a YouTube tab video YouTube refuses with its bot check (common on a VPN) now goes on, when you click it, to the second resolver (InnerTubeX), which runs YouTube's own BotGuard check in a hidden Edge and asks with the token it gives, as the signed-in account where there is one. Only age-gated videos went that way before. Hovering a card does not start it. The retry as the account also now sends the visitor id youtube.com issues to the signed-in session (read from its page at most every half hour) instead of the anonymous session's; the mismatch is the likely reason that retry was answered "The page needs to be reloaded". A heavily flagged connection can still be refused. Not yet tried.
+- **Stacked Title Logos Are Centred** - a hero logo less than twice as wide as tall (Night of the Living Dead's four stacked lines) was a narrow block at the left next to the one-line logos. It is now centred over the genre line, at the same size as before. (Letting it grow upward was tried and dropped: it ran into the cast panel in TV Mode with Two rows and off the top of the screen in Adaptive.) It is drawn once its shape is known, so it no longer appears at one size and then changes, and its shape is remembered so the same title shows at once next time. Wide logos (Six Feet Under) are drawn as before. Not yet tried.
+- **One-Line Logos Preferred** - when TMDB has both a stacked logo and a one-line one in the same language (Night of the Living Dead has both), the one-line logo is picked, even if the stacked one has more votes. Language still comes first: a one-line logo in another language never replaces a stacked one in yours. Titles already cached keep their logo until the metadata cache refreshes (a day by default). Not yet tried.
+
 ## 1.17.1 - 2026-12-01
 
 ### Added

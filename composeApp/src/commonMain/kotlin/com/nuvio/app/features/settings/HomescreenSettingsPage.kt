@@ -302,6 +302,27 @@ internal fun LazyListScope.homescreenSettingsContent(
                             onCheckedChange = HomeCatalogSettingsRepository::setTvAmbientBackgroundEnabled,
                         )
                         SettingsGroupDivider(isTablet = isTablet)
+                        // Landscape cards only: two portrait rows would leave the hero no room.
+                        val landscapeCards = com.nuvio.app.core.ui.PosterCardStyleRepository.uiState
+                            .collectAsStateWithLifecycle().value.catalogLandscapeModeEnabled
+                        SettingsSwitchRow(
+                            title = stringResource(Res.string.settings_home_tv_two_rows),
+                            description = stringResource(
+                                if (landscapeCards) {
+                                    Res.string.settings_home_tv_two_rows_description
+                                } else {
+                                    Res.string.settings_home_tv_two_rows_needs_landscape
+                                },
+                            ),
+                            checked = homeSettings.tvTwoRowsEnabled,
+                            enabled = landscapeCards,
+                            isTablet = isTablet,
+                            modifier = Modifier.settingsScrollAnchor(
+                                SettingsScrollAnchor.searchKey("home-tv-two-rows"),
+                            ),
+                            onCheckedChange = HomeCatalogSettingsRepository::setTvTwoRowsEnabled,
+                        )
+                        SettingsGroupDivider(isTablet = isTablet)
                         SettingsSwitchRow(
                             title = stringResource(Res.string.settings_home_row_jump_dots),
                             description = stringResource(Res.string.settings_home_row_jump_dots_description),

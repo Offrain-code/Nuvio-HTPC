@@ -3834,6 +3834,9 @@
     <string name="settings_home_tv_full_backdrop_description">背景圖佔滿整個畫面，而不是在海報上方淡出。</string>
     <string name="settings_home_tv_ambient_background">氛圍背景</string>
     <string name="settings_home_tv_ambient_background_description">以模糊的背景圖色彩為畫面著色，取代純黑色。</string>
+    <string name="settings_home_tv_two_rows">兩列</string>
+    <string name="settings_home_tv_two_rows_description">在所選列下方顯示下一列，並將標題、詳情與演員上移。</string>
+    <string name="settings_home_tv_two_rows_needs_landscape">需要橫向卡片（設定 &gt; 版面配置 &gt; 橫向海報）。</string>
     <string name="settings_home_row_jump_dots">列跳轉圓點</string>
     <string name="settings_home_row_jump_dots_description">可點擊的圓點，用於快速導覽。</string>
     <string name="settings_home_search_trailers">搜尋中的預告片</string>

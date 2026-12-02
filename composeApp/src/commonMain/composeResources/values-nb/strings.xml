@@ -3721,6 +3721,9 @@
   <string name="settings_home_tv_full_backdrop_description">Bakgrunnen blir fullskjerm i stedet for å tone ut over plakatene.</string>
   <string name="settings_home_tv_ambient_background">Omgivelsesbakgrunn</string>
   <string name="settings_home_tv_ambient_background_description">Tonet skjermen med en uskarp fargetone fra bakgrunnen i stedet for svart.</string>
+    <string name="settings_home_tv_two_rows">To rader</string>
+    <string name="settings_home_tv_two_rows_description">Viser neste rad under den valgte og flytter tittel, detaljer og rollebesetning opp.</string>
+    <string name="settings_home_tv_two_rows_needs_landscape">Krever liggende kort (Innstillinger &gt; Utseende &gt; Landskapsplakater).</string>
   <string name="settings_home_row_jump_dots">Radhoppeprikker</string>
   <string name="settings_home_row_jump_dots_description">Klikkbare prikker for rask navigering.</string>
   <string name="settings_home_search_trailers">Trailere i Søk</string>

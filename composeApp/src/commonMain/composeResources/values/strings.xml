@@ -3872,6 +3872,9 @@
     <string name="settings_home_tv_full_backdrop_description">Backdrop becomes full screen rather than fading above posters.</string>
     <string name="settings_home_tv_ambient_background">Ambient background</string>
     <string name="settings_home_tv_ambient_background_description">Tints the screen with a blurred wash of the backdrop instead of black.</string>
+    <string name="settings_home_tv_two_rows">Two rows</string>
+    <string name="settings_home_tv_two_rows_description">Shows the next row under the focused one and moves the title, details and cast up to make room.</string>
+    <string name="settings_home_tv_two_rows_needs_landscape">Needs landscape posters (Settings &gt; Layout &gt; Landscape Posters).</string>
     <string name="settings_home_row_jump_dots">Row jump dots</string>
     <string name="settings_home_row_jump_dots_description">Clickable dots for quick navigation.</string>
     <string name="settings_home_search_trailers">Trailers in Search</string>

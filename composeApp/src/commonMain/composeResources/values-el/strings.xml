@@ -3721,6 +3721,9 @@
   <string name="settings_home_tv_full_backdrop_description">Το backdrop γίνεται πλήρους οθόνης αντί να σβήνει πάνω από τις αφίσες.</string>
   <string name="settings_home_tv_ambient_background">Ατμοσφαιρικό φόντο</string>
   <string name="settings_home_tv_ambient_background_description">Χρωματίζει την οθόνη με μια θολή απόχρωση του backdrop αντί για μαύρο.</string>
+    <string name="settings_home_tv_two_rows">Δύο σειρές</string>
+    <string name="settings_home_tv_two_rows_description">Δείχνει την επόμενη σειρά κάτω από την επιλεγμένη και μετακινεί τον τίτλο, τα στοιχεία και τους ηθοποιούς προς τα πάνω.</string>
+    <string name="settings_home_tv_two_rows_needs_landscape">Χρειάζεται οριζόντιες κάρτες (Ρυθμίσεις &gt; Εμφάνιση &gt; Λειτουργία οριζόντιας προβολής για αφίσες ραφιών).</string>
   <string name="settings_home_row_jump_dots">Τελείες μετάβασης γραμμής</string>
   <string name="settings_home_row_jump_dots_description">Τελείες με δυνατότητα κλικ για γρήγορη πλοήγηση.</string>
   <string name="settings_home_search_trailers">Τρέιλερ στην Αναζήτηση</string>
