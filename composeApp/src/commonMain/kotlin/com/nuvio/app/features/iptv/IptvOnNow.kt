@@ -463,8 +463,8 @@ class IptvWallModel(
             IptvWall.SOON -> soon.flatMap { bucket ->
                 rowsOf(bucket.label, null, 3, bucket.programmes.map { IptvWallItem.Programme(it, film = false) }.narrowed())
             }
-            IptvWall.SPORT -> rowsOf("Sport", sportNote, 2, sport.narrowed())
-            IptvWall.FILMS -> rowsOf("Films", filmNote, 3, films.narrowed())
+            IptvWall.SPORT -> rowsOf("Sport", sportNote, 4, sport.narrowed())
+            IptvWall.FILMS -> rowsOf("Films", filmNote, 6, films.narrowed())
             else -> buildList {
                 sport.narrowed().take(4).takeIf { it.isNotEmpty() }?.let { add(IptvWallRow("Live sport", sportNote, 4, it)) }
                 films.narrowed().take(3).takeIf { it.isNotEmpty() }?.let { add(IptvWallRow("Films", filmNote, 3, it)) }

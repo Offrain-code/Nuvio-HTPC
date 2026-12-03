@@ -630,25 +630,11 @@ private fun settingsSearchEntries(
             "A Live TV button in the sidebar and top bar.",
             "General",
         ),
-        // fork:live-tv-on-now
-        PlaybackSearchRow(
-            "iptv-on-now",
-            "On Now",
-            "Live TV opens on what is on: sport with scores, films, your usual channels. Merges copies of a channel and adds Start over.",
-            "General",
-        ),
         // fork:live-tv-decide
         PlaybackSearchRow(
             "iptv-decide",
             "Decide for me",
             "Three things, I have 25 minutes, Earlier today and Following: Live TV views that offer very little.",
-            "General",
-        ),
-        // fork:live-tv-stage
-        PlaybackSearchRow(
-            "iptv-stage",
-            "Live TV stage",
-            "Live TV as full-screen stages: Three things, Starting soon, I have N minutes, Tonight, Earlier today, Following, Just ask, Your 40.",
             "General",
         ),
         // fork:live-tv-polish

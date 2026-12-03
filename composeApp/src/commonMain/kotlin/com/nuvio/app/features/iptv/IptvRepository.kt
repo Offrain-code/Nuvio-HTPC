@@ -47,8 +47,8 @@ data class IptvSettings(
      */
     val tabEnabled: Boolean? = null,
     /**
-     * fork:live-tv-on-now - Settings > Live TV > On Now. The tab opens on what is on (sport with scores, films,
-     * the usual channels), copies of one channel become one row, and a programme can be started over.
+     * fork:live-tv-on-now - the old On Now switch. No longer read (fork:live-tv-consolidate: the stages took its
+     * views over); kept so stored settings still load.
      */
     val onNow: Boolean = true,
     /** fork:live-tv-on-now - when each channel was put on, newest last, for "Your channels" ([IptvUsuals]). */
@@ -73,7 +73,7 @@ data class IptvSettings(
     val shuffle: IptvShuffle = IptvShuffle(),
     /** fork:live-tv-decide - what is followed: programme titles, teams, "any Bond film". */
     val follows: List<String> = emptyList(),
-    /** fork:live-tv-stage - Live TV as full-screen stages; off by default. */
+    /** fork:live-tv-stage - the old Stage switch. No longer read: Live TV always opens on the stages. */
     val stage: Boolean = false,
     /** fork:live-tv-on-demand - offer a programme under way from the start through the add-ons (it asks first). */
     val onDemand: Boolean = true,
@@ -115,6 +115,8 @@ data class IptvSettings(
     val catchupResume: List<IptvCatchupResume> = emptyList(),
     /** fork:live-tv-sports-hub - Fix Channel: where the viewer says games and teams are on (see [IptvSportLinks]). */
     val sportLinks: List<IptvSportLink> = emptyList(),
+    /** fork:live-tv-sports-hub - the competitions the Sports page lists (LiveScoreCatalog keys); null = the ones Live Scores follows. */
+    val sportLeagues: Set<String>? = null,
 ) {
     /** Whether the Live TV entry belongs in the navigation. */
     val tabShown: Boolean
@@ -397,11 +399,6 @@ object IptvRepository {
         mutate { it.copy(doorHideScores = hidden) }
     }
 
-    fun setStage(enabled: Boolean) {
-        ensureLoaded()
-        mutate { it.copy(stage = enabled) }
-    }
-
     /** fork:live-tv-stage - keeps the last eight asks, the same line once. */
     fun rememberAsk(text: String, at: Long = System.currentTimeMillis()) {
         val clean = text.trim()
@@ -541,6 +538,12 @@ object IptvRepository {
         mutate { it.copy(sportLinks = IptvSportLinks.remove(it.sportLinks, link)) }
     }
 
+    /** fork:live-tv-sports-hub - the Sports page's competitions; null goes back to following Live Scores. */
+    fun setSportLeagues(keys: Set<String>?) {
+        ensureLoaded()
+        mutate { it.copy(sportLeagues = keys) }
+    }
+
     /** fork:live-tv-departure - takes the reminders that are due at [now] out of the list and returns them; late ones just go. */
     fun takeDueReminders(now: Long): List<IptvReminder> {
         ensureLoaded()
@@ -580,12 +583,6 @@ object IptvRepository {
     fun bringBackAll() {
         ensureLoaded()
         mutate { it.copy(never = emptyMap(), weeds = emptyMap()) }
-    }
-
-    /** fork:live-tv-on-now */
-    fun setOnNow(enabled: Boolean) {
-        ensureLoaded()
-        mutate { it.copy(onNow = enabled) }
     }
 
     /** fork:live-tv-on-now - stars or unstars a merged channel: any starred copy counts, and unstarring clears them all. */

@@ -49,7 +49,7 @@ object IptvLanguages {
     fun label(code: String): String = LABELS[code] ?: code
 
     private val COUNTRY: Map<String, String> = buildMap {
-        listOf("GB", "US", "CA", "AU", "NZ", "IE", "ZA", "JM", "TT", "NG", "KE", "GH", "SG").forEach { put(it, "en") }
+        listOf("GB", "UK", "US", "CA", "AU", "NZ", "IE", "ZA", "JM", "TT", "NG", "KE", "GH", "SG").forEach { put(it, "en") }
         listOf("ES", "MX", "AR", "CO", "CL", "PE", "VE", "EC", "UY", "PY", "BO", "CR", "PA", "DO", "GT", "HN", "SV", "NI", "PR", "CU").forEach { put(it, "es") }
         listOf("FR", "BE", "LU", "MC").forEach { put(it, "fr") }
         listOf("PT", "BR", "AO", "MZ").forEach { put(it, "pt") }
@@ -79,6 +79,7 @@ object IptvLanguages {
             "cinelatino", "cine latino", "cine mexicano", "pasiones", "sorpresa", "discovery familia", "nat geo mundo", "tr3s", "vme",
             "wapa", "multimedios", "caracol", "teleformula", "telemicro", "canal sur", "mega tv", "america teve", "vix", "las estrellas",
             "de pelicula", "tlnovelas", "bandamax", "telehit", "ritmoson", "htv", "nuestra tele", "ecuavisa", "teleamazonas",
+            "odisea", "canal decasa", "decasa",
         ),
         "fr" to phrases(
             "french", "francais", "francaise", "tva", "radio canada", "ici rdi", "ici tele", "tele quebec", "rds", "tfo", "noovo",
@@ -88,7 +89,8 @@ object IptvLanguages {
         "de" to phrases("german", "deutsch", "deutschland"),
         "it" to phrases("italian", "italiano", "italia", "rai", "mediaset"),
         "nl" to phrases("dutch", "nederlands"),
-        "pl" to phrases("polish", "polski", "polsat", "tvp"),
+        "pl" to phrases("polish", "polski", "polsat", "tvp", "eleven pl"),
+        "he" to phrases("hebrew", "israel", "yes sport"),
         "ru" to phrases("russian", "russkiy"),
         "tr" to phrases("turkish", "turk", "turkce"),
         "ar" to phrases("arabic", "arab", "mbc", "rotana", "osn arabic", "shahid"),
@@ -138,7 +140,8 @@ object IptvLanguages {
         channelName: String,
         categoryLanguage: String?,
         regionLanguage: String?,
-    ): String = named(stripCountry(channelName)) ?: categoryLanguage ?: regionLanguage ?: OTHER
+        epgLanguage: String? = null,
+    ): String = named(stripCountry(channelName)) ?: epgLanguage ?: categoryLanguage ?: regionLanguage ?: OTHER
 
     /** "US: ESPN" -> "ESPN", "|UK| BBC One" -> "BBC One": the country prefix is not a language ("ES" is Spain, here). */
     private fun stripCountry(name: String): String = COUNTRY_PREFIX.replace(name, "")
