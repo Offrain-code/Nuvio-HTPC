@@ -261,14 +261,19 @@ object IptvSportMatch {
     }
 }
 
+/** A link into the provider's recordings: [url] plays from [startMs], the asked-for start as near as the link can name it. */
+data class IptvCatchupLink(val url: String, val startMs: Long, val format: String)
+
 /** Start over: playing a programme from its beginning out of the provider's recordings ("catch-up"). */
 object IptvCatchup {
     private val START: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd:HH-mm")
 
-    /** The copy of [channel] the provider records, if any; only Xtream accounts say. */
-    fun source(playlist: IptvPlaylist, channel: IptvMergedChannel): IptvChannel? =
-        if (playlist.type != IptvPlaylistType.Xtream) null
-        else channel.sources.firstOrNull { it.archiveDays > 0 && it.streamId != null }
+    /** The copy of [channel] the provider records, if any: Xtream says per channel, an M3U with `catchup` attributes. */
+    fun source(playlist: IptvPlaylist, channel: IptvMergedChannel): IptvChannel? = when (playlist.type) {
+        IptvPlaylistType.Xtream -> channel.sources.firstOrNull { it.archiveDays > 0 && it.streamId != null }
+        IptvPlaylistType.M3u -> channel.sources.firstOrNull { it.archiveDays > 0 && IptvM3uCatchup.supports(it) }
+        IptvPlaylistType.Stalker -> null
+    }
 
     /** Whether [entry] has begun and is still inside the days the provider keeps. */
     fun available(playlist: IptvPlaylist, channel: IptvMergedChannel, entry: IptvEpgEntry, now: Long): Boolean {
@@ -280,11 +285,34 @@ object IptvCatchup {
      * The link that plays [entry] from its start. [serverZone] is the account's time zone (the panel reads the
      * start in its own local time); null or unknown means UTC.
      */
-    fun url(playlist: IptvPlaylist, source: IptvChannel, entry: IptvEpgEntry, serverZone: String?): String? {
-        val id = source.streamId ?: return null
-        val zone = serverZone?.let { runCatching { ZoneId.of(it) }.getOrNull() } ?: ZoneId.of("UTC")
-        val minutes = ((entry.endMs - entry.startMs) / 60_000L).toInt().coerceIn(1, 12 * 60)
-        return XtreamUrls.timeshiftUrl(playlist, id, START.format(Instant.ofEpochMilli(entry.startMs).atZone(zone)), minutes)
+    fun url(playlist: IptvPlaylist, source: IptvChannel, entry: IptvEpgEntry, serverZone: String?): String? =
+        link(playlist, source, entry, serverZone)?.url
+
+    /**
+     * The link that plays [entry] from [fromMs] (a seek inside the recording) to its end. Xtream names the start to
+     * the minute, so the link can start up to a minute early; [IptvCatchupLink.startMs] says where.
+     */
+    fun link(
+        playlist: IptvPlaylist,
+        source: IptvChannel,
+        entry: IptvEpgEntry,
+        serverZone: String?,
+        fromMs: Long = entry.startMs,
+        nowMs: Long = System.currentTimeMillis(),
+    ): IptvCatchupLink? {
+        val from = fromMs.coerceIn(entry.startMs, maxOf(entry.startMs, entry.endMs - 60_000L))
+        return when (playlist.type) {
+            IptvPlaylistType.Xtream -> {
+                val id = source.streamId ?: return null
+                val zone = serverZone?.let { runCatching { ZoneId.of(it) }.getOrNull() } ?: ZoneId.of("UTC")
+                val start = from - Math.floorMod(from, 60_000L)
+                val minutes = ((entry.endMs - start + 59_999L) / 60_000L).toInt().coerceIn(1, 12 * 60)
+                val url = XtreamUrls.timeshiftUrl(playlist, id, START.format(Instant.ofEpochMilli(start).atZone(zone)), minutes)
+                IptvCatchupLink(url, start, IptvStreamFormat.TS)
+            }
+            IptvPlaylistType.M3u -> IptvM3uCatchup.link(source, from, entry.endMs, nowMs)
+            IptvPlaylistType.Stalker -> null
+        }
     }
 }
 

@@ -111,11 +111,20 @@ data class IptvSettings(
     val doorHideScores: Boolean = false,
     /** fork:live-tv-polish - the viewer's country (ISO code): its channels rank higher, other countries' news lower. Null = from the triage. */
     val homeRegion: String? = null,
+    /** Catch-up recordings left part way through, newest first (see [IptvCatchupResume]). */
+    val catchupResume: List<IptvCatchupResume> = emptyList(),
 ) {
     /** Whether the Live TV entry belongs in the navigation. */
     val tabShown: Boolean
         get() = tabEnabled ?: playlists.isNotEmpty()
 }
+
+/**
+ * Where a catch-up recording was left: the channel ([IptvRepository.channelRef]), the programme's start, and how far in.
+ * Playing the same programme again carries on from there.
+ */
+@Serializable
+data class IptvCatchupResume(val ref: String, val startMs: Long, val positionMs: Long, val savedAtMs: Long)
 
 /** The rewind buffer choices, in minutes; anything above 0 is kept on disk, not in memory. */
 val IPTV_REWIND_OPTIONS = listOf(0, 10, 30, 60)
@@ -183,6 +192,10 @@ object IptvRepository {
     }
 
     private const val MAX_RECENTS = 30
+    private const val MAX_CATCHUP_RESUME = 40
+
+    /** Longer than any provider keeps recordings for. */
+    private const val CATCHUP_RESUME_KEEP_MS = 14 * 24 * 3_600_000L
     private const val CACHE_VERSION = 1
 
     private val _settings = MutableStateFlow(IptvSettings())
@@ -310,6 +323,30 @@ object IptvRepository {
         ensureLoaded()
         val ref = channelRef(playlistId, channelKey)
         mutate { s -> s.copy(favourites = if (ref in s.favourites) s.favourites - ref else s.favourites + ref) }
+    }
+
+    /**
+     * Notes how far into [entry] on [channelKey] a recording was left. Within three minutes of the end (the credits)
+     * counts as finished and forgets it. Under a minute in is not worth noting, and leaves any earlier place as it was:
+     * opening a recording at the start by mistake and closing it again must not lose where it had got to.
+     */
+    fun saveCatchupPosition(playlistId: String, channelKey: String, entry: IptvEpgEntry, positionMs: Long, now: Long = System.currentTimeMillis()) {
+        ensureLoaded()
+        val ref = channelRef(playlistId, channelKey)
+        if (positionMs < 60_000L) return
+        val keep = positionMs < entry.endMs - entry.startMs - 3 * 60_000L
+        val current = _settings.value.catchupResume
+        val others = current.filterNot { it.ref == ref && it.startMs == entry.startMs }
+            .filter { now - it.startMs < CATCHUP_RESUME_KEEP_MS }
+        val next = if (keep) (listOf(IptvCatchupResume(ref, entry.startMs, positionMs, now)) + others).take(MAX_CATCHUP_RESUME) else others
+        if (next != current) mutate { it.copy(catchupResume = next) }
+    }
+
+    /** How far into [entry] on [channelKey] a recording was left; null when it was not. */
+    fun catchupPosition(playlistId: String, channelKey: String, entry: IptvEpgEntry): Long? {
+        ensureLoaded()
+        val ref = channelRef(playlistId, channelKey)
+        return _settings.value.catchupResume.firstOrNull { it.ref == ref && it.startMs == entry.startMs }?.positionMs
     }
 
     fun recordRecent(playlistId: String, channelKey: String) {

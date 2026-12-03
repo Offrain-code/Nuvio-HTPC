@@ -482,6 +482,7 @@ fun IptvScreen(
             iptvDetailActions(
                 playlist, it, System.currentTimeMillis(), reminders = settings.reminders.takeIf { soonOn }, follows = settings.follows.takeIf { decideOn },
                 onDemand = settings.onDemand,
+                resumeAt = { entry -> IptvRepository.catchupPosition(playlist.id, it.channel.primary.key, entry) },
             )
         }.orEmpty()
     }
@@ -628,8 +629,9 @@ fun IptvScreen(
     fun runDetailAction(action: IptvDetailAction) {
         val open = detail ?: return
         when (action) {
-            is IptvDetailAction.StartOver -> IptvPlaybackRequests.playCatchup(playlist, open.channel, action.entry, mergedPrimaries, alternates)
-            is IptvDetailAction.Earlier -> IptvPlaybackRequests.playCatchup(playlist, open.channel, action.entry, mergedPrimaries, alternates)
+            is IptvDetailAction.Resume -> IptvPlaybackRequests.playCatchup(playlist, open.channel, action.entry, mergedPrimaries, alternates, resume = true)
+            is IptvDetailAction.StartOver -> IptvPlaybackRequests.playCatchup(playlist, open.channel, action.entry, mergedPrimaries, alternates, resume = false)
+            is IptvDetailAction.Earlier -> IptvPlaybackRequests.playCatchup(playlist, open.channel, action.entry, mergedPrimaries, alternates, resume = true)
             IptvDetailAction.WatchLive -> play(open.channel.primary)
             is IptvDetailAction.Remind -> setReminder(open.channel, action.entry, autoSwitch = false)
             is IptvDetailAction.Switch -> setReminder(open.channel, action.entry, autoSwitch = true)
@@ -979,8 +981,8 @@ fun IptvScreen(
                         wall == null -> "Reading the guide..."
                         section == IptvWall.SPORT -> "No sport in the guide right now. Follow teams or competitions under " +
                             "Settings > Live TV > Live scores to see their matches here."
-                        section == IptvDecide.EARLIER -> "Nothing from earlier today is kept for these channels. This needs an Xtream account " +
-                            "whose provider keeps catch-up, and the lineup's (or your usual) channels."
+                        section == IptvDecide.EARLIER -> "Nothing from earlier today is kept for these channels. This needs a provider " +
+                            "that keeps catch-up (an Xtream account, or an M3U with catch-up), and the lineup's (or your usual) channels."
                         section == IptvDecide.FOLLOWING -> "Nothing followed yet. Open a programme and choose Follow: it is found on whichever channel has it."
                         section == IptvWall.SOON -> "Nothing starts in the next hour" +
                             (if (settings.lineupOn) " on the channels of Your 40." else ", or this playlist has no programme guide.")
@@ -1018,6 +1020,13 @@ fun IptvScreen(
                     listState = channelState,
                     focusedIndex = if (keyboardActive && zone == IptvZone.Channels) channelIndex else -1,
                     onPlay = { playOrOffer(it) },
+                    canReplay = { channel, entry ->
+                        IptvCatchup.available(playlist, mergedByUid[channel.uid] ?: IptvMergedChannel(listOf(channel)), entry, now)
+                    },
+                    onPlayFrom = { channel, entry ->
+                        val whole = mergedByUid[channel.uid] ?: IptvMergedChannel(listOf(channel))
+                        if (!IptvPlaybackRequests.playCatchup(playlist, whole, entry, mergedPrimaries, alternates, resume = true)) play(channel)
+                    },
                 )
                 else -> IptvChannelList(
                     playlist = playlist,

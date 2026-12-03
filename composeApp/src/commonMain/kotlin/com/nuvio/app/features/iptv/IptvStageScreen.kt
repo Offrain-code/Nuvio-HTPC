@@ -2379,7 +2379,7 @@ private fun EarlierStage(
             StageNote("Best first: what you follow, films, then new episodes. Repeats, filler and shopping are left out.")
         }
         StagePanel(days.getOrNull(day)?.first ?: "Earlier", "best first, not by the clock", Modifier.weight(1f).fillMaxHeight()) {
-            StageList(rows.size, rows.indices.firstOrNull { isFocused("earlier", it) }, "Nothing from earlier is kept for your channels. This needs an Xtream account whose provider keeps catch-up.") { i ->
+            StageList(rows.size, rows.indices.firstOrNull { isFocused("earlier", it) }, "Nothing from earlier is kept for your channels. This needs a provider that keeps catch-up: an Xtream account, or an M3U playlist with catch-up.") { i ->
                 val p = rows[i]
                 StageRow(
                     lead = IptvStageRules.clock(p.entry.startMs),

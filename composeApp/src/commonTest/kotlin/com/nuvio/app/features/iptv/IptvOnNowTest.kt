@@ -10,6 +10,7 @@ import java.time.ZonedDateTime
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -150,5 +151,21 @@ class IptvOnNowTest {
         val start = ZonedDateTime.of(2026, 11, 12, 18, 30, 0, 0, ZoneId.of("Europe/Lisbon")).toInstant().toEpochMilli()
         val url = IptvCatchup.url(xtream, recorded.primary, IptvEpgEntry("Paddington 2", start, start + 105 * minute), "Europe/Lisbon")
         assertEquals("http://tv.example:8080/timeshift/u%20s/p/105/2026-11-12:18-30/7.ts", url)
+
+        // A seek half a minute into 19:00 asks for 19:00 (Xtream names minutes) and the 75 minutes left.
+        val later = IptvCatchup.link(xtream, recorded.primary, IptvEpgEntry("Paddington 2", start, start + 105 * minute), "Europe/Lisbon", fromMs = start + 30 * minute + 30_000L)
+        assertEquals("http://tv.example:8080/timeshift/u%20s/p/75/2026-11-12:19-00/7.ts", later?.url)
+        assertEquals(start + 30 * minute, later?.startMs)
+    }
+
+    @Test
+    fun `an M3U with catch-up attributes can start over`() {
+        val m3u = IptvPlaylist(id = "m", type = IptvPlaylistType.M3u, name = "m", url = "http://x/list.m3u")
+        val channel = IptvChannel(uid = 1, key = "a", num = 1, name = "A", categoryId = "c", url = "http://h/a.m3u8", archiveDays = 3, catchup = IptvM3uCatchup.SHIFT)
+        val programme = entry("Paddington 2", -71, 105)
+        assertTrue(IptvCatchup.available(m3u, IptvMergedChannel(listOf(channel)), programme, now))
+        assertFalse(IptvCatchup.available(m3u, IptvMergedChannel(listOf(channel.copy(catchup = null))), programme, now))
+        val link = assertNotNull(IptvCatchup.link(m3u, channel, programme, null, nowMs = now))
+        assertEquals("http://h/a.m3u8?utc=${programme.startMs / 1000}&lutc=${now / 1000}", link.url)
     }
 }

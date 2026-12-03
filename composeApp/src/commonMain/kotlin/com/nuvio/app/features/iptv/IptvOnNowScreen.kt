@@ -83,6 +83,8 @@ internal data class IptvWallDetail(
 
 /** One line of the programme page, top to bottom; the arrows walk them in this order. */
 internal sealed interface IptvDetailAction {
+    /** A recording left part way through: carry on from [positionMs] into it. */
+    data class Resume(val entry: IptvEpgEntry, val positionMs: Long) : IptvDetailAction
     data class StartOver(val entry: IptvEpgEntry) : IptvDetailAction
     data object WatchLive : IptvDetailAction
 
@@ -109,6 +111,15 @@ internal fun iptvGuideEntries(playlist: IptvPlaylist, channel: IptvMergedChannel
 /** How many finished programmes the page offers, newest first. */
 private const val EARLIER_SHOWN = 5
 
+/** "15:05", "1:05:20": how far into a recording. */
+private fun recordingPlace(ms: Long): String {
+    val total = (ms / 1000L).coerceAtLeast(0L)
+    val h = total / 3600
+    val m = (total / 60) % 60
+    val s = total % 60
+    return if (h > 0) "$h:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}" else "$m:${s.toString().padStart(2, '0')}"
+}
+
 internal fun iptvDetailActions(
     playlist: IptvPlaylist,
     detail: IptvWallDetail,
@@ -119,6 +130,8 @@ internal fun iptvDetailActions(
     follows: List<String>? = null,
     /** fork:live-tv-on-demand - Settings > Live TV > From the start, on demand. */
     onDemand: Boolean = false,
+    /** Where a recording of a programme was left ([IptvRepository.catchupPosition]); null when it was not. */
+    resumeAt: (IptvEpgEntry) -> Long? = { null },
 ): List<IptvDetailAction> = buildList {
     val entry = detail.entry
     if (reminders != null && entry != null && entry.startMs > now) {
@@ -131,7 +144,10 @@ internal fun iptvDetailActions(
         }
     }
     val catchup = entry != null && IptvCatchup.available(playlist, detail.channel, entry, now)
-    if (catchup && entry != null) add(IptvDetailAction.StartOver(entry))
+    if (catchup && entry != null) {
+        resumeAt(entry)?.let { add(IptvDetailAction.Resume(entry, it)) }
+        add(IptvDetailAction.StartOver(entry))
+    }
     if (onDemand && entry != null && IptvOnDemandRules.worth(entry, now, catchup)) add(IptvDetailAction.OnDemand(entry))
     add(IptvDetailAction.WatchLive)
     if (follows != null && entry != null) {
@@ -890,6 +906,14 @@ internal fun IptvProgrammeDetail(
                 actions.forEachIndexed { index, action ->
                     val focused = index == focusedAction
                     when (action) {
+                        is IptvDetailAction.Resume -> DetailActionRow(
+                            icon = Icons.Rounded.PlayArrow,
+                            label = "Carry on where you left off",
+                            note = "${recordingPlace(action.positionMs)} in",
+                            accent = true,
+                            focused = focused,
+                            onClick = { onAction(action) },
+                        )
                         is IptvDetailAction.StartOver -> DetailActionRow(
                             icon = Icons.Rounded.Replay,
                             label = "Start from the beginning",
@@ -982,10 +1006,10 @@ internal fun IptvProgrammeDetail(
                 }
                 if (onNow && !canStartOver) {
                     Text(
-                        text = if (playlist.type == IptvPlaylistType.Xtream) {
+                        text = if (playlist.type != IptvPlaylistType.Stalker) {
                             "This provider keeps no catch-up for $channelName, so it can only be joined live."
                         } else {
-                            "Start over needs an Xtream account with catch-up; this playlist can only be joined live."
+                            "This portal keeps no catch-up Nuvio can reach, so it can only be joined live."
                         },
                         modifier = Modifier.padding(top = 4.dp).alpha(0.9f),
                         style = MaterialTheme.typography.bodySmall,
