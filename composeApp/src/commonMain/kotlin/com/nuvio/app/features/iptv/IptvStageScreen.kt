@@ -318,7 +318,11 @@ internal fun buildIptvStage(
     val matchPool = picks.flatMap { on ->
         on.entries.filter { it.endMs > now - 5 * 60_000L && it.startMs < now + 180 * 60_000L }.map { IptvWallProgramme(on.channel, it) }
     }
-    val matchProgrammes = followedMatches.mapNotNull { match -> IptvSportMatch.programmeFor(match, matchPool, now)?.let { match.id to it } }.toMap()
+    val sportFix = iptvSportFix(playlist, settings, byRef)
+    val matchProgrammes = followedMatches.mapNotNull { match ->
+        val (pinned, excluded) = sportFix(match)
+        IptvSportMatch.programmeFor(match, matchPool, now, usuals.map { it.primary.uid }, pinned, excluded)?.let { match.id to it }
+    }.toMap()
     val followedLive = followedMatches.filter { it.phase == MatchPhase.Live || it.phase == MatchPhase.HalfTime }.mapNotNull { matchProgrammes[it.id] }
     val doorCandidates = IptvDoorRules.candidates(picks, settings.follows, followedLive, lineupUids, usuals, now, rank)
     // fork:live-tv-polish - two starred channels showing the same thing (the WSL on Sky Sports and Sky One) are one row.

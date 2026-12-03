@@ -84,6 +84,8 @@ class IptvOnNowTest {
         assertTrue(IptvSportMatch.mentions("Wolves v Brighton", "Wolverhampton Wanderers", "Wolves"))
         assertTrue(IptvSportMatch.mentions("UEL: Olympique Lyonnais - Rangers FC", "Rangers"))
         assertFalse(IptvSportMatch.mentions("Emmerdale", "Bath"))
+        assertFalse(IptvSportMatch.mentions("Live: Arsenal v Chelsea", "Liverpool"))
+        assertTrue(IptvSportMatch.mentions("Live: Liverpool v Everton", "Liverpool"))
     }
 
     @Test
@@ -94,6 +96,43 @@ class IptvOnNowTest {
         val found = IptvSportMatch.programmeFor(match("Manchester United", "Real Sociedad", homeShort = "Man United"), listOf(later, tnt2, tnt1), now)
         assertEquals(tnt1, found)
         assertNull(IptvSportMatch.programmeFor(match("Chelsea", "Legia Warsaw"), listOf(tnt1, tnt2), now))
+    }
+
+    @Test
+    fun `a match lists every channel showing it, sure ones first`() {
+        val game = match("Manchester United", "Liverpool", phase = MatchPhase.Before, startMin = 25, homeShort = "Man United")
+        val sky = IptvWallProgramme(merged(1, "Sky Sports Main Event"), entry("Live: Super Sunday - Man Utd v Liverpool", -5, 180))
+        val skyFhd = IptvWallProgramme(merged(2, "UK: Sky Sports Main Event FHD"), entry("Man Utd v Liverpool ᴸⁱᵛᵉ", -5, 180))
+        val skyCopy = IptvWallProgramme(merged(3, "Sky Sports Main Event"), entry("Man Utd v Liverpool", -5, 180))
+        val vague = IptvWallProgramme(merged(4, "Sky Sports Premier League"), entry("Live PL: Man Utd", 0, 150))
+        val classic = IptvWallProgramme(merged(5, "MUTV"), entry("Classic: Man Utd v Liverpool 1999", 0, 120))
+        val motd = IptvWallProgramme(merged(6, "BBC One"), entry("Match of the Day: Man Utd v Liverpool", 160, 60))
+        val other = IptvWallProgramme(merged(7, "TNT Sports 1"), entry("Live: Arsenal v Chelsea", 0, 150))
+
+        val found = IptvSportMatch.candidatesFor(game, listOf(vague, classic, motd, other, skyCopy, sky, skyFhd), now)
+        // The FHD copy marked live first, one Sky Sports Main Event (two channels of one name), then the vague one.
+        assertEquals(listOf(skyFhd, sky, vague), found.map { it.programme })
+        assertEquals(
+            listOf(IptvSportMatch.Level.Showing, IptvSportMatch.Level.Showing, IptvSportMatch.Level.Maybe),
+            found.map { it.level },
+        )
+    }
+
+    @Test
+    fun `the usual channel wins among equally sure ones`() {
+        val game = match("Rangers", "Celtic")
+        val premier = IptvWallProgramme(merged(1, "Premier Sports 1"), entry("Live: Rangers v Celtic", -30, 150))
+        val sky = IptvWallProgramme(merged(2, "Sky Sports Football"), entry("Live: Rangers v Celtic", -30, 150))
+        assertEquals(sky, IptvSportMatch.programmeFor(game, listOf(premier, sky), now, usualUids = listOf(2, 1)))
+        assertEquals(premier, IptvSportMatch.programmeFor(game, listOf(premier, sky), now, usualUids = listOf(1)))
+    }
+
+    @Test
+    fun `a programme that only starts after kick-off is not the match`() {
+        val game = match("Arsenal", "Chelsea", phase = MatchPhase.Before, startMin = 10)
+        val late = IptvWallProgramme(merged(1, "Sky Sports Arena"), entry("Arsenal v Chelsea", 60, 120))
+        val ended = IptvWallProgramme(merged(2, "Sky Sports News"), entry("Live: Arsenal v Chelsea Preview", -60, 65))
+        assertTrue(IptvSportMatch.candidatesFor(game, listOf(late, ended), now).isEmpty())
     }
 
     @Test

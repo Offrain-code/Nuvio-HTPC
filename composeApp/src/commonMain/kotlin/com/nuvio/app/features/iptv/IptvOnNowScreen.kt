@@ -28,6 +28,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.LiveTv
 import androidx.compose.material.icons.rounded.Movie
 import androidx.compose.material.icons.rounded.Notifications
@@ -60,6 +61,7 @@ import com.nuvio.app.core.ui.nuvio
 import com.nuvio.app.core.ui.smoothBorder
 import com.nuvio.app.features.livescores.LiveMatch
 import com.nuvio.app.features.livescores.LiveScoreEngine
+import com.nuvio.app.features.livescores.LiveTeam
 import com.nuvio.app.features.livescores.MatchPhase
 import com.nuvio.app.features.tmdb.TmdbService
 import java.util.concurrent.ConcurrentHashMap
@@ -79,6 +81,8 @@ internal data class IptvWallDetail(
     val entry: IptvEpgEntry?,
     val film: Boolean,
     val match: LiveMatch?,
+    /** fork:live-tv-sports-hub - every channel showing [match], the best first; [channel] is one of them. */
+    val matchChannels: List<IptvSportMatch.Candidate> = emptyList(),
 )
 
 /** One line of the programme page, top to bottom; the arrows walk them in this order. */
@@ -102,11 +106,24 @@ internal sealed interface IptvDetailAction {
 
     /** A programme that has finished, still in the provider's recordings. */
     data class Earlier(val entry: IptvEpgEntry) : IptvDetailAction
+
+    /** fork:live-tv-sports-hub - Fix Channel: watch the match on another channel showing it (remembered for the game). */
+    data class OtherChannel(val candidate: IptvSportMatch.Candidate) : IptvDetailAction
+
+    /** The match is not on the page's channel: leave it out for this game. */
+    data object NotThisChannel : IptvDetailAction
+
+    /** Put the page's channel first for every game [team] plays; or take that back. */
+    data class AlwaysForTeam(val team: LiveTeam) : IptvDetailAction
+    data class ForgetLink(val link: IptvSportLink, val teamName: String) : IptvDetailAction
 }
 
 /** The guide's programmes for a merged channel: the first copy the guide knows. */
 internal fun iptvGuideEntries(playlist: IptvPlaylist, channel: IptvMergedChannel): List<IptvEpgEntry> =
     channel.sources.firstNotNullOfOrNull { source -> IptvEpgRepository.guideEntries(playlist, source).takeIf { it.isNotEmpty() } }.orEmpty()
+
+/** fork:live-tv-sports-hub - how many other channels showing a match its page offers. */
+private const val MATCH_CHANNELS_SHOWN = 4
 
 /** How many finished programmes the page offers, newest first. */
 private const val EARLIER_SHOWN = 5
@@ -132,6 +149,8 @@ internal fun iptvDetailActions(
     onDemand: Boolean = false,
     /** Where a recording of a programme was left ([IptvRepository.catchupPosition]); null when it was not. */
     resumeAt: (IptvEpgEntry) -> Long? = { null },
+    /** fork:live-tv-sports-hub - the Fix Channel links; a match's page offers the other channels and the team links. */
+    sportLinks: List<IptvSportLink> = emptyList(),
 ): List<IptvDetailAction> = buildList {
     val entry = detail.entry
     if (reminders != null && entry != null && entry.startMs > now) {
@@ -150,6 +169,18 @@ internal fun iptvDetailActions(
     }
     if (onDemand && entry != null && IptvOnDemandRules.worth(entry, now, catchup)) add(IptvDetailAction.OnDemand(entry))
     add(IptvDetailAction.WatchLive)
+    val match = detail.match
+    if (match != null) {
+        detail.matchChannels.filter { it.programme.channel.primary.uid != detail.channel.primary.uid }.take(MATCH_CHANNELS_SHOWN)
+            .forEach { add(IptvDetailAction.OtherChannel(it)) }
+        add(IptvDetailAction.NotThisChannel)
+        val refs = detail.channel.sources.mapTo(HashSet()) { "${playlist.id}:${it.key}" }
+        val teamLinks = IptvSportLinks.teamLinks(sportLinks, match, playlist.id)
+        listOf(match.home, match.away).forEach { team ->
+            val link = teamLinks.firstOrNull { it.key == IptvSportLinks.teamKey(team) }
+            if (link != null && link.ref in refs) add(IptvDetailAction.ForgetLink(link, team.shortName)) else add(IptvDetailAction.AlwaysForTeam(team))
+        }
+    }
     if (follows != null && entry != null) {
         add(if (IptvDecide.isFollowed(follows, entry.title)) IptvDetailAction.Unfollow(entry.title) else IptvDetailAction.Follow(entry.title))
     }
@@ -160,6 +191,19 @@ internal fun iptvDetailActions(
         .takeLast(EARLIER_SHOWN)
         .asReversed()
         .forEach { add(IptvDetailAction.Earlier(it)) }
+}
+
+/** fork:live-tv-sports-hub - Fix Channel for a match on [playlist]: the pinned channels and the uids it is not on. */
+internal fun iptvSportFix(
+    playlist: IptvPlaylist,
+    settings: IptvSettings,
+    byRef: Map<String, IptvMergedChannel>,
+): (LiveMatch) -> Pair<List<IptvMergedChannel>, Set<Int>> = fix@{ match ->
+    if (settings.sportLinks.isEmpty()) return@fix emptyList<IptvMergedChannel>() to emptySet()
+    val pinned = IptvSportLinks.pinned(settings.sportLinks, match, playlist.id).mapNotNull { byRef[IptvRepository.channelRef(playlist.id, it)] }
+    val excluded = IptvSportLinks.excluded(settings.sportLinks, match, playlist.id)
+        .mapNotNullTo(HashSet()) { byRef[IptvRepository.channelRef(playlist.id, it)]?.primary?.uid }
+    pinned to excluded
 }
 
 /** The wall for [playlist], from the guide as it stands; pure once the guide and the settings are read. */
@@ -238,7 +282,7 @@ internal fun buildIptvWall(
     } else {
         emptyMap()
     }
-    return IptvWall.build(channels, matches, usuals, now, soon, sections + evening)
+    return IptvWall.build(channels, matches, usuals, now, soon, sections + evening, fix = iptvSportFix(playlist, settings, byRef))
 }
 
 /**
@@ -525,8 +569,12 @@ private fun MatchTile(item: IptvWallItem.Match, now: Long) {
         TileTopLine(info.competition ?: match.competitionName ?: match.sport.label, state, live)
         ScoreLine(if (fight) info.sides[0] else match.home.shortName, match.homeScore.takeIf { showScore }, art?.sides?.getOrNull(0))
         ScoreLine(if (fight) info.sides[1] else match.away.shortName, match.awayScore.takeIf { showScore }, art?.sides?.getOrNull(1))
+        // fork:live-tv-sports-hub - "Maybe · Sky Sports Football · also on TNT Sports 1" when the guide is not sure.
+        val best = item.programme?.channel?.primary
+        val others = item.channels.drop(1).map { it.programme.channel.primary.name }.filter { it.isNotBlank() }
         Text(
-            text = item.programme?.channel?.primary?.name ?: "Not found in the guide",
+            text = if (best == null) "Not found in the guide" else
+                listOfNotNull(item.level?.label, best.name.ifBlank { "Channel ${best.num}" }).joinToString(" · ") + IptvProgrammeLine.alsoOn(others),
             style = MaterialTheme.typography.bodySmall,
             color = tokens.colors.textMuted,
             maxLines = 1,
@@ -977,6 +1025,41 @@ internal fun IptvProgrammeDetail(
                         is IptvDetailAction.Unfollow -> DetailActionRow(
                             icon = Icons.Rounded.NotificationsOff,
                             label = "Stop following \"${action.title}\"",
+                            note = null,
+                            accent = false,
+                            focused = focused,
+                            onClick = { onAction(action) },
+                        )
+                        is IptvDetailAction.OtherChannel -> DetailActionRow(
+                            icon = Icons.Rounded.PlayArrow,
+                            label = "Watch on ${action.candidate.programme.channel.primary.name.ifBlank { "Channel ${action.candidate.programme.channel.primary.num}" }}",
+                            note = listOfNotNull(
+                                if (action.candidate.level == IptvSportMatch.Level.Maybe) "the guide names one side" else null,
+                                "remembered for this game",
+                            ).joinToString(" · "),
+                            accent = false,
+                            focused = focused,
+                            onClick = { onAction(action) },
+                        )
+                        IptvDetailAction.NotThisChannel -> DetailActionRow(
+                            icon = Icons.Rounded.Close,
+                            label = "Not on $channelName",
+                            note = "left out for this game",
+                            accent = false,
+                            focused = focused,
+                            onClick = { onAction(action) },
+                        )
+                        is IptvDetailAction.AlwaysForTeam -> DetailActionRow(
+                            icon = Icons.Rounded.LiveTv,
+                            label = "Always use $channelName for ${action.team.shortName}",
+                            note = "first for every ${action.team.shortName} game",
+                            accent = false,
+                            focused = focused,
+                            onClick = { onAction(action) },
+                        )
+                        is IptvDetailAction.ForgetLink -> DetailActionRow(
+                            icon = Icons.Rounded.Close,
+                            label = "Stop always using $channelName for ${action.teamName}",
                             note = null,
                             accent = false,
                             focused = focused,

@@ -477,12 +477,13 @@ fun IptvScreen(
     wallCol = wallCol.coerceIn(0, ((wallRows.getOrNull(wallRow)?.items?.size ?: 1) - 1).coerceAtLeast(0))
     var detail by remember(playlist.id, onNow) { mutableStateOf<IptvWallDetail?>(null) }
     var detailIndex by remember { mutableIntStateOf(0) }
-    val detailActions = remember(detail, settings.reminders, soonOn, settings.follows, decideOn, settings.onDemand) {
+    val detailActions = remember(detail, settings.reminders, soonOn, settings.follows, decideOn, settings.onDemand, settings.sportLinks) {
         detail?.let {
             iptvDetailActions(
                 playlist, it, System.currentTimeMillis(), reminders = settings.reminders.takeIf { soonOn }, follows = settings.follows.takeIf { decideOn },
                 onDemand = settings.onDemand,
                 resumeAt = { entry -> IptvRepository.catchupPosition(playlist.id, it.channel.primary.key, entry) },
+                sportLinks = settings.sportLinks,
             )
         }.orEmpty()
     }
@@ -606,7 +607,11 @@ fun IptvScreen(
 
     fun activateWall(item: IptvWallItem) {
         when (item) {
-            is IptvWallItem.Match -> item.programme?.let { openOrPlay(it.channel, it.entry, film = false, match = item.match) }
+            // fork:live-tv-sports-hub - a match always opens its page: Watch live first, then the other channels and Fix Channel.
+            is IptvWallItem.Match -> item.programme?.let {
+                detail = IptvWallDetail(it.channel, it.entry, film = false, match = item.match, matchChannels = item.channels)
+                detailIndex = 0
+            }
             is IptvWallItem.Programme -> openOrPlay(item.programme.channel, item.programme.entry, item.film, match = null)
             is IptvWallItem.Channel -> play(item.channel.primary)
             is IptvWallItem.Action -> when {
@@ -626,6 +631,15 @@ fun IptvScreen(
         }
     }
 
+    fun sportLink(scope: IptvSportLinkScope, key: String, channel: IptvChannel, label: String) = IptvSportLink(
+        scope = scope,
+        key = key,
+        ref = IptvRepository.channelRef(playlist.id, channel.key),
+        channelName = channel.name,
+        label = label,
+        at = System.currentTimeMillis(),
+    )
+
     fun runDetailAction(action: IptvDetailAction) {
         val open = detail ?: return
         when (action) {
@@ -642,6 +656,23 @@ fun IptvScreen(
             }
             is IptvDetailAction.Follow -> IptvRepository.follow(action.title)
             is IptvDetailAction.Unfollow -> IptvRepository.unfollow(action.title)
+            is IptvDetailAction.OtherChannel -> {
+                val match = open.match ?: return
+                val other = action.candidate.programme.channel.primary
+                IptvRepository.addSportLink(sportLink(IptvSportLinkScope.Game, match.id, other, IptvSportLinks.matchLabel(match)))
+                play(other)
+            }
+            IptvDetailAction.NotThisChannel -> {
+                val match = open.match ?: return
+                IptvRepository.addSportLink(sportLink(IptvSportLinkScope.NotGame, match.id, open.channel.primary, IptvSportLinks.matchLabel(match)))
+                NuvioToastController.show(message = "${open.channel.primary.name} left out for ${IptvSportLinks.matchLabel(match)}", durationMillis = 3000L)
+                detail = null
+            }
+            is IptvDetailAction.AlwaysForTeam -> {
+                IptvRepository.addSportLink(sportLink(IptvSportLinkScope.Team, IptvSportLinks.teamKey(action.team), open.channel.primary, action.team.name))
+                NuvioToastController.show(message = "${open.channel.primary.name} comes first for ${action.team.shortName} games", durationMillis = 3000L)
+            }
+            is IptvDetailAction.ForgetLink -> IptvRepository.removeSportLink(action.link)
         }
     }
 

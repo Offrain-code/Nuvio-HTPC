@@ -113,6 +113,8 @@ data class IptvSettings(
     val homeRegion: String? = null,
     /** Catch-up recordings left part way through, newest first (see [IptvCatchupResume]). */
     val catchupResume: List<IptvCatchupResume> = emptyList(),
+    /** fork:live-tv-sports-hub - Fix Channel: where the viewer says games and teams are on (see [IptvSportLinks]). */
+    val sportLinks: List<IptvSportLink> = emptyList(),
 ) {
     /** Whether the Live TV entry belongs in the navigation. */
     val tabShown: Boolean
@@ -526,6 +528,17 @@ object IptvRepository {
     fun removeReminder(id: String) {
         ensureLoaded()
         mutate { s -> s.copy(reminders = s.reminders.filterNot { it.id == id }) }
+    }
+
+    /** fork:live-tv-sports-hub - Fix Channel. */
+    fun addSportLink(link: IptvSportLink) {
+        ensureLoaded()
+        mutate { it.copy(sportLinks = IptvSportLinks.add(it.sportLinks, link, link.at)) }
+    }
+
+    fun removeSportLink(link: IptvSportLink) {
+        ensureLoaded()
+        mutate { it.copy(sportLinks = IptvSportLinks.remove(it.sportLinks, link)) }
     }
 
     /** fork:live-tv-departure - takes the reminders that are due at [now] out of the list and returns them; late ones just go. */
