@@ -37,7 +37,6 @@ import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Replay
 import androidx.compose.material.icons.rounded.SportsSoccer
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -595,13 +594,25 @@ private fun LiveDot() {
 @Composable
 internal fun ProgressLine(progress: Float, height: Dp = 3.dp) {
     val tokens = MaterialTheme.nuvio
-    LinearProgressIndicator(
-        progress = { progress },
-        modifier = Modifier.fillMaxWidth().height(height).clip(RoundedCornerShape(2.dp)),
-        color = tokens.colors.accent,
-        trackColor = tokens.colors.borderSubtle,
-        drawStopIndicator = {},
-    )
+    val fraction = progress.coerceIn(0f, 1f)
+    val shape = RoundedCornerShape(999.dp)
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(height)
+            .clip(shape)
+            .background(Color.White.copy(alpha = 0.14f)),
+    ) {
+        if (fraction > 0f) {
+            Box(
+                modifier = Modifier
+                    .fillMaxHeight()
+                    .fillMaxWidth(fraction)
+                    .clip(shape)
+                    .background(tokens.colors.accent),
+            )
+        }
+    }
 }
 
 /** Where a match stands: its clock while it is on, its kick-off time before. Second: whether it is on. */

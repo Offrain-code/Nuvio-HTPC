@@ -3718,6 +3718,7 @@
   <string name="settings_hero_backdrop_crossfade_off">Kapalı</string>
   <string name="settings_home_tv_full_backdrop">Tam arka plan</string>
   <string name="settings_home_tv_full_backdrop_description">Arka plan, posterlerin üstünde solmak yerine tam ekran olur.</string>
+  <string name="settings_home_adaptive_full_backdrop_description">Arka plan tüm pencereyi doldurur ve satırlar resmin altında değil üzerinde durur.</string>
   <string name="settings_home_tv_ambient_background">Ortam arka planı</string>
   <string name="settings_home_tv_ambient_background_description">Ekranı siyah yerine arka planın bulanık bir renk yıkamasıyla renklendirir.</string>
     <string name="settings_home_tv_two_rows">İki sıra</string>
@@ -4878,6 +4879,7 @@
   <string name="library_pvr_no_sources_met_the_score_threshold">Hiçbir kaynak puan eşiğini karşılamadı</string>
   <string name="library_pvr_source_exceeds_the_configured_size_limit">Kaynak ayarlanan boyut sınırını aşıyor</string>
   <string name="library_pvr_debrid_resolve_failed">Debrid çözümlemesi başarısız</string>
+  <string name="library_pvr_usenet_open_failed">Usenet sürümü açılamadı</string>
   <string name="library_pvr_no_downloadable_source">İndirilebilir kaynak yok</string>
   <string name="library_pvr_no_untried_downloadable_sources_remain">Denenmemiş indirilebilir kaynak kalmadı</string>
   <string name="library_pvr_nuvio_closed_before_this_download_started">Nuvio bu indirme başlamadan önce kapandı</string>

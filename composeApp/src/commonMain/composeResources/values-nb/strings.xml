@@ -3719,6 +3719,7 @@
   <string name="settings_hero_backdrop_crossfade_off">Av</string>
   <string name="settings_home_tv_full_backdrop">Full bakgrunn</string>
   <string name="settings_home_tv_full_backdrop_description">Bakgrunnen blir fullskjerm i stedet for å tone ut over plakatene.</string>
+  <string name="settings_home_adaptive_full_backdrop_description">Bakgrunnen fyller hele vinduet, og radene ligger oppå bildet i stedet for under det.</string>
   <string name="settings_home_tv_ambient_background">Omgivelsesbakgrunn</string>
   <string name="settings_home_tv_ambient_background_description">Tonet skjermen med en uskarp fargetone fra bakgrunnen i stedet for svart.</string>
     <string name="settings_home_tv_two_rows">To rader</string>
@@ -4879,6 +4880,7 @@
   <string name="library_pvr_no_sources_met_the_score_threshold">Ingen kilder nådde poenggrensen</string>
   <string name="library_pvr_source_exceeds_the_configured_size_limit">Kilden overskrider den konfigurerte størrelsesgrensen</string>
   <string name="library_pvr_debrid_resolve_failed">Løsing av debrid-lenke mislyktes</string>
+  <string name="library_pvr_usenet_open_failed">Kunne ikke åpne Usenet-utgivelsen</string>
   <string name="library_pvr_no_downloadable_source">Ingen nedlastbar kilde</string>
   <string name="library_pvr_no_untried_downloadable_sources_remain">Ingen ikke-prøvde nedlastbare kilder igjen</string>
   <string name="library_pvr_nuvio_closed_before_this_download_started">Nuvio ble lukket før denne nedlastingen startet</string>

@@ -565,6 +565,12 @@ object IptvRepository {
         mutate { it.copy(lineup = it.lineup + (playlistId to keys)) }
     }
 
+    /** Clears [playlistId]'s stored lineup so Your 40 re-seeds from watched, starred and home-region channels. */
+    fun clearLineup(playlistId: String) {
+        ensureLoaded()
+        mutate { it.copy(lineup = it.lineup - playlistId) }
+    }
+
     /** fork:live-tv-lineup - throws [channel] out for good: out of the lineup, the favourites and the lists. */
     fun neverAgain(playlistId: String, channel: IptvMergedChannel) {
         ensureLoaded()

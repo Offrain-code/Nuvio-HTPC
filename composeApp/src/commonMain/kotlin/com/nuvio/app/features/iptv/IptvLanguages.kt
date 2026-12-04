@@ -79,7 +79,7 @@ object IptvLanguages {
             "cinelatino", "cine latino", "cine mexicano", "pasiones", "sorpresa", "discovery familia", "nat geo mundo", "tr3s", "vme",
             "wapa", "multimedios", "caracol", "teleformula", "telemicro", "canal sur", "mega tv", "america teve", "vix", "las estrellas",
             "de pelicula", "tlnovelas", "bandamax", "telehit", "ritmoson", "htv", "nuestra tele", "ecuavisa", "teleamazonas",
-            "odisea", "canal decasa", "decasa",
+            "odisea", "canal decasa", "decasa", "canal cocina", "cocina", "la 1",
         ),
         "fr" to phrases(
             "french", "francais", "francaise", "tva", "radio canada", "ici rdi", "ici tele", "tele quebec", "rds", "tfo", "noovo",
@@ -87,13 +87,17 @@ object IptvLanguages {
         ),
         "pt" to phrases("portuguese", "portugues", "brazil", "brasil", "brazilian", "globo", "record tv", "sbt", "rtp", "sic", "tvi"),
         "de" to phrases("german", "deutsch", "deutschland"),
-        "it" to phrases("italian", "italiano", "italia", "rai", "mediaset"),
+        "it" to phrases("italian", "italiano", "italia", "rai", "mediaset", "sky primafila", "primafila"),
         "nl" to phrases("dutch", "nederlands"),
-        "pl" to phrases("polish", "polski", "polsat", "tvp", "eleven pl"),
+        "pl" to phrases("polish", "polski", "polsat", "tvp", "eleven pl", "eleven sports"),
         "he" to phrases("hebrew", "israel", "yes sport"),
         "ru" to phrases("russian", "russkiy"),
         "tr" to phrases("turkish", "turk", "turkce"),
-        "ar" to phrases("arabic", "arab", "mbc", "rotana", "osn arabic", "shahid"),
+        "ar" to phrases(
+            "arabic", "arab", "mbc", "rotana", "osn arabic", "shahid",
+            "al arabiya", "al araby", "al hadath", "al ekhbariya", "al mamlaka", "al mashhad", "al resalah", "aghani",
+        ),
+        "fa" to phrases("persian", "farsi", "irib"),
         "sa" to phrases(
             "hindi", "punjabi", "urdu", "tamil", "telugu", "bengali", "bangla", "malayalam", "marathi", "gujarati", "kannada", "desi",
             "zee", "star plus", "star bharat", "sony sab", "sony set", "colors tv", "aaj tak", "ptc", "geo tv", "geo news", "ary", "hum tv",
@@ -105,7 +109,7 @@ object IptvLanguages {
         "tl" to phrases("filipino", "tagalog", "pinoy", "tfc", "abs cbn", "gma"),
         "el" to phrases("greek", "ert"),
         "ro" to phrases("romanian", "romania"),
-        "sv" to phrases("swedish", "norwegian", "danish", "finnish", "nordic", "svt", "nrk", "dr1", "yle"),
+        "sv" to phrases("swedish", "norwegian", "danish", "finnish", "nordic", "svt", "nrk", "dr1", "yle", "v sport", "vsport"),
     )
 
     private val COMBINING_MARKS = Regex("\\p{M}+")

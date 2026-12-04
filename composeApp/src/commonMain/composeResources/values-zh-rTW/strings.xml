@@ -3832,6 +3832,7 @@
     <string name="settings_hero_backdrop_crossfade_off">關閉</string>
     <string name="settings_home_tv_full_backdrop">全螢幕背景圖</string>
     <string name="settings_home_tv_full_backdrop_description">背景圖佔滿整個畫面，而不是在海報上方淡出。</string>
+    <string name="settings_home_adaptive_full_backdrop_description">背景填滿整個視窗，各列直接疊在畫面上，而不是位於其下方。</string>
     <string name="settings_home_tv_ambient_background">氛圍背景</string>
     <string name="settings_home_tv_ambient_background_description">以模糊的背景圖色彩為畫面著色，取代純黑色。</string>
     <string name="settings_home_tv_two_rows">兩列</string>
@@ -4997,6 +4998,7 @@
     <string name="library_pvr_no_sources_met_the_score_threshold">沒有來源達到分數門檻</string>
     <string name="library_pvr_source_exceeds_the_configured_size_limit">來源超過所設定的大小上限</string>
     <string name="library_pvr_debrid_resolve_failed">Debrid 解析失敗</string>
+    <string name="library_pvr_usenet_open_failed">無法開啟 Usenet 發行版本</string>
     <string name="library_pvr_no_downloadable_source">沒有可下載的來源</string>
     <string name="library_pvr_no_untried_downloadable_sources_remain">沒有尚未嘗試的可下載來源</string>
     <string name="library_pvr_nuvio_closed_before_this_download_started">此下載開始前 Nuvio 已關閉</string>

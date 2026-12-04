@@ -72,6 +72,9 @@ import androidx.compose.ui.input.pointer.onPointerEvent
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.zIndex
 import androidx.compose.ui.geometry.Rect
@@ -2308,8 +2311,26 @@ fun HomeScreen(
     val heroTrailerFullscreenActive =
         heroTrailerShowing && trailersEnabledForCurrentMode &&
             playerTrailerSettings.heroTvTrailerFullscreen && !basicHomeHeroTrailersEnabled
+    // Adaptive's full backdrop: one sharp picture for the whole window, the hero only its text over
+    // it and the rows on it. It takes the place of the ambient wash when both are on.
+    val adaptiveFullBackdropEnabled =
+        homeSettingsUiState.adaptiveFullBackdropActive && isDesktop && showHeroSlot
     val heroAmbientBackgroundEnabled =
-        homeSettingsUiState.adaptiveAmbientActive && isDesktop && showHeroSlot
+        homeSettingsUiState.adaptiveAmbientActive && isDesktop && showHeroSlot && !adaptiveFullBackdropEnabled
+    // The shade full backdrop's hero fades end on, eased as the wash under it crossfades. Read by
+    // the hero at draw time, so the animation redraws it without recomposing it.
+    val themeBackground = MaterialTheme.colorScheme.background
+    val fullBackdropShadeState = androidx.compose.animation.animateColorAsState(
+        targetValue = com.nuvio.app.core.ui.fullBackdropShade(
+            accent = activeHeroAccent ?: themeBackground,
+            background = themeBackground,
+        ),
+        animationSpec = androidx.compose.animation.core.tween(
+            durationMillis = homeSettingsUiState.heroBackdropCrossfadeMillis.coerceIn(120, 650),
+        ),
+        label = "home_full_backdrop_shade",
+    )
+    val fullBackdropShadeProvider = remember(fullBackdropShadeState) { { fullBackdropShadeState.value } }
     val tvModeEnabled =
         homeSettingsUiState.tvModeEnabled && isDesktop && showHeroSlot
     // TV Mode's take on Adaptive Ambient: the same screen-wide wash, with the TV hero dissolving
@@ -4166,6 +4187,18 @@ fun HomeScreen(
                     modifier = Modifier.frameBudgetProbe("ambient"),
                 )
             }
+        } else if (adaptiveFullBackdropEnabled) {
+            androidx.compose.runtime.key(heroModeKey) {
+                HeroAmbientBackdrop(
+                    backdrop = activeHeroBackdrop,
+                    accent = activeHeroAccent,
+                    onAccentChanged = { activeHeroAccent = it },
+                    label = "home_hero_full_backdrop",
+                    prefetchNeighbours = true,
+                    fullBackdrop = true,
+                    modifier = Modifier.frameBudgetProbe("ambient"),
+                )
+            }
         } else if (customBrowseBackgroundActive) {
             Box(
                 modifier = Modifier
@@ -4351,7 +4384,8 @@ fun HomeScreen(
                         else -> basicHeroHeight
                     },
                     roundedBottomCorners =
-                        !heroAmbientBackgroundEnabled && !customBrowseBackgroundActive && !tvModeEnabled,
+                        !heroAmbientBackgroundEnabled && !customBrowseBackgroundActive && !tvModeEnabled &&
+                            !adaptiveFullBackdropEnabled,
                     immersiveMode = tvModeEnabled,
                     immersiveFullBackdrop = homeSettingsUiState.tvFullBackdropEnabled,
                     adaptiveHeroMode = adaptiveHeroEnabled,
@@ -4389,6 +4423,11 @@ fun HomeScreen(
                             }
                         }
                         else -> null
+                    },
+                    fullBackdropShade = if (adaptiveFullBackdropEnabled && adaptiveHeroLayout != null) {
+                        fullBackdropShadeProvider
+                    } else {
+                        null
                     },
                     heroInfoLines = homeSettingsUiState.heroInfoLines,
                     heroInfoPriority = homeSettingsUiState.heroInfoPriority,
@@ -4436,7 +4475,8 @@ fun HomeScreen(
                     mobileBelowSectionHeightHint = mobileHeroBelowSectionHeightHint,
                     heightOverride = if (tvModeEnabled) maxHeight else basicHeroHeight,
                     roundedBottomCorners =
-                        !heroAmbientBackgroundEnabled && !customBrowseBackgroundActive && !tvModeEnabled,
+                        !heroAmbientBackgroundEnabled && !customBrowseBackgroundActive && !tvModeEnabled &&
+                            !adaptiveFullBackdropEnabled,
                 )
             }
         }
@@ -5249,6 +5289,15 @@ fun HomeScreen(
                 NuvioScreen(
                     modifier = Modifier
                         .fillMaxSize()
+                        .then(
+                            // The hero is see-through over the full backdrop, so rows scrolled up
+                            // under it would show behind its text: they fade out as they reach it.
+                            if (adaptiveFullBackdropEnabled && !heroTrailerFullscreenActive) {
+                                Modifier.adaptiveFullBackdropRowsFade(heroLayout.heroHeight)
+                            } else {
+                                Modifier
+                            },
+                        )
                         .smoothVerticalWheelScroll(
                             state = currentListState,
                             // Same stand-down as the standard layout below: an open filter
@@ -5260,7 +5309,13 @@ fun HomeScreen(
                         ),
                     horizontalPadding = 0.dp,
                     topPadding = 0.dp,
-                    backgroundColor = if (heroAmbientBackgroundEnabled || customBrowseBackgroundActive) Color.Transparent else null,
+                    backgroundColor = if (
+                        heroAmbientBackgroundEnabled || customBrowseBackgroundActive || adaptiveFullBackdropEnabled
+                    ) {
+                        Color.Transparent
+                    } else {
+                        null
+                    },
                     listState = currentListState,
                     showDesktopScrollbar = false,
                     content = rowsContent,
@@ -5352,6 +5407,34 @@ fun HomeScreen(
         )
     }
 }
+
+/**
+ * Adaptive full backdrop: masks the rows list to nothing above the hero's lower edge, easing in over
+ * [ADAPTIVE_FULL_BACKDROP_ROWS_FADE_DP] so a row leaving upward dissolves into the picture rather
+ * than being cut. Fully drawn from just above the edge, where the first row rests.
+ */
+private fun Modifier.adaptiveFullBackdropRowsFade(heroHeight: Dp): Modifier =
+    graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+        .drawWithContent {
+            drawContent()
+            val end = (heroHeight.toPx() - ADAPTIVE_FULL_BACKDROP_ROWS_FADE_GAP_DP.dp.toPx()).coerceAtLeast(0f)
+            val start = (end - ADAPTIVE_FULL_BACKDROP_ROWS_FADE_DP.dp.toPx()).coerceAtLeast(0f)
+            if (size.height <= 0f || end <= 0f) return@drawWithContent
+            drawRect(
+                brush = Brush.verticalGradient(
+                    colorStops = arrayOf(
+                        0f to Color.Transparent,
+                        start / size.height to Color.Transparent,
+                        end / size.height to Color.Black,
+                        1f to Color.Black,
+                    ),
+                ),
+                blendMode = BlendMode.DstIn,
+            )
+        }
+
+private const val ADAPTIVE_FULL_BACKDROP_ROWS_FADE_DP = 56
+private const val ADAPTIVE_FULL_BACKDROP_ROWS_FADE_GAP_DP = 6
 
 /** How long one TV Mode focus move counts as browsing, for frame-budget reporting. */
 private const val TV_FRAME_BUDGET_WINDOW_MS = 400L

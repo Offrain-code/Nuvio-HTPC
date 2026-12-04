@@ -237,6 +237,20 @@ internal fun LazyListScope.homescreenSettingsContent(
                             ),
                             onCheckedChange = HomeCatalogSettingsRepository::setHeroAmbientBackgroundEnabled,
                         )
+                        SettingsGroupDivider(isTablet = isTablet)
+                        SettingsSwitchRow(
+                            title = stringResource(Res.string.settings_home_tv_full_backdrop),
+                            description = stringResource(
+                                Res.string.settings_home_adaptive_full_backdrop_description,
+                            ),
+                            checked = homeSettings.adaptiveFullBackdropEnabled,
+                            enabled = heroEnabled,
+                            isTablet = isTablet,
+                            modifier = Modifier.settingsScrollAnchor(
+                                SettingsScrollAnchor.searchKey("home-adaptive-full-backdrop"),
+                            ),
+                            onCheckedChange = HomeCatalogSettingsRepository::setAdaptiveFullBackdropEnabled,
+                        )
                     }
                     val crossfadeOffLabel = stringResource(Res.string.settings_hero_backdrop_crossfade_off)
                     SettingsGroupDivider(isTablet = isTablet)

@@ -370,6 +370,13 @@ fun HomeHeroSection(
      */
     ambientBackground: Boolean = false,
     ambientUnderlay: (@Composable () -> Unit)? = null,
+    /**
+     * Adaptive's full backdrop, given as the colour its fades end on (read at draw time, so an
+     * animated colour only redraws). The hero keeps its framed picture but is see-through around
+     * it: no background or corner vignette, the left fade ends on this shade, and the lower part
+     * dissolves into the blurred wash the screen draws behind the rows.
+     */
+    fullBackdropShade: (() -> Color)? = null,
     heroEnabled: Boolean = true,
     heroInfoLines: Int = 2,
     heroInfoPriority: String = "wins,gg_wins,festival,pic_noms,gg_noms,emmy_noms,studio,director,trending,cult,foreign,new_release,metacritic,true_story,stinger,short_film,mini_series,binge_ready,release_status",
@@ -719,6 +726,7 @@ fun HomeHeroSection(
                     pagesKeyed = focusedItem == null,
                     ambientBackground = ambientBackground,
                     ambientUnderlay = ambientUnderlay,
+                    fullBackdropShade = fullBackdropShade,
                     viewportHeight = viewportHeight,
                     heroEnabled = heroEnabled,
                     heroInfoLines = heroInfoLines,
@@ -1479,6 +1487,7 @@ private fun DesktopHomeHeroFrame(
     pagesKeyed: Boolean = pagedHero,
     ambientBackground: Boolean = false,
     ambientUnderlay: (@Composable () -> Unit)? = null,
+    fullBackdropShade: (() -> Color)? = null,
     viewportHeight: Dp? = null,
     heroEnabled: Boolean,
     heroInfoLines: Int,
@@ -1506,6 +1515,7 @@ private fun DesktopHomeHeroFrame(
     // ambient wash the rows sit on, so the two meet without an edge. TV Mode only passes this when
     // its own ambient toggle is on.
     val ambientFade = ambientBackground
+    val heroFullBackdrop = fullBackdropShade != null
 
     val playerSettings by PlayerSettingsRepository.uiState.collectAsState()
     // TV-mode hero trailer (desktop only; mirrors Nuvio TV). The feature applies to the
@@ -1787,7 +1797,9 @@ private fun DesktopHomeHeroFrame(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .then(if (ambientFade) Modifier.clipToBounds() else Modifier.background(backgroundColor)),
+            .then(
+                if (ambientFade || heroFullBackdrop) Modifier.clipToBounds() else Modifier.background(backgroundColor),
+            ),
     ) {
         if (ambientFade && ambientUnderlay != null && viewportHeight != null) {
             // The screen's wash at full viewport height from the hero's top edge (the screen's
@@ -1811,7 +1823,13 @@ private fun DesktopHomeHeroFrame(
             modifier = Modifier
                 .matchParentSize()
                 .then(
-                    if (ambientFade) {
+                    if (heroFullBackdrop) {
+                        // Later than ambient's: the picture holds through the hero's text and
+                        // dissolves into the wash just above the rows.
+                        Modifier
+                            .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+                            .heroAmbientDissolve(start = HERO_FULL_BACKDROP_DISSOLVE_START)
+                    } else if (ambientFade) {
                         // Own layer, so the dissolve cuts the hero rather than what is under it.
                         Modifier
                             .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
@@ -1832,6 +1850,19 @@ private fun DesktopHomeHeroFrame(
             if (ambientFade) {
                 // The hero's own background, inside the layer so it dissolves with the artwork.
                 Box(modifier = Modifier.matchParentSize().background(backgroundColor))
+            } else if (fullBackdropShade != null && !immersiveMode) {
+                // The strip left of the artwork, in the shade its left fade ends on, so the text
+                // column sits on one dark colour that dissolves with the picture.
+                Box(
+                    modifier = Modifier
+                        .matchParentSize()
+                        .drawBehind {
+                            drawRect(
+                                color = fullBackdropShade(),
+                                size = size.copy(width = size.width * (1f - HERO_BACKDROP_WIDTH_FRACTION) + 1f),
+                            )
+                        },
+                )
             }
             Box(
                 modifier = Modifier
@@ -1853,14 +1884,14 @@ private fun DesktopHomeHeroFrame(
                     // fades the picture out to solid black before the bottom of its own box, which is
                     // precisely the band full backdrop exists to remove.
                     .heroBackdropFadeMask(
-                        backgroundColor = backgroundColor,
+                        backgroundColor = fullBackdropShade ?: { backgroundColor },
                         fullWidth = immersiveFullBackdropActive,
                         longFade = !immersiveMode,
                     )
                     .then(
                         // Basic and Adaptive take TV Mode's vignette as well: without it the text
                         // column's right half sits on artwork at near full brightness.
-                        if (!immersiveFullBackdropActive) {
+                        if (!immersiveFullBackdropActive && !heroFullBackdrop) {
                             // Ambient drops the vignette's bottom band: darkening there before the
                             // dissolve would leave a dark stripe between the artwork and the wash.
                             Modifier.immersiveHeroExtraMask(backgroundColor, bottomBand = !ambientFade)
@@ -1929,7 +1960,7 @@ private fun DesktopHomeHeroFrame(
             }
 
             // Ambient's dissolve takes the place of the bottom fade.
-            if (!ambientFade) Box(
+            if (!ambientFade && !heroFullBackdrop) Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(if (immersiveMode) layout.heroHeight * 0.52f else layout.bottomFadeHeight)
@@ -2264,7 +2295,7 @@ private fun DesktopHomeHeroFrame(
  * it readable. See [immersiveHeroSideScrimStops].
  */
 private fun Modifier.heroBackdropFadeMask(
-    backgroundColor: Color,
+    backgroundColor: () -> Color,
     fullWidth: Boolean = false,
     /**
      * Basic and Adaptive: an eased ramp that runs further into the artwork, so the whole metadata
@@ -2275,6 +2306,7 @@ private fun Modifier.heroBackdropFadeMask(
 ): Modifier =
     drawWithContent {
         drawContent()
+        val backgroundColor = backgroundColor()
         drawRect(
             brush = Brush.horizontalGradient(
                 colorStops = if (fullWidth) {
@@ -2336,6 +2368,8 @@ private fun Modifier.immersiveHeroExtraMask(
 private fun Modifier.heroAmbientDissolve(
     /** Fraction of the height where the hero is fully gone; the ramp is scaled to end there. */
     endFraction: Float = 1f,
+    /** Fraction of the height where the dissolve begins. */
+    start: Float = HERO_AMBIENT_DISSOLVE_START,
 ): Modifier =
     drawWithContent {
         drawContent()
@@ -2343,10 +2377,10 @@ private fun Modifier.heroAmbientDissolve(
             brush = Brush.verticalGradient(
                 colorStops = arrayOf(
                     0f to Color.Transparent,
-                    HERO_AMBIENT_DISSOLVE_START * endFraction to Color.Transparent,
-                    0.64f * endFraction to Color.Black.copy(alpha = 0.12f),
-                    0.78f * endFraction to Color.Black.copy(alpha = 0.45f),
-                    0.9f * endFraction to Color.Black.copy(alpha = 0.82f),
+                    start * endFraction to Color.Transparent,
+                    dissolveAt(start, 0.28f) * endFraction to Color.Black.copy(alpha = 0.12f),
+                    dissolveAt(start, 0.56f) * endFraction to Color.Black.copy(alpha = 0.45f),
+                    dissolveAt(start, 0.8f) * endFraction to Color.Black.copy(alpha = 0.82f),
                     endFraction to Color.Black,
                     1f to Color.Black,
                 ),
@@ -2355,8 +2389,17 @@ private fun Modifier.heroAmbientDissolve(
         )
     }
 
+/**
+ * Where along a dissolve that starts at [start] and ends at 1 the point [t] (0..1) of the way lies.
+ * Ambient's start of 0.5 gives its original stops, 0.64, 0.78 and 0.9.
+ */
+private fun dissolveAt(start: Float, t: Float): Float = start + (1f - start) * t
+
 /** Fraction of the hero's height where the ambient dissolve begins. */
 private const val HERO_AMBIENT_DISSOLVE_START = 0.5f
+
+/** Adaptive full backdrop's dissolve begins lower, below the hero's text. */
+private const val HERO_FULL_BACKDROP_DISSOLVE_START = 0.6f
 
 internal fun immersiveHeroContentHeight(heroHeight: Dp): Dp =
     (heroHeight * 0.38f).coerceIn(

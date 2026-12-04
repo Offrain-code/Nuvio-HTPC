@@ -247,6 +247,7 @@ data class HomeCatalogSettingsUiState(
     val tvRowDotsAnchor: HomeTvRowDotsAnchor = HomeTvRowDotsAnchor.HeroBackdrop,
     val tvRowTransition: HomeTvRowTransition = HomeTvRowTransition.Off,
     val tvFullBackdropEnabled: Boolean = false,
+    val adaptiveFullBackdropEnabled: Boolean = false,
     val tvAmbientBackgroundEnabled: Boolean = false,
     val tvTwoRowsEnabled: Boolean = false,
     val randomPlayEnabled: Boolean = false,
@@ -316,6 +317,8 @@ data class HomeCatalogSettingsUiState(
             append(tvRowTransition)
             append('|')
             append(tvFullBackdropEnabled)
+            append('|')
+            append(adaptiveFullBackdropEnabled)
             append('|')
             append(tvAmbientBackgroundEnabled)
             append('|')
@@ -456,6 +459,10 @@ data class HomeDisplayModeFlags(
 val HomeCatalogSettingsUiState.adaptiveAmbientActive: Boolean
     get() = heroAmbientBackgroundEnabled && adaptiveHeroEnabled && !tvModeEnabled
 
+/** Adaptive's full backdrop as drawn: the stored toggle, but only while Adaptive is the mode. */
+val HomeCatalogSettingsUiState.adaptiveFullBackdropActive: Boolean
+    get() = adaptiveFullBackdropEnabled && adaptiveHeroEnabled && !tvModeEnabled
+
 /**
  * The mode → flags half of the mapping, kept pure so it can be round-tripped against
  * [homeDisplayModeOf] in a test. Everything that writes a display mode goes through this.
@@ -584,6 +591,7 @@ private data class StoredHomeCatalogSettingsPayload(
     val tvRowDotsAnchor: HomeTvRowDotsAnchor = HomeTvRowDotsAnchor.HeroBackdrop,
     val tvRowTransition: HomeTvRowTransition = HomeTvRowTransition.Off,
     val tvFullBackdropEnabled: Boolean = false,
+    val adaptiveFullBackdropEnabled: Boolean = false,
     val tvAmbientBackgroundEnabled: Boolean = false,
     val tvTwoRowsEnabled: Boolean = false,
     val randomPlayEnabled: Boolean = false,
@@ -669,6 +677,7 @@ object HomeCatalogSettingsRepository {
     private var tvRowDotsAnchor = HomeTvRowDotsAnchor.HeroBackdrop
     private var tvRowTransition = HomeTvRowTransition.Off
     private var tvFullBackdropEnabled = false
+    private var adaptiveFullBackdropEnabled = false
     private var tvAmbientBackgroundEnabled = false
     private var tvTwoRowsEnabled = false
     private var randomPlayEnabled = false
@@ -730,6 +739,7 @@ object HomeCatalogSettingsRepository {
         tvRowDotsAnchor = HomeTvRowDotsAnchor.HeroBackdrop
         tvRowTransition = HomeTvRowTransition.Off
         tvFullBackdropEnabled = false
+        adaptiveFullBackdropEnabled = false
         tvAmbientBackgroundEnabled = false
         tvTwoRowsEnabled = false
         resetRandomPlaySettings()
@@ -796,6 +806,7 @@ object HomeCatalogSettingsRepository {
         tvRowDotsAnchor = HomeTvRowDotsAnchor.HeroBackdrop
         tvRowTransition = HomeTvRowTransition.Off
         tvFullBackdropEnabled = false
+        adaptiveFullBackdropEnabled = false
         tvAmbientBackgroundEnabled = false
         tvTwoRowsEnabled = false
         resetRandomPlaySettings()
@@ -1449,6 +1460,18 @@ object HomeCatalogSettingsRepository {
     }
 
     /**
+     * Whether Adaptive's backdrop fills the whole window, sharp under the rows, instead of fading
+     * out above them. Stored whatever the mode; drawn only in Adaptive ([adaptiveFullBackdropActive]).
+     */
+    fun setAdaptiveFullBackdropEnabled(enabled: Boolean) {
+        ensureLoaded()
+        if (adaptiveFullBackdropEnabled == enabled) return
+        adaptiveFullBackdropEnabled = enabled
+        publish()
+        persist()
+    }
+
+    /**
      * Whether TV Mode paints the Adaptive Ambient wash (blurred backdrop + accent tint) behind the
      * screen, so the shelf sits on a tinted picture instead of black. Stored regardless of the mode
      * being on, same as [setTvFullBackdropEnabled].
@@ -1668,6 +1691,7 @@ object HomeCatalogSettingsRepository {
         tvRowDotsAnchor = HomeTvRowDotsAnchor.HeroBackdrop
         tvRowTransition = HomeTvRowTransition.Off
         tvFullBackdropEnabled = false
+        adaptiveFullBackdropEnabled = false
         tvAmbientBackgroundEnabled = false
         tvTwoRowsEnabled = false
         resetRandomPlaySettings()
@@ -1805,6 +1829,7 @@ object HomeCatalogSettingsRepository {
             tvRowDotsAnchor = parsedPayload.tvRowDotsAnchor
             tvRowTransition = parsedPayload.tvRowTransition
             tvFullBackdropEnabled = parsedPayload.tvFullBackdropEnabled
+            adaptiveFullBackdropEnabled = parsedPayload.adaptiveFullBackdropEnabled
             tvAmbientBackgroundEnabled = parsedPayload.tvAmbientBackgroundEnabled
             tvTwoRowsEnabled = parsedPayload.tvTwoRowsEnabled
             randomPlayEnabled = parsedPayload.randomPlayEnabled
@@ -1999,6 +2024,7 @@ object HomeCatalogSettingsRepository {
             tvRowDotsAnchor = tvRowDotsAnchor,
             tvRowTransition = tvRowTransition,
             tvFullBackdropEnabled = tvFullBackdropEnabled,
+            adaptiveFullBackdropEnabled = adaptiveFullBackdropEnabled,
             tvAmbientBackgroundEnabled = tvAmbientBackgroundEnabled,
             tvTwoRowsEnabled = tvTwoRowsEnabled,
             randomPlayEnabled = randomPlayEnabled,
@@ -2118,6 +2144,7 @@ object HomeCatalogSettingsRepository {
             catalogProviderTagEnabled = catalogProviderTagEnabled,
                     tvRowDotsEnabled = tvRowDotsEnabled,
                     tvFullBackdropEnabled = tvFullBackdropEnabled,
+                    adaptiveFullBackdropEnabled = adaptiveFullBackdropEnabled,
                     tvAmbientBackgroundEnabled = tvAmbientBackgroundEnabled,
                     tvTwoRowsEnabled = tvTwoRowsEnabled,
                     tvRowDotsAnchor = tvRowDotsAnchor,

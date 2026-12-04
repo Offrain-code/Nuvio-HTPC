@@ -296,20 +296,67 @@ fun IptvScreen(
         if (storedLineup == null) emptyList()
         else IptvLineupRules.resolve(storedLineup, keyIndex).filterNot { IptvLineupRules.isNever(it, never) }
     }
-    // The first lineup is built once, from what is watched and starred and then from the triage; after that only the viewer changes it.
+    // The first lineup is built once: watched & starred first, then the top flagship/guided/multi-copy channels of your
+    // home & triage countries balanced across categories (excluding separator headers, filler, and FAST spam).
     LaunchedEffect(merged, playlist.id, storedLineup == null) {
         if (merged != null && storedLineup == null) {
-            IptvRepository.setLineup(
-                playlist.id,
+            val triage = settings.triage[playlist.id]
+            val home = IptvRegions.effectiveHome(settings.homeRegion, triage?.regions)
+            val preferred = IptvRegions.preferredRegions(settings.homeRegion, triage?.regions)
+            val langs = triage?.languages.orEmpty()
+            val categoryNames = content?.categoryNames.orEmpty()
+            val plays = settings.plays.map { it.ref }
+            val favourites = settings.favourites
+            val seeded = withContext(Dispatchers.Default) {
+                val priority: (IptvMergedChannel) -> Int = { ch ->
+                    val name = ch.primary.name
+                    val catName = categoryNames[ch.primary.categoryId].orEmpty()
+                    val region = IptvRegions.channelRegion(ch.primary, categoryRegions)
+                    val lang = IptvLanguages.ofChannel(name, catName, region)
+                    val hasGuide = iptvGuideEntries(playlist, ch).isNotEmpty()
+                    val hasEpgId = !ch.primary.epgId.isNullOrBlank()
+                    val hasLogo = IptvLogos.good(ch.primary.logo) != null
+                    val flagship = IptvLineupRules.flagshipBonus(name, region, preferred)
+                    val copies = (ch.sources.size - 1).coerceIn(0, 6) * 8
+                    val guideScore = when {
+                        hasGuide -> 50
+                        hasEpgId -> 20
+                        else -> 0
+                    }
+                    val logoScore = if (hasLogo) 20 else 0
+                    val regionScore = when {
+                        home != null && region == home -> 40
+                        region != null && region in preferred -> 25
+                        region != null && (home != null || preferred.isNotEmpty()) -> -80
+                        home != null || preferred.isNotEmpty() -> -10
+                        else -> 0
+                    }
+                    val langScore = when {
+                        langs.isEmpty() -> 0
+                        lang in langs && lang != IptvLanguages.OTHER -> 15
+                        lang != IptvLanguages.OTHER && lang !in langs -> -90
+                        else -> 0
+                    }
+                    val fastPenalty = if (IptvLineupRules.isFastAggregatorChannel(name) || IptvLineupRules.isFastAggregatorChannel(catName)) -60 else 0
+                    val fillerPenalty = if (IptvGuideText.fillerChannel(name, catName) != null) -150 else 0
+                    val timeshiftPenalty = if (IptvLineupRules.isTimeshift(name)) -25 else 0
+                    flagship + copies + guideScore + logoScore + regionScore + langScore + fastPenalty + fillerPenalty + timeshiftPenalty
+                }
                 IptvLineupRules.seed(
                     merged = merged,
                     refOf = { IptvRepository.channelRef(playlist.id, it.key) },
-                    plays = settings.plays.map { it.ref },
-                    favourites = settings.favourites,
+                    plays = plays,
+                    favourites = favourites,
                     never = never,
                     keptCategories = keptCategories,
-                ),
-            )
+                    priority = priority,
+                    exclude = { ch -> IptvLineupRules.isSeparatorChannel(ch.primary.name) },
+                    kindOf = { ch -> IptvTriageRules.kindOf(categoryNames[ch.primary.categoryId].orEmpty()) },
+                    categoryCap = 8,
+                    kindCap = 14,
+                )
+            }
+            IptvRepository.setLineup(playlist.id, seeded)
         }
     }
     val wallMerged = remember(merged, never) { merged?.let { IptvLineupRules.visible(it, never) } }
