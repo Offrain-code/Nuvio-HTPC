@@ -42,6 +42,7 @@
 - **Cloud Library On Demand** - the debrid cloud library is fetched when a library view first opens, not at launch.
 - **Usenet** - better filtering of other shows with the same name, correct year ranges for seasons that span years, a search by title when a search by ID only finds other shows, and fixes to how the engine starts and stops.
 - **Repository Renamed** - the project now lives at UmbraProjects/Nuvio-HTPC; the updater, licences page and phone remote links follow it.
+- **YouTube On The Phone Remote** - Nuvio Remote has a **YouTube** tab: the Home, Subscriptions and History of the YouTube account signed in on the PC, and YouTube search, and tapping a video plays it on the TV. The PC side came in Offrain's PR #21; a feed older than the YouTube tab's refresh time loads again when the phone asks, and a load that stalls tells the phone after 30 seconds instead of spinning. Not yet tried.
 
 ### Fixed
 

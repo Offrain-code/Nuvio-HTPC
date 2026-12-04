@@ -1,4 +1,4 @@
-﻿package com.nuvio.app.features.remote
+package com.nuvio.app.features.remote
 
 import java.io.BufferedReader
 import java.io.BufferedWriter
