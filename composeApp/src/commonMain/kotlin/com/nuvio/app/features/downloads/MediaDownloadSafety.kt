@@ -13,13 +13,15 @@ internal val EXECUTABLE_DOWNLOAD_EXTENSIONS = setOf(
     "app", "appimage", "apk", "xapk", "aab", "appx", "appxbundle", "msix", "msixbundle",
     "deb", "rpm", "pkg", "dmg", "iso", "sh", "bash", "zsh", "fish", "command", "run",
     "desktop", "elf", "bin",
+    // Windows shell links, management consoles, ClickOnce, troubleshooters, search and library
+    // descriptors, scriptlets and add-ins: each runs or reaches out when opened.
+    "url", "website", "msc", "appref-ms", "application", "diagcab", "library-ms", "search-ms",
+    "searchconnector-ms", "settingcontent-ms", "sct", "wsc", "ws", "xll", "py", "pyw",
+    // Disk images Explorer mounts on a double click, which hides what is inside them.
+    "vhd", "vhdx", "img",
 )
 
-private val encodedPercent = Regex("%25", RegexOption.IGNORE_CASE)
-private val encodedDot = Regex("%2e", RegexOption.IGNORE_CASE)
-private val encodedSlash = Regex("%2f", RegexOption.IGNORE_CASE)
-private val encodedBackslash = Regex("%5c", RegexOption.IGNORE_CASE)
-private val encodedColon = Regex("%3a", RegexOption.IGNORE_CASE)
+private val percentEncoded = Regex("%([0-9A-Fa-f]{2})")
 // `scheme://authority` — the host is not a file name, and `.com` hosts would otherwise read as
 // the DOS `com` executable extension and block every download from them.
 private val urlSchemeAndAuthority = Regex("^[a-z][a-z0-9+.-]*://[^/?#]*", RegexOption.IGNORE_CASE)
@@ -41,28 +43,29 @@ internal fun String.isSafeVideoDownloadReference(): Boolean {
 }
 
 private fun String.downloadReferenceExtensions(): Set<String> {
+    // Every %XX, up to three layers deep: a browser saves `movie.%65xe` as `movie.exe`, and
+    // `%2565` is `%65` once decoded. Bytes become Latin-1 characters; extensions are ASCII.
     var decoded = trim()
     repeat(3) {
-        decoded = decoded
-            .replace(encodedPercent, "%")
-            .replace(encodedDot, ".")
-            .replace(encodedSlash, "/")
-            .replace(encodedBackslash, "\\")
-            .replace(encodedColon, ":")
+        if ('%' !in decoded) return@repeat
+        decoded = decoded.replace(percentEncoded) { match -> match.groupValues[1].toInt(16).toChar().toString() }
     }
 
     return decoded
         .replaceFirst(urlSchemeAndAuthority, "")
         .split('/', '\\', '?', '#', '&', '=', ';', ':', ',', '"', '\'')
-        .mapNotNullTo(linkedSetOf()) { component ->
+        .flatMapTo(linkedSetOf()) { component ->
             val normalized = component.trim().trimEnd(' ', '.')
-            val extension = normalized
+            val tail = normalized
                 .substringAfterLast('.', missingDelimiterValue = "")
                 .trim()
                 .trimEnd(' ', '.')
                 .lowercase()
-                .takeWhile { it.isLetterOrDigit() }
-            extension.takeIf { it.isNotBlank() }
+            // Both the plain extension (`mkv` of `mkv-1080p`) and one with hyphens (`appref-ms`).
+            listOf(
+                tail.takeWhile { it.isLetterOrDigit() },
+                tail.takeWhile { it.isLetterOrDigit() || it == '-' }.trimEnd('-'),
+            ).filter { it.isNotBlank() }
         }
 }
 

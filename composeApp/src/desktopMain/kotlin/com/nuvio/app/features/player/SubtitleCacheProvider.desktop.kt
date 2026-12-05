@@ -50,7 +50,13 @@ actual object SubtitleCacheProvider {
     actual suspend fun cacheForExternalPlayer(subtitles: List<SubtitleInput>): List<SubtitleInput>? =
         withContext(Dispatchers.IO) {
             val pending = subtitles.filter { it.url.isRemoteHttpUrl() }
-            if (pending.isEmpty()) return@withContext subtitles.ifEmpty { null }
+            // Anything not downloaded here goes to the player as given, so only what the source
+            // policy allows (a local file, a share under a library folder): never `\\host\…`.
+            if (pending.isEmpty()) {
+                return@withContext subtitles
+                    .filter { PlaybackSourcePolicy.check(it.url) == PlaybackSourcePolicy.Verdict.Allowed }
+                    .ifEmpty { null }
+            }
 
             val directory = prepareCacheDirectory() ?: return@withContext null
             val gate = Semaphore(MAX_PARALLEL_DOWNLOADS)

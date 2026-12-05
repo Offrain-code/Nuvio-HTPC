@@ -16,6 +16,25 @@ class MediaDownloadSafetyTest {
     }
 
     @Test
+    fun percentEncodedLettersCannotHideAnExtension() {
+        assertTrue("https://example.test/movie.mp4/setup.%65xe".hasExecutableDownloadExtension())
+        assertTrue("https://example.test/movie.mp4/setup.ex%65".hasExecutableDownloadExtension())
+        assertTrue("https://example.test/movie.mp4/setup.%2565xe".hasExecutableDownloadExtension())
+        assertFalse("https://example.test/movie.mp4/setup.%65xe".isSafeVideoDownloadReference())
+        assertTrue("https://example.test/My%20Movie%20(2020).mkv".isSafeVideoDownloadReference())
+    }
+
+    @Test
+    fun windowsShellAndDiskImageTypesAreExecutable() {
+        for (name in listOf("x.url", "x.website", "x.appref-ms", "x.application", "x.search-ms", "x.library-ms",
+            "x.settingcontent-ms", "x.diagcab", "x.msc", "x.vhdx", "x.vhd", "x.img", "x.xll", "x.pyw")) {
+            assertTrue("https://example.test/movie.mkv/$name".hasExecutableDownloadExtension(), name)
+        }
+        // A hyphen after a real extension does not hide it.
+        assertTrue("https://example.test/Movie.mkv-1080p".isSafeVideoDownloadReference())
+    }
+
+    @Test
     fun hostNamesAreNotFileNames() {
         assertFalse(
             "https://submaker.elfhosted.com/addon/abc/v1.4.94/subtitle/8095426/eng.srt"

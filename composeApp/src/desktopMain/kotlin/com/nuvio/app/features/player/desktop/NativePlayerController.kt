@@ -2438,6 +2438,12 @@ internal class NativePlayerController(
     }
 
     override fun setSubtitleUri(url: String) {
+        // mpv opens a subtitle the moment it is added, so a share path would sign in to that host.
+        val verdict = com.nuvio.app.features.player.PlaybackSourcePolicy.checkInProcess(url)
+        if (verdict is com.nuvio.app.features.player.PlaybackSourcePolicy.Verdict.Rejected) {
+            Logger.withTag("PlaybackSourcePolicy").w { "Refusing subtitle source: ${verdict.reason}" }
+            return
+        }
         handle.takeIf { it != 0L }?.let { current ->
             NativePlayerBridge.addSubtitleUrl(current, url)
             applyPendingSubtitleConfiguration(current)

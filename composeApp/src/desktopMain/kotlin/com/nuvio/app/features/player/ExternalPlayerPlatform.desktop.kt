@@ -794,6 +794,9 @@ internal actual object ExternalPlayerPlatform {
             }.isSuccess
             if (opened) return true
         }
+        // rundll32's FileProtocolHandler runs whatever a file: URL names once it has dropped the
+        // fragment; a file the Desktop API could not open is not handed to it.
+        if (uri.scheme.equals("file", ignoreCase = true)) return false
 
         return openWithPlatformCommand(rawUri, sourceSummary)
     }

@@ -25,7 +25,8 @@ object StreamParser {
         val streamsArray = root["streams"] as? JsonArray ?: return emptyList()
         return streamsArray.mapNotNull { element ->
             val obj = element as? JsonObject ?: return@mapNotNull null
-            val url = obj.string("url")
+            // Network streams, magnets and torrent links only: see RemoteSourceUrls.
+            val url = obj.string("url")?.takeIf(RemoteSourceUrls::isPlayableLink)
             val infoHash = obj.string("infoHash")
             val externalUrl = obj.string("externalUrl")
             val ytId = obj.string("ytId")?.trim()?.takeIf { it.isNotEmpty() }
