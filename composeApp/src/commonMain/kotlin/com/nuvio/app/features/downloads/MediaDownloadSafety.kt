@@ -22,6 +22,10 @@ internal val EXECUTABLE_DOWNLOAD_EXTENSIONS = setOf(
 )
 
 private val percentEncoded = Regex("%([0-9A-Fa-f]{2})")
+private val componentSeparators = charArrayOf('/', '\\', '?', '#', '&', '=', ';', ':', ',', '"', '\'')
+
+/** Executable extensions that release folder names also end in (`Movie.1999.DVDRip.WS/movie.mkv`). */
+private val FOLDER_TAG_EXTENSIONS = setOf("ws", "img")
 // `scheme://authority` — the host is not a file name, and `.com` hosts would otherwise read as
 // the DOS `com` executable extension and block every download from them.
 private val urlSchemeAndAuthority = Regex("^[a-z][a-z0-9+.-]*://[^/?#]*", RegexOption.IGNORE_CASE)
@@ -51,10 +55,14 @@ private fun String.downloadReferenceExtensions(): Set<String> {
         decoded = decoded.replace(percentEncoded) { match -> match.groupValues[1].toInt(16).toChar().toString() }
     }
 
-    return decoded
-        .replaceFirst(urlSchemeAndAuthority, "")
-        .split('/', '\\', '?', '#', '&', '=', ';', ':', ',', '"', '\'')
-        .flatMapTo(linkedSetOf()) { component ->
+    val rest = decoded.replaceFirst(urlSchemeAndAuthority, "")
+    val components = rest.split(*componentSeparators)
+    // The separator after each component: one followed by `/` or `\` is a folder. Windows never runs
+    // a folder, and release folders end in tags such as `.WS` (widescreen) that are also extensions.
+    val separators = rest.filter { it in componentSeparators }
+    return components.withIndex()
+        .flatMapTo(linkedSetOf()) { (index, component) ->
+            val isFolder = separators.getOrNull(index).let { it == '/' || it == '\\' }
             val normalized = component.trim().trimEnd(' ', '.')
             val tail = normalized
                 .substringAfterLast('.', missingDelimiterValue = "")
@@ -65,7 +73,7 @@ private fun String.downloadReferenceExtensions(): Set<String> {
             listOf(
                 tail.takeWhile { it.isLetterOrDigit() },
                 tail.takeWhile { it.isLetterOrDigit() || it == '-' }.trimEnd('-'),
-            ).filter { it.isNotBlank() }
+            ).filter { it.isNotBlank() && !(isFolder && it in FOLDER_TAG_EXTENSIONS) }
         }
 }
 

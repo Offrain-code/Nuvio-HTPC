@@ -243,8 +243,11 @@ internal class BotGuardBrowser private constructor(
             }
         }
 
-        /** The exit hook: ends every browser still open. Kills first and waits after, so exit pays one wait. */
-        private fun stopAllAtExit() {
+        /**
+         * The exit hook: ends every browser still open. Kills first and waits after, so exit pays one wait.
+         * Main's exit guard calls it too: its `halt()` skips shutdown hooks.
+         */
+        internal fun stopAllAtExit() {
             val open = running.entries.map { it.key to it.value }
             running.clear()
             open.forEach { (process, _) -> killTree(process) }

@@ -84,6 +84,39 @@ class PlaybackSourcePolicyTest {
     }
 
     @Test
+    fun `a malformed escape does not switch off decoding of a file URL`() {
+        // URLDecoder gives up on the whole string at one bad `%`; the share must still be seen.
+        rejected("file:///%5C%5Chost%5Cshare%5Ca.mkv#%")
+        rejected("file:///%5C%5Chost%5Cshare%5Ca.mkv?%ZZ")
+        assertIs<Verdict.Rejected>(PlaybackSourcePolicy.checkInProcess("file:///%5C%5Chost%5Cshare%5Ca.mkv#%", noRoots))
+        assertIs<Verdict.Rejected>(PlaybackSourcePolicy.checkInProcess("file:///%5C%5Chost%5Cshare%5Ca.mkv?%ZZ", noRoots))
+        assertTrue(PlaybackSourcePolicy.isUntrustedNetworkShare("file:///%5C%5Chost%5Cshare%5Cp.jpg#%", noRoots))
+        assertTrue(PlaybackSourcePolicy.isUntrustedNetworkShare("file:///%5C%5Chost%5Cshare%5Cp.jpg?%ZZ", noRoots))
+    }
+
+    @Test
+    fun `a file URL is allowed only when it names a local drive`() {
+        // Mixed slashes and drive-less forms: each consumer reads these its own way.
+        for (source in listOf(
+            "file://\\host\\share\\a.mkv",
+            "file:/\\\\host\\share\\a.mkv",
+            "file:///host/share/a.mkv",
+            "file:/host/share/a.mkv",
+        )) {
+            rejected(source)
+            assertIs<Verdict.Rejected>(PlaybackSourcePolicy.checkInProcess(source, noRoots), source)
+            assertTrue(PlaybackSourcePolicy.isUntrustedNetworkShare(source, noRoots), source)
+        }
+        allowed("file:///C:/Videos/a.mkv")
+        allowed("file:/C:/Videos/a.mkv")
+        allowed("file://localhost/C:/Videos/a.mkv")
+        allowed("file:///C:/Videos/50%25%20off.mkv")
+        assertFalse(PlaybackSourcePolicy.isUntrustedNetworkShare("file:///C:/cache/p.jpg", noRoots))
+        // A library share in file: form is still trusted.
+        allowed("file://nas/Media/Films/a.mkv", listOf("\\\\nas\\Media"))
+    }
+
+    @Test
     fun `dot segments cannot climb out of a library share`() {
         val roots = listOf("\\\\nas\\Media")
         allowed("\\\\nas\\Media\\Films\\.\\a.mkv", roots)

@@ -54,11 +54,12 @@ actual object SubtitleCacheProvider {
             val pending = subtitles.filter { it.url.isRemoteHttpUrl() }
             // Anything not downloaded here goes to the player as given, so only what the source
             // policy allows (a local file, a share under a library folder): never `\\host\…`.
-            if (pending.isEmpty()) {
-                return@withContext subtitles
-                    .filter { PlaybackSourcePolicy.check(it.url) == PlaybackSourcePolicy.Verdict.Allowed }
-                    .ifEmpty { null }
-            }
+            // An empty list means none was allowed; null means "could not cache", and the caller
+            // then falls back to the originals, which ExternalPlayerPlatform.open filters again.
+            val local = subtitles
+                .filter { !it.url.isRemoteHttpUrl() }
+                .filter { PlaybackSourcePolicy.check(it.url) == PlaybackSourcePolicy.Verdict.Allowed }
+            if (pending.isEmpty()) return@withContext local
 
             val directory = prepareCacheDirectory() ?: return@withContext null
             val gate = Semaphore(MAX_PARALLEL_DOWNLOADS)
@@ -66,8 +67,8 @@ actual object SubtitleCacheProvider {
                 pending.mapIndexed { index, subtitle ->
                     async { gate.withPermit { download(directory, index, subtitle) } }
                 }.awaitAll()
-            }
-            downloaded.filterNotNull().ifEmpty { null }
+            }.filterNotNull()
+            if (downloaded.isEmpty() && local.isEmpty()) null else downloaded + local
         }
 
     /**

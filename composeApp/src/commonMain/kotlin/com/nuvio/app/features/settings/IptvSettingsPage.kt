@@ -57,6 +57,9 @@ import nuvio.composeapp.generated.resources.action_cancel
 import nuvio.composeapp.generated.resources.action_delete
 import nuvio.composeapp.generated.resources.action_save
 import nuvio.composeapp.generated.resources.iptv_playlist_delete_confirm
+import nuvio.composeapp.generated.resources.iptv_hidden_description
+import nuvio.composeapp.generated.resources.iptv_hidden_summary
+import nuvio.composeapp.generated.resources.iptv_hidden_title
 import nuvio.composeapp.generated.resources.iptv_playlist_dialog_add_title
 import nuvio.composeapp.generated.resources.iptv_playlist_dialog_edit_title
 import nuvio.composeapp.generated.resources.iptv_playlist_device_id
@@ -524,6 +527,7 @@ private fun rememberIptvSettings(): IptvSettings {
 private fun IptvPlaylistsSection(isTablet: Boolean, settings: IptvSettings) {
     // null = closed; a playlist with a blank id = adding.
     var editing by remember { mutableStateOf<IptvPlaylist?>(null) }
+    var hiding by remember { mutableStateOf(false) }
 
     SettingsSection(
         title = stringResource(Res.string.iptv_settings_section_playlists),
@@ -545,6 +549,20 @@ private fun IptvPlaylistsSection(isTablet: Boolean, settings: IptvSettings) {
                 IptvPlaylistRow(playlist = playlist, isTablet = isTablet, onClick = { editing = playlist })
                 SettingsGroupDivider(isTablet = isTablet)
             }
+            // fork:live-tv-hide
+            if (settings.playlists.isNotEmpty()) {
+                val hiddenGroups = settings.hidden.values.sumOf { it.groups.size }
+                val hiddenChannels = settings.hidden.values.sumOf { it.channels.size }
+                SettingsNavigationRow(
+                    title = stringResource(Res.string.iptv_hidden_title),
+                    description = stringResource(Res.string.iptv_hidden_description) +
+                        if (hiddenGroups + hiddenChannels > 0) " " + stringResource(Res.string.iptv_hidden_summary, hiddenGroups, hiddenChannels) else "",
+                    isTablet = isTablet,
+                    modifier = Modifier.settingsScrollAnchor(SettingsScrollAnchor.searchKey("x-iptv-hidden")),
+                    onClick = { hiding = true },
+                )
+                SettingsGroupDivider(isTablet = isTablet)
+            }
             SettingsNavigationRow(
                 title = stringResource(Res.string.iptv_settings_add_playlist),
                 description = stringResource(Res.string.iptv_settings_add_playlist_description),
@@ -553,6 +571,8 @@ private fun IptvPlaylistsSection(isTablet: Boolean, settings: IptvSettings) {
             )
         }
     }
+
+    if (hiding) IptvHiddenDialog(settings = settings, isTablet = isTablet, onDismiss = { hiding = false })
 
     editing?.let { playlist ->
         IptvPlaylistDialog(

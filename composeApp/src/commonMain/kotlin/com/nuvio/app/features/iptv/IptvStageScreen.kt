@@ -705,7 +705,7 @@ internal fun IptvStageScreen(
     }
     val storedLineup = settings.lineup[playlist.id].orEmpty()
     val menuActions = remember(menuChannel, storedLineup) {
-        menuChannel?.let { IptvLineupAction.forChannel(IptvLineupRules.position(storedLineup, it), storedLineup.size) }.orEmpty()
+        menuChannel?.let { IptvLineupAction.forChannel(IptvLineupRules.position(storedLineup, it), storedLineup.size) + IptvLineupAction.HIDING }.orEmpty()
     }
     fun runMenu(action: IptvLineupAction) {
         val whole = menuChannel ?: return
@@ -715,6 +715,10 @@ internal fun IptvStageScreen(
             IptvLineupAction.Add -> IptvLineupRules.add(storedLineup, whole)?.let { IptvRepository.setLineup(playlist.id, it) }
             IptvLineupAction.Remove -> IptvRepository.setLineup(playlist.id, IptvLineupRules.remove(storedLineup, whole))
             IptvLineupAction.Never -> IptvRepository.neverAgain(playlist.id, whole)
+            IptvLineupAction.HideChannel -> IptvRepository.hideChannel(playlist.id, whole)
+            IptvLineupAction.HideGroup -> whole.primary.categoryId.let { id ->
+                IptvRepository.hideGroup(playlist.id, id, content.categoryNames[id] ?: id)
+            }
         }
         menuChannel = null
     }
@@ -1815,6 +1819,7 @@ internal fun IptvStageScreen(
             Box(Modifier.iptvScrim { menuChannel = null }, contentAlignment = Alignment.Center) {
                 IptvLineupMenu(
                     channelName = menuFor.primary.name.ifBlank { "Channel ${menuFor.primary.num}" },
+                    groupName = menuFor.primary.categoryId.let { content.categoryNames[it] ?: it },
                     note = IptvLineupRules.position(storedLineup, menuFor).let { if (it >= 0) "Number ${it + 1} in Your 40" else "Not in Your 40" },
                     actions = menuActions,
                     focused = menuIndex,

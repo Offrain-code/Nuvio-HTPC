@@ -20,6 +20,11 @@ class NetworkShareImageGuardTest {
         assertTrue(isNetworkShareAddress("\\\\host\\share\\x.jpg"))
         assertTrue(isNetworkShareAddress("file://host/share/x.jpg"))
         assertTrue(isNetworkShareAddress("jar:file:////host/share/x.jar!/p.png"))
+        // A bad escape after the path, and drive-less mixed-slash forms.
+        assertTrue(isNetworkShareAddress("file:///%5C%5Chost%5Cshare%5Cx.jpg#%"))
+        assertTrue(isNetworkShareAddress("file:///%5C%5Chost%5Cshare%5Cx.jpg?%ZZ"))
+        assertTrue(isNetworkShareAddress("file://\\host\\share\\x.jpg"))
+        assertTrue(isNetworkShareAddress("file:/\\\\host\\share\\x.jpg"))
 
         assertFalse(isNetworkShareAddress("https://image.tmdb.org/t/p/w500/x.jpg"))
         assertFalse(isNetworkShareAddress("http://192.168.1.5:8080/poster.jpg"))

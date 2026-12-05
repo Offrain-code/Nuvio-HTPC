@@ -703,6 +703,7 @@ fun main(args: Array<String>) {
                 runCatching { Thread.sleep(EXIT_GUARD_MS) }
                 runCatching { com.nuvio.app.core.storage.DesktopStorage.flushAll() }
                 runCatching { com.nuvio.app.features.player.desktop.DisplayRefreshSwitcher.restoreNow() }
+                runCatching { com.nuvio.app.features.music.potoken.BotGuardBrowser.stopAllAtExit() }
                 Runtime.getRuntime().halt(0)
             }
             Unit

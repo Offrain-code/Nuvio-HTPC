@@ -52,6 +52,20 @@ class MediaDownloadSafetyTest {
     }
 
     @Test
+    fun releaseFolderTagsAreNotReadAsExtensions() {
+        // `.WS` (widescreen) and `.IMG` end release folder names; only a file is ever run.
+        assertTrue("https://dl.example.test/Movie.1999.DVDRip.WS/movie.mkv".isSafeVideoDownloadReference())
+        assertFalse("https://dl.example.test/Movie.1999.DVDRip.WS/movie.mkv".hasExecutableDownloadExtension())
+        assertFalse("https://dl.example.test/Show.S01.IMG\\ep1.mkv".hasExecutableDownloadExtension())
+        // As the file itself, or in the query, they are still refused.
+        assertTrue("https://dl.example.test/Movie/setup.ws".hasExecutableDownloadExtension())
+        assertTrue("https://dl.example.test/Movie/disk.img".hasExecutableDownloadExtension())
+        assertTrue("https://dl.example.test/get?file=disk.img".hasExecutableDownloadExtension())
+        // Other executable folder names stay refused: the exception is only for those tags.
+        assertTrue("https://dl.example.test/tool.exe/movie.mkv".hasExecutableDownloadExtension())
+    }
+
+    @Test
     fun detectsExecutableMimeTypes() {
         assertTrue("application/x-msdownload; charset=binary".isExecutableDownloadContentType())
         assertTrue("application/java-archive".isExecutableDownloadContentType())

@@ -28,12 +28,12 @@ object StreamParser {
             // Network streams, magnets and torrent links only: see RemoteSourceUrls.
             val url = obj.string("url")?.takeIf(RemoteSourceUrls::isPlayableLink)
             val infoHash = obj.string("infoHash")
-            val externalUrl = obj.string("externalUrl")
+            val externalUrl = obj.string("externalUrl")?.takeIf(RemoteSourceUrls::isPlayableLink)
             val ytId = obj.string("ytId")?.trim()?.takeIf { it.isNotEmpty() }
             val clientResolve = obj.objectValue("clientResolve")?.toClientResolve()
             // Stremio's Usenet stream: an NZB plus the NNTP servers to read it from (the built-in
             // Usenet engine plays it; NuvioTV PR 4679).
-            val nzbUrl = obj.string("nzbUrl")?.trim()?.takeIf { it.startsWith("http", ignoreCase = true) }
+            val nzbUrl = obj.string("nzbUrl")?.trim()?.takeIf(RemoteSourceUrls::isWebUrl)
 
             // Must have at least one playable source. A bare ytId counts: it is resolved on pick
             // (upstream 94976222d).

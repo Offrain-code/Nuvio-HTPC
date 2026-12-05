@@ -654,7 +654,7 @@ fun IptvScreen(
 
     fun lineupPosition(channel: IptvMergedChannel): Int = IptvLineupRules.position(storedLineup.orEmpty(), channel)
     val menuActions = remember(menuChannel, storedLineup) {
-        menuChannel?.let { IptvLineupAction.forChannel(IptvLineupRules.position(storedLineup.orEmpty(), it), storedLineup.orEmpty().size) }.orEmpty()
+        menuChannel?.let { IptvLineupAction.forChannel(IptvLineupRules.position(storedLineup.orEmpty(), it), storedLineup.orEmpty().size) + IptvLineupAction.HIDING }.orEmpty()
     }
     menuIndex = menuIndex.coerceIn(0, (menuActions.size - 1).coerceAtLeast(0))
 
@@ -676,6 +676,10 @@ fun IptvScreen(
             IptvLineupAction.Add -> IptvLineupRules.add(current, whole)?.let { IptvRepository.setLineup(playlist.id, it) }
             IptvLineupAction.Remove -> IptvRepository.setLineup(playlist.id, IptvLineupRules.remove(current, whole))
             IptvLineupAction.Never -> IptvRepository.neverAgain(playlist.id, whole)
+            IptvLineupAction.HideChannel -> IptvRepository.hideChannel(playlist.id, whole)
+            IptvLineupAction.HideGroup -> whole.primary.categoryId.let { id ->
+                IptvRepository.hideGroup(playlist.id, id, content?.categoryNames?.get(id) ?: id)
+            }
         }
         menuChannel = null
     }
@@ -941,6 +945,7 @@ fun IptvScreen(
                 content == null -> IptvLoading()
                 menuChannel != null -> IptvLineupMenu(
                     channelName = menuChannel!!.primary.name,
+                    groupName = menuChannel!!.primary.categoryId.let { content.categoryNames[it] ?: it },
                     note = menuChannel!!.let { whole ->
                         val at = lineupPosition(whole)
                         if (at >= 0) "Number ${at + 1} in Your 40" else "Not in Your 40"

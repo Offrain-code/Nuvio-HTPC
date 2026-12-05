@@ -2,7 +2,6 @@ package com.nuvio.app.features.player
 
 import com.nuvio.app.features.locallibrary.LocalLibraryRepository
 import java.net.URI
-import java.net.URLDecoder
 import java.util.Locale
 
 /**
@@ -67,7 +66,7 @@ internal object PlaybackSourcePolicy {
         val scheme = uri.scheme?.lowercase(Locale.ROOT) ?: return Verdict.Rejected("no scheme")
         return when {
             scheme in streamingSchemes -> Verdict.Allowed
-            scheme == "file" -> Verdict.Allowed // isNetworkShare already handled file://host/
+            scheme == "file" -> fileUrlVerdict(source)
             else -> Verdict.Rejected("scheme $scheme")
         }
     }
@@ -92,7 +91,7 @@ internal object PlaybackSourcePolicy {
             ?: return Verdict.Rejected("no scheme")
         return when {
             scheme in streamingSchemes -> Verdict.Allowed
-            scheme == "file" -> Verdict.Allowed // isNetworkShare already handled file://host/
+            scheme == "file" -> fileUrlVerdict(source)
             else -> Verdict.Rejected("player protocol $scheme")
         }
     }
@@ -126,9 +125,55 @@ internal object PlaybackSourcePolicy {
     fun isUntrustedNetworkShare(rawSource: String, trustedShareRoots: List<String>? = null): Boolean {
         val source = rawSource.trim()
         // The library folders are only read for a share: this runs for every image request.
-        if (!isNetworkShare(source)) return false
+        if (!isNetworkShare(source)) {
+            // A file: URL that names no drive (`file:/\\host\…`, `file://\host\…`) is read differently
+            // by each consumer, and some of them read a share: none of it is a local file.
+            return source.startsWith("file:", ignoreCase = true) && !isLocalFileUrl(source)
+        }
         return !isUnderTrustedRoot(source, trustedShareRoots ?: localLibraryRoots())
     }
+
+    /** A file: URL that is not a share (those were handled already): only one that names a local drive. */
+    private fun fileUrlVerdict(source: String): Verdict =
+        if (isLocalFileUrl(source)) Verdict.Allowed else Verdict.Rejected("file URL without a drive")
+
+    /**
+     * `file:///C:/…`, `file:/C:/…`, `file://localhost/C:/…`: the decoded path starts with a drive.
+     * Anything else (`file:/\\host\…`, `file://\host\…`, `file:///host/…`) is not a local file, and
+     * the players and image loaders each read it differently.
+     */
+    private fun isLocalFileUrl(source: String): Boolean {
+        if (!source.startsWith("file:", ignoreCase = true)) return false
+        var path = decodedFileUrlPath(source).replace('\\', '/')
+        if (path.startsWith("//localhost/", ignoreCase = true)) path = path.substring("//localhost".length)
+        return isLocalDrivePath(path.trimStart('/'))
+    }
+
+    /**
+     * The part of a file: URL after `file:`, without its query or fragment, with each valid `%XX` decoded.
+     * A malformed escape stays as it is instead of abandoning the decoding: `file:///%5C%5Chost…#%`
+     * must still read as `\\host…`, which is what Coil and mpv make of it.
+     */
+    private fun decodedFileUrlPath(source: String): String {
+        val raw = source.substring("file:".length).substringBefore('#').substringBefore('?')
+        val bytes = java.io.ByteArrayOutputStream()
+        var i = 0
+        while (i < raw.length) {
+            if (raw[i] == '%' && i + 2 < raw.length && raw[i + 1].isHexDigitChar() && raw[i + 2].isHexDigitChar()) {
+                bytes.write(raw.substring(i + 1, i + 3).toInt(16))
+                i += 3
+            } else {
+                // Up to the next `%` as one piece, so a surrogate pair is never split.
+                val end = raw.indexOf('%', i + 1).takeIf { it >= 0 } ?: raw.length
+                bytes.write(raw.substring(i, end).toByteArray(Charsets.UTF_8))
+                i = end
+            }
+        }
+        return bytes.toString(Charsets.UTF_8)
+    }
+
+    private fun Char.isHexDigitChar(): Boolean = this in '0'..'9' || this in 'a'..'f' || this in 'A'..'F'
+
 
     private fun localLibraryRoots(): List<String> =
         runCatching { LocalLibraryRepository.uiState.value.folders.map { it.path } }
@@ -165,8 +210,7 @@ internal object PlaybackSourcePolicy {
     private fun uncPathOf(source: String): String? {
         // A file: URL is decoded first: `file:///%5C%5Chost%5Cshare` is `\\host\share` to whatever opens it.
         val text = if (source.startsWith("file:", ignoreCase = true)) {
-            val rest = source.substring("file:".length)
-            "file:" + runCatching { URLDecoder.decode(rest.replace("+", "%2B"), Charsets.UTF_8) }.getOrDefault(rest)
+            "file:" + decodedFileUrlPath(source)
         } else {
             source
         }

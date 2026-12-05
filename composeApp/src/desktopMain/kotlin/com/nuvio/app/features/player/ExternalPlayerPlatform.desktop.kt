@@ -3,6 +3,7 @@ package com.nuvio.app.features.player
 import co.touchlab.kermit.Logger
 import com.nuvio.app.core.storage.DesktopStorage
 import com.nuvio.app.core.ui.NuvioToastController
+import com.nuvio.app.features.downloads.hasExecutableDownloadExtension
 import com.nuvio.app.features.lights.LightsController
 import com.nuvio.app.features.lights.LightsPlaybackSource
 import java.awt.Desktop
@@ -326,13 +327,16 @@ internal actual object ExternalPlayerPlatform {
         playerId: String?,
     ): ExternalPlayerOpenResult {
         // Titles, headers and subtitle paths become player arguments: see ExternalProcessArgs.
-        val safeRequest = request.withSafeProcessArgs()
+        val argSafe = request.withSafeProcessArgs()
+        // Subtitles get the same source check as the stream: a `\\host\x.srt` handed to the player
+        // signs in to that host. Checked here, where every launch passes, not only in the cache.
+        val safeRequest = argSafe.copy(subtitles = argSafe.subtitles?.filter(::isAllowedExternalSubtitle))
         val droppedHeaders = request.sourceHeaders.size - safeRequest.sourceHeaders.size
         val droppedSubtitles = request.subtitles.orEmpty().size - safeRequest.subtitles.orEmpty().size
         if (droppedHeaders > 0 || droppedSubtitles > 0) {
             externalPlayerLog.w {
                 "External playback: left out $droppedHeaders header(s) and $droppedSubtitles subtitle(s) " +
-                    "containing a quote or control character"
+                    "with a quote or control character, or a source the policy refuses"
             }
         }
         return openSafe(safeRequest, playerId)
@@ -887,3 +891,24 @@ internal fun String.hasVlcSubtitleExtension(): Boolean =
         .substringAfterLast('\\')
         .substringAfterLast('.', missingDelimiterValue = "")
         .lowercase(Locale.ROOT) in VLC_SUBTITLE_EXTENSIONS
+
+/**
+ * A subtitle an external player may be given: its path or URL passes [PlaybackSourcePolicy.check],
+ * so does the address a cached copy came from, and a web subtitle does not name an executable.
+ */
+internal fun isAllowedExternalSubtitle(
+    subtitle: SubtitleInput,
+    trustedShareRoots: List<String>? = null,
+): Boolean {
+    fun allowed(value: String): Boolean {
+        val verdict = if (trustedShareRoots == null) {
+            PlaybackSourcePolicy.check(value)
+        } else {
+            PlaybackSourcePolicy.check(value, trustedShareRoots)
+        }
+        return verdict == PlaybackSourcePolicy.Verdict.Allowed
+    }
+    if (!allowed(subtitle.url)) return false
+    if (subtitle.sourceUrl != null && !allowed(subtitle.sourceUrl)) return false
+    return !(subtitle.url.isRemoteHttpUrl() && subtitle.url.hasExecutableDownloadExtension())
+}
