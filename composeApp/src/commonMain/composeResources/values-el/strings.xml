@@ -3381,6 +3381,7 @@
   <string name="plugins_error_enter_valid_url">Εισάγετε ένα έγκυρο URL plugin.</string>
   <string name="plugins_error_install_failed">Αδυναμία εγκατάστασης του αποθετηρίου plugin</string>
   <string name="plugins_error_provider_not_found">Ο πάροχος δεν βρέθηκε</string>
+  <string name="plugins_error_repo_needs_https">Τα αποθετήρια πρόσθετων χρειάζονται HTTPS. Το απλό HTTP λειτουργεί μόνο στο οικιακό σας δίκτυο.</string>
   <string name="plugins_error_refresh_failed">Αδυναμία ανανέωσης του αποθετηρίου</string>
   <string name="plugins_error_unavailable_build">Τα plugins δεν είναι διαθέσιμα σε αυτήν την έκδοση.</string>
   <string name="plugins_group_by_repo_desc">Στις Ροές, εμφάνιση ενός παρόχου ανά αποθετήριο αντί για έναν ανά πηγή.</string>

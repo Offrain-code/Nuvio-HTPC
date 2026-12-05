@@ -258,11 +258,11 @@ internal object TorrServerP2pBackend : DesktopP2pBackend {
         }
     }
 
-    private fun buildMagnetUri(infoHash: String, extraTrackers: List<String>): String {
-        val trackers = (DEFAULT_TRACKERS + extraTrackers).distinct()
-        val trackerParams = trackers.joinToString("") { "&tr=$it" }
-        return "magnet:?xt=urn:btih:$infoHash$trackerParams"
-    }
+    // The hash and trackers come from the add-on: unchecked, `&ws=`/`&xs=` in either would have
+    // TorrServer fetch a URL of the add-on's choosing. The shared builder checks the hash and encodes
+    // each tracker.
+    private fun buildMagnetUri(infoHash: String, extraTrackers: List<String>): String =
+        buildP2pMagnetUri(infoHash, DEFAULT_TRACKERS + extraTrackers)
 
     private suspend fun resolveFileIndex(hash: String, requestedIdx: Int?, filename: String?): Int {
         // Same wait policy as NuvioEngineP2pBackend (METADATA_* constants): a 60 s cap, cut

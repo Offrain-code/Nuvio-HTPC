@@ -621,7 +621,9 @@ internal object IptvAddonClient {
     }
 
     private suspend fun fetchJsonObject(url: String): JsonObject = IptvHttp.get(url, IPTV_DEFAULT_HEADERS) { input ->
-        val text = input.gunzipIfNeeded().bufferedReader(Charsets.UTF_8).readText().removePrefix("﻿")
+        val text = input.gunzipIfNeeded().bufferedReader(Charsets.UTF_8).readTextAtMost(MAX_ADDON_ANSWER_CHARS)
+            ?.removePrefix("﻿")
+            ?: throw IptvSourceException(IptvSourceException.Kind.BadResponse, "Add-on answer is too large")
         // An HTML error page or a captive portal is a bad answer, not a network failure.
         try {
             json.parseToJsonElement(text) as? JsonObject
@@ -688,4 +690,19 @@ internal object IptvAddonClient {
     }
 
     private fun JsonObject.str(key: String): String = (this[key] as? JsonPrimitive)?.contentOrNull.orEmpty()
+}
+
+/** One add-on answer is held whole; a few MB at most in practice, so this only stops a runaway body. */
+private const val MAX_ADDON_ANSWER_CHARS = 32 * 1024 * 1024
+
+/** The whole text, or null once it runs past [limit] characters. */
+internal fun java.io.Reader.readTextAtMost(limit: Int): String? {
+    val out = StringBuilder()
+    val buffer = CharArray(16 * 1024)
+    while (true) {
+        val read = read(buffer)
+        if (read < 0) return out.toString()
+        if (out.length + read > limit) return null
+        out.appendRange(buffer, 0, read)
+    }
 }

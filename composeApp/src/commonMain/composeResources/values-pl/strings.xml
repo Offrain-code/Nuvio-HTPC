@@ -3383,6 +3383,7 @@
   <string name="plugins_error_enter_valid_url">Wpisz prawidłowy URL wtyczki.</string>
   <string name="plugins_error_install_failed">Nie można zainstalować repozytorium wtyczek</string>
   <string name="plugins_error_provider_not_found">Nie znaleziono dostawcy</string>
+  <string name="plugins_error_repo_needs_https">Repozytoria wtyczek wymagają HTTPS. Zwykłe HTTP działa tylko w sieci domowej.</string>
   <string name="plugins_error_refresh_failed">Nie można odświeżyć repozytorium</string>
   <string name="plugins_error_unavailable_build">Wtyczki nie są dostępne w tej wersji.</string>
   <string name="plugins_group_by_repo_desc">W Strumieniach pokazuj jednego dostawcę na repozytorium zamiast jednego na źródło.</string>

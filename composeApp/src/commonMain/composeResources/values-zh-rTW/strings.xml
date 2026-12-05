@@ -3491,6 +3491,7 @@
     <string name="plugins_error_enter_valid_url">請輸入有效的外掛 URL。</string>
     <string name="plugins_error_install_failed">無法安裝外掛儲存庫</string>
     <string name="plugins_error_provider_not_found">找不到提供者</string>
+    <string name="plugins_error_repo_needs_https">外掛程式庫需要使用 HTTPS。一般 HTTP 只能在家用網路中使用。</string>
     <string name="plugins_error_refresh_failed">無法重新整理儲存庫</string>
     <string name="plugins_error_unavailable_build">此版本不支援外掛。</string>
     <string name="plugins_group_by_repo_desc">在串流中，每個儲存庫顯示一個提供者，而非每個來源一個。</string>

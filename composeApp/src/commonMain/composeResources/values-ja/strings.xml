@@ -3491,6 +3491,7 @@
     <string name="plugins_error_enter_valid_url">有効なプラグインURLを入力してください。</string>
     <string name="plugins_error_install_failed">プラグインリポジトリをインストールできません</string>
     <string name="plugins_error_provider_not_found">プロバイダーが見つかりません</string>
+    <string name="plugins_error_repo_needs_https">プラグインのリポジトリには HTTPS が必要です。HTTP はホームネットワーク内でのみ使えます。</string>
     <string name="plugins_error_refresh_failed">リポジトリを更新できません</string>
     <string name="plugins_error_unavailable_build">このビルドではプラグインが利用できません。</string>
     <string name="plugins_group_by_repo_desc">ストリームでソースごとではなくリポジトリごとに1つのプロバイダーを表示します。</string>

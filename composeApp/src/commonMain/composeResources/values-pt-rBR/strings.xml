@@ -3492,6 +3492,7 @@
     <string name="plugins_error_enter_valid_url">Insira uma URL de plugin válida.</string>
     <string name="plugins_error_install_failed">Não foi possível instalar o repositório de plugins</string>
     <string name="plugins_error_provider_not_found">Provedor não encontrado</string>
+    <string name="plugins_error_repo_needs_https">Os repositórios de plugins precisam de HTTPS. O HTTP simples só funciona na sua rede doméstica.</string>
     <string name="plugins_error_refresh_failed">Não foi possível atualizar o repositório</string>
     <string name="plugins_error_unavailable_build">Os plugins não estão disponíveis nesta versão.</string>
     <string name="plugins_group_by_repo_desc">Em Streams, mostra um provedor por repositório em vez de um por fonte.</string>

@@ -3381,6 +3381,7 @@
   <string name="plugins_error_enter_valid_url">Skriv inn en gyldig plugin-URL.</string>
   <string name="plugins_error_install_failed">Kunne ikke installere plugin-repositoryet</string>
   <string name="plugins_error_provider_not_found">Leverandøren ble ikke funnet</string>
+  <string name="plugins_error_repo_needs_https">Plugin-repositorier krever HTTPS. Vanlig HTTP fungerer bare på hjemmenettverket.</string>
   <string name="plugins_error_refresh_failed">Kunne ikke oppdatere repositoryet</string>
   <string name="plugins_error_unavailable_build">Plugins er ikke tilgjengelige i denne versjonen.</string>
   <string name="plugins_group_by_repo_desc">Under Strømmer vises én leverandør per repository i stedet for én per kilde.</string>

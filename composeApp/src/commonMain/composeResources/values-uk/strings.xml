@@ -3494,6 +3494,7 @@
     <string name="plugins_error_enter_valid_url">Введіть дійсний URL плагіна.</string>
     <string name="plugins_error_install_failed">Не вдалося встановити репозиторій плагінів</string>
     <string name="plugins_error_provider_not_found">Провайдера не знайдено</string>
+    <string name="plugins_error_repo_needs_https">Репозиторіям плагінів потрібен HTTPS. Звичайний HTTP працює лише в домашній мережі.</string>
     <string name="plugins_error_refresh_failed">Не вдалося оновити репозиторій</string>
     <string name="plugins_error_unavailable_build">Плагіни недоступні в цій збірці.</string>
     <string name="plugins_group_by_repo_desc">У списку потоків показувати одного провайдера на репозиторій замість окремого для кожного джерела.</string>

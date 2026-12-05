@@ -3491,6 +3491,7 @@
     <string name="plugins_error_enter_valid_url">请输入有效的插件链接。</string>
     <string name="plugins_error_install_failed">无法安装插件仓库</string>
     <string name="plugins_error_provider_not_found">未找到提供方</string>
+    <string name="plugins_error_repo_needs_https">插件仓库需要使用 HTTPS。普通 HTTP 仅能在家庭网络中使用。</string>
     <string name="plugins_error_refresh_failed">无法刷新仓库</string>
     <string name="plugins_error_unavailable_build">当前版本不支持插件。</string>
     <string name="plugins_group_by_repo_desc">在播放源页面中，按仓库显示提供方，而不是按来源分别显示。</string>

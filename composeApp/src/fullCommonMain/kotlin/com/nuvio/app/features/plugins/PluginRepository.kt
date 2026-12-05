@@ -33,6 +33,7 @@ import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.plugins_error_enter_repo_url
 import nuvio.composeapp.generated.resources.plugins_error_enter_valid_url
 import nuvio.composeapp.generated.resources.plugins_error_provider_not_found
+import nuvio.composeapp.generated.resources.plugins_error_repo_needs_https
 import nuvio.composeapp.generated.resources.plugins_repository_already_installed
 import nuvio.composeapp.generated.resources.plugins_repository_install_failed
 import nuvio.composeapp.generated.resources.plugins_repository_refresh_failed
@@ -402,6 +403,9 @@ actual object PluginRepository {
         manifestUrl: String,
         previousScrapers: Map<String, PluginScraper>,
     ): Pair<PluginRepositoryItem, List<PluginScraper>> = withContext(Dispatchers.Default) {
+        // Also stops a repository installed before this rule (or synced from another device) from
+        // refreshing over plain http; the code it already has keeps running until it is removed.
+        require(PluginRepositoryUrlPolicy.isAllowed(manifestUrl)) { getString(Res.string.plugins_error_repo_needs_https) }
         val payload = httpGetText(manifestUrl)
         val manifest = PluginManifestParser.parse(payload)
         val baseUrl = manifestUrl.substringBefore("?").removeSuffix("/manifest.json")
@@ -413,6 +417,10 @@ actual object PluginRepository {
                     info.filename
                 } else {
                     "$baseUrl/${info.filename.trimStart('/')}"
+                }
+                if (!PluginRepositoryUrlPolicy.isAllowed(codeUrl)) {
+                    log.w { "Skipping plugin ${info.id}: its code is on plain http outside the home network" }
+                    return@mapNotNull null
                 }
                 runCatching {
                     val code = httpGetText(codeUrl)

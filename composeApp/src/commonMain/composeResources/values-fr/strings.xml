@@ -1701,6 +1701,7 @@
     <string name="plugins_error_enter_valid_url">Saisis une URL de plugin valide.</string>
     <string name="plugins_error_install_failed">Impossible d’installer le dépôt de plugin</string>
     <string name="plugins_error_provider_not_found">Fournisseur introuvable</string>
+    <string name="plugins_error_repo_needs_https">Les dépôts de plugins doivent utiliser HTTPS. Le HTTP simple ne fonctionne que sur votre réseau local.</string>
     <string name="plugins_error_refresh_failed">Impossible d’actualiser le dépôt</string>
     <string name="plugins_error_unavailable_build">Les plugins ne sont pas disponibles dans cette version.</string>
     <string name="plugins_group_by_repo_desc">Dans Streams, affiche un fournisseur par dépôt au lieu d’un par source.</string>

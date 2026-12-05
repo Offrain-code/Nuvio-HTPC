@@ -3380,6 +3380,7 @@
   <string name="plugins_error_enter_valid_url">Masukkan URL plugin yang valid.</string>
   <string name="plugins_error_install_failed">Tidak dapat memasang repositori plugin</string>
   <string name="plugins_error_provider_not_found">Penyedia tidak ditemukan</string>
+  <string name="plugins_error_repo_needs_https">Repositori plugin memerlukan HTTPS. HTTP biasa hanya berfungsi di jaringan rumah Anda.</string>
   <string name="plugins_error_refresh_failed">Tidak dapat menyegarkan repositori</string>
   <string name="plugins_error_unavailable_build">Plugin tidak tersedia di build ini.</string>
   <string name="plugins_group_by_repo_desc">Di Stream, tampilkan satu penyedia per repositori alih-alih satu per sumber.</string>
