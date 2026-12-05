@@ -4453,7 +4453,10 @@ fun HomeScreen(
                         }
                     },
                     onHeroTrailerSurfaceDisposed = {
-                        requestHomeFocus()
+                        // Only while Home is still the foreground: a trailer stopped because something opened over
+                        // it (the search box, the source picker) must not pull focus back from that. Opening search
+                        // over a playing trailer took the box's focus the moment it opened.
+                        if (HomeHeroTrailerGate.homeActive.value) requestHomeFocus()
                         // Re-arm the "ignore next mouse move" guard right here, at the moment
                         // the native surface actually goes away and its synthetic re-entry
                         // event is imminent. The guard set at key-press time (see

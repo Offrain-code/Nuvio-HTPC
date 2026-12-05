@@ -538,6 +538,9 @@ fun main(args: Array<String>) {
     }
     configureDesktopFileLogging()
     com.nuvio.app.core.build.JvmLeftoverCleanup.startIfNative()
+    // Headless browsers for YouTube's PO tokens that a crashed or killed session left running. Only from
+    // the copy that owns the data folder: a smoke launch beside a running Nuvio would close its browser.
+    if (!smokeLaunch) com.nuvio.app.features.music.potoken.BotGuardBrowser.closeLeftoversInBackground()
     desktopPerfLoggingSource()?.let(com.nuvio.app.core.perf.PerfTelemetry::start)
     // Now that this copy owns the data directory and before any store is read: a settings import
     // staged by the previous session lands here (see applyPendingSettingsImport).
