@@ -910,5 +910,6 @@ internal fun isAllowedExternalSubtitle(
     }
     if (!allowed(subtitle.url)) return false
     if (subtitle.sourceUrl != null && !allowed(subtitle.sourceUrl)) return false
-    return !(subtitle.url.isRemoteHttpUrl() && subtitle.url.hasExecutableDownloadExtension())
+    return listOfNotNull(subtitle.url, subtitle.sourceUrl)
+        .none { it.isRemoteHttpUrl() && it.hasExecutableDownloadExtension() }
 }

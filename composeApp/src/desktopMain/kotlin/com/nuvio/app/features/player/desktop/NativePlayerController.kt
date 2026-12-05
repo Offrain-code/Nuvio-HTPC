@@ -2763,7 +2763,7 @@ internal class NativePlayerController(
             // The chip's fill and border as StreamBadgeChip draws them in the stream list.
             val fill = badgeFillCssColorOrNull(badge.tagColor, badge.tagStyle).orEmpty()
             val border = badge.borderColor.toBadgeCssColorOrNull().orEmpty()
-            "{\"name\":${badge.name.toJsonString()},\"imageURL\":${badge.imageURL.toJsonString()}," +
+            "{\"name\":${badge.name.toJsonString()},\"imageURL\":${hudImage(badge.imageURL).toJsonString()}," +
                 "\"backgroundColor\":${fill.toJsonString()},\"borderColor\":${border.toJsonString()}}"
         }
         NativePlayerBridge.runJavaScript(current, "window.nuvioSetPlayerBadges && window.nuvioSetPlayerBadges($payload)")
@@ -3813,7 +3813,7 @@ internal fun PlayerControlsState.toControlsJson(
         append(',')
         appendJsonField("nextEpisodeTitle", nextEpisode.nextEpisodeTitle)
         append(',')
-        appendJsonField("nextEpisodeThumbnail", nextEpisode.nextEpisodeThumbnail)
+        appendJsonField("nextEpisodeThumbnail", hudImage(nextEpisode.nextEpisodeThumbnail))
         append(',')
         appendJsonField("nextEpisodeStatus", nextEpisode.nextEpisodeStatus)
         append(',')
@@ -3867,7 +3867,7 @@ internal fun PlayerControlsState.toControlsJson(
         append(',')
         appendJsonArrayField("episodeItems", episodes.episodeItems) { appendEpisodeItemJson(it) }
         append(',')
-        appendJsonField("episodeFallbackThumbnail", episodes.episodeFallbackThumbnail)
+        appendJsonField("episodeFallbackThumbnail", hudImage(episodes.episodeFallbackThumbnail))
         append(',')
         appendJsonArrayField("episodeSeasons", episodes.episodeSeasons) { appendSeasonItemJson(it) }
         append(',')

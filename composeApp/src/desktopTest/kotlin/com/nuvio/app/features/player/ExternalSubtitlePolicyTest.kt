@@ -33,5 +33,7 @@ class ExternalSubtitlePolicyTest {
         refused("https://evil.example.com/sub.exe")
         // A cached copy is only as good as where it came from.
         refused("C:\\cache\\01 en.srt", "\\\\attacker\\share\\x.srt")
+        // Some players are given the source address itself (`--subs-path=`).
+        refused("C:\\cache\\01 en.srt", "https://evil.example.com/sub.exe")
     }
 }
