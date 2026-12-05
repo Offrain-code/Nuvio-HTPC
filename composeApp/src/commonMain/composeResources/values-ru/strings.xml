@@ -2763,6 +2763,14 @@
     <string name="streams_download_folder_sort_library">Порядок медиатеки</string>
     <string name="streams_download_season_inspecting">Поиск подходящих файлов эпизодов от этого аддона…</string>
     <string name="streams_download_season_queued">В очередь добавлено эпизодов: %1$d (%2$s)</string>
+    <string name="streams_download_season_toast_title">%1$s · Сезон %2$d</string>
+    <string name="streams_download_season_progress">Проверка серии %1$d из %2$d в том же релизе…</string>
+    <string name="streams_download_season_already_running">Этот сезон уже ищется. Дождитесь окончания.</string>
+    <string name="streams_download_season_queued_of">В очередь %3$s добавлено %1$d из %2$d серий.</string>
+    <string name="streams_download_season_all_present">Все серии этого сезона уже в очереди или в библиотеке.</string>
+    <string name="streams_download_season_single_release">Эта строка — релиз одной серии, поэтому других серий из него нет. Для остальных выберите строку с пакетом сезона.</string>
+    <string name="streams_download_season_not_found">Не найдено в этом релизе: %1$s.</string>
+    <string name="streams_download_season_already_have">Уже в очереди или в библиотеке: %1$s.</string>
     <string name="streams_download_season_no_files">В этом пакете не найдено файлов эпизодов.</string>
     <string name="streams_download_season_not_cached">Этот пакет не кэширован в вашем debrid-сервисе.</string>
     <string name="streams_download_season_missing_provider">Для скачивания сезонов нужен TorBox или Premiumize с включённым получением ссылок.</string>
@@ -2770,6 +2778,7 @@
     <string name="streams_download_season_failed">Не удалось открыть пакет сезона.</string>
     <string name="streams_download_season_failed_reason">Не удалось открыть пакет сезона: %1$s</string>
     <string name="streams_inspect_source">Просмотреть содержимое</string>
+    <string name="streams_inspect_needs_link_resolving">Включите «%1$s» в Настройки &gt; Debrid, чтобы увидеть файлы этого источника.</string>
     <string name="streams_download_pack_title">Пакет сезона</string>
     <string name="streams_download_pack_inspecting">Открываем этот пакет в вашем debrid-сервисе…</string>
     <string name="streams_download_season_pack_fallback">Не удалось прочитать содержимое пакета: ищем каждый эпизод по отдельности…</string>
@@ -4117,7 +4126,7 @@
     <string name="iptv_settings_section_playback">Воспроизведение</string>
     <string name="iptv_settings_intro">В Nuvio нет никаких каналов. Добавьте данные, которые дал вам IPTV-провайдер.</string>
     <string name="iptv_settings_add_playlist">Добавить плейлист</string>
-    <string name="iptv_settings_add_playlist_description">Логин Xtream Codes, портал Stalker или ссылка M3U.</string>
+    <string name="iptv_settings_add_playlist_description">Логин Xtream Codes, портал Stalker, ссылка M3U или список каналов из аддона.</string>
     <string name="iptv_settings_refresh_interval">Обновлять каналы и телепрограмму</string>
     <string name="iptv_settings_refresh_interval_description">Как часто заново загружать список каналов и телепрограмму. Оба хранятся между запусками.</string>
     <string name="iptv_settings_refresh_every_launch">При каждом запуске</string>
@@ -4132,6 +4141,7 @@
     <string name="iptv_playlist_type_xtream">Xtream</string>
     <string name="iptv_playlist_type_m3u">Ссылка M3U</string>
     <string name="iptv_playlist_type_stalker">Портал Stalker</string>
+    <string name="iptv_playlist_type_addon">Аддон</string>
     <string name="iptv_playlist_summary_channels">%1$s · каналов: %2$d</string>
     <string name="iptv_playlist_summary_not_loaded">%1$s · ещё не загружен</string>
     <string name="iptv_playlist_summary_loading">%1$s · обновление…</string>
@@ -4163,6 +4173,13 @@
     <string name="iptv_playlist_missing_fields">Заполните сервер, имя пользователя и пароль.</string>
     <string name="iptv_playlist_missing_url">Введите URL плейлиста.</string>
     <string name="iptv_playlist_missing_stalker">Введите URL портала и MAC вида 00:1A:79:12:34:56.</string>
+    <string name="iptv_playlist_missing_addon">Выберите список каналов из установленного аддона.</string>
+    <string name="iptv_playlist_addon_catalog">Список каналов</string>
+    <string name="iptv_playlist_addon_catalog_description">Выберите список каналов Живого ТВ, который предлагает установленный аддон.</string>
+    <string name="iptv_playlist_addon_all_lists">Все списки</string>
+    <string name="iptv_playlist_addon_empty">Ни один установленный аддон не предлагает списки каналов Живого ТВ. Сначала установите аддон в разделе Аддоны (например, Pengu Play или CNCVerse Bridge).</string>
+    <string name="iptv_playlist_addon_missing">%1$s (аддон не установлен или выключен)</string>
+    <string name="iptv_link_failed">%1$s: аддон не вернул ни одного воспроизводимого потока.</string>
     <string name="iptv_test_ok_channels">Подключено. Найдено каналов: %1$d.</string>
     <string name="iptv_test_ok_account">Подключено. Аккаунт %1$s, до подключений: %2$d.</string>
     <string name="iptv_test_ok_account_expires">Подключено. Аккаунт %1$s, до подключений: %2$d, истекает %3$s.</string>
@@ -4200,7 +4217,7 @@
     <string name="iptv_tab_loading">Загрузка каналов…</string>
     <string name="iptv_tab_retry">Повторить</string>
     <string name="iptv_tab_open_settings">Настройки Живого ТВ</string>
-    <string name="iptv_tab_empty_no_playlist">Плейлиста Живого ТВ пока нет. Добавьте его в настройках Живого ТВ: логин Xtream Codes, портал Stalker или ссылку M3U.</string>
+    <string name="iptv_tab_empty_no_playlist">Плейлиста Живого ТВ пока нет. Добавьте его в настройках Живого ТВ: логин Xtream Codes, портал Stalker, ссылку M3U или список каналов из аддона.</string>
     <string name="iptv_tab_refresh">Обновить каналы и телепрограмму</string>
     <string name="iptv_tab_next">Далее %1$s  %2$s</string>
     <string name="iptv_tab_favourite_add">Добавить в избранное</string>

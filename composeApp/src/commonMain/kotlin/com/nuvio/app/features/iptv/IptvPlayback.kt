@@ -1,6 +1,10 @@
 package com.nuvio.app.features.iptv
 
+import com.nuvio.app.core.ui.NuvioToastController
 import com.nuvio.app.features.player.PlayerLaunch
+import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.iptv_link_failed
+import org.jetbrains.compose.resources.getString
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -21,6 +25,15 @@ import kotlinx.coroutines.launch
 const val IPTV_META_TYPE = "iptv"
 
 private val IptvLog = co.touchlab.kermit.Logger.withTag("IptvPlayback")
+
+/** The toast for a channel whose add-on gave no playable link (on a click in Live TV or a zap in the player). */
+internal object IptvLinkFailure {
+    suspend fun show(channel: IptvChannel) {
+        val name = channel.name.ifBlank { "#${channel.num}" }
+        val message = runCatching { getString(Res.string.iptv_link_failed, name) }.getOrElse { "$name: no playable stream" }
+        NuvioToastController.show(message = message, durationMillis = 3500L)
+    }
+}
 
 /**
  * The channel being played and the URLs it can be opened with, in the order to try them (`ts` ⇄
@@ -146,14 +159,20 @@ object IptvPlaybackSession {
         (playlist.type == IptvPlaylistType.Stalker && StalkerUrls.needsLink(channel.url)) ||
             playlist.type == IptvPlaylistType.Addon
 
-    /** Asks the playing playlist's portal or add-on for [channel]'s link now. */
-    suspend fun linkCandidates(channel: IptvChannel): List<IptvStreamCandidate> {
+    /**
+     * Asks the playing playlist's portal or add-on for [channel]'s link now. [fresh] skips an add-on's
+     * short-lived link cache (a reconnect after the cached link failed).
+     */
+    suspend fun linkCandidates(channel: IptvChannel, fresh: Boolean = false): List<IptvStreamCandidate> {
         val current = _active.value ?: return emptyList()
-        return when (current.playlist.type) {
-            IptvPlaylistType.Addon -> IptvAddonClient.streamCandidates(current.playlist, channel)
-            else -> StalkerClient.streamCandidates(current.playlist, channel)
-        }
+        return linkCandidates(current.playlist, channel, fresh)
     }
+
+    suspend fun linkCandidates(playlist: IptvPlaylist, channel: IptvChannel, fresh: Boolean = false): List<IptvStreamCandidate> =
+        when (playlist.type) {
+            IptvPlaylistType.Addon -> IptvAddonClient.streamCandidates(playlist, channel, fresh)
+            else -> StalkerClient.streamCandidates(playlist, channel)
+        }
 
     fun needsLink(channel: IptvChannel): Boolean = _active.value?.let { needsLink(it.playlist, channel) } == true
 
@@ -165,7 +184,8 @@ object IptvPlaybackSession {
     suspend fun renewLink(): String? {
         val current = _active.value ?: return null
         if (!needsLink(current.playlist, current.channel)) return null
-        val candidates = linkCandidates(current.channel).takeIf { it.isNotEmpty() } ?: return null
+        // fresh: an add-on's cached link is the one that just stopped working.
+        val candidates = linkCandidates(current.channel, fresh = true).takeIf { it.isNotEmpty() } ?: return null
         if (_active.value?.channel?.uid != current.channel.uid) return null
         _active.update { it?.copy(candidates = candidates, index = 0) }
         return candidates.first().url
@@ -193,7 +213,7 @@ object IptvPlaybackSession {
         return PlayerLaunch(
             title = title,
             sourceUrl = candidates.first().url,
-            sourceHeaders = channel.requestHeaders(),
+            sourceHeaders = channel.requestHeaders() + candidates.first().headers,
             logo = channel.logo,
             poster = channel.logo,
             streamTitle = playlist.name.ifBlank { title },
@@ -222,6 +242,16 @@ object IptvPlaybackSession {
             alt.url == url
         }
         return altMatch ?: current.channel
+    }
+
+    /**
+     * The HTTP headers for opening [url] on the playing channel: the channel's own, then the link's (an add-on
+     * stream's proxy headers win over the channel's default user agent). Null when nothing is playing.
+     */
+    fun headersFor(url: String): Map<String, String>? {
+        val current = _active.value ?: return null
+        val link = current.candidates.firstOrNull { it.url == url }?.headers.orEmpty()
+        return current.channel.requestHeaders() + link
     }
 
     /**
@@ -316,11 +346,16 @@ object IptvPlaybackRequests {
         linkJob?.cancel()
         if (IptvPlaybackSession.needsLink(playlist, channel)) {
             linkJob = scope.launch {
-                val candidates = when (playlist.type) {
-                    IptvPlaylistType.Addon -> IptvAddonClient.streamCandidates(playlist, channel)
-                    else -> StalkerClient.streamCandidates(playlist, channel)
+                val candidates = IptvPlaybackSession.linkCandidates(playlist, channel)
+                val launch = IptvPlaybackSession.launchFor(playlist, channel, zapList, candidates, alternates)
+                if (launch != null) {
+                    _requests.tryEmit(launch)
+                } else {
+                    // An add-on that answered with no playable link (or not at all): say so, rather than
+                    // leave the click doing nothing.
+                    IptvLog.w { "no playable link for '${channel.name}' (${playlist.type})" }
+                    IptvLinkFailure.show(channel)
                 }
-                IptvPlaybackSession.launchFor(playlist, channel, zapList, candidates, alternates)?.let { _requests.tryEmit(it) }
             }
             return true
         }

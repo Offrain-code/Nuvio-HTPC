@@ -2654,6 +2654,14 @@
   <string name="streams_download_folder_sort_library">Σειρά βιβλιοθήκης</string>
   <string name="streams_download_season_inspecting">Εύρεση αντίστοιχων αρχείων επεισοδίων από αυτό το πρόσθετο…</string>
   <string name="streams_download_season_queued">Μπήκαν στην ουρά %1$d επεισόδια προς %2$s</string>
+  <string name="streams_download_season_toast_title">%1$s · Σεζόν %2$d</string>
+  <string name="streams_download_season_progress">Έλεγχος επεισοδίου %1$d από %2$d για την ίδια έκδοση…</string>
+  <string name="streams_download_season_already_running">Αυτή η σεζόν αναζητείται ήδη. Περιμένετε να ολοκληρωθεί.</string>
+  <string name="streams_download_season_queued_of">Μπήκαν στην ουρά %1$d από %2$d επεισόδια στο %3$s.</string>
+  <string name="streams_download_season_all_present">Όλα τα επεισόδια αυτής της σεζόν είναι ήδη στην ουρά ή στη βιβλιοθήκη.</string>
+  <string name="streams_download_season_single_release">Αυτή η γραμμή είναι έκδοση ενός μόνο επεισοδίου, οπότε δεν προήλθαν άλλα επεισόδια από αυτήν. Επιλέξτε μια γραμμή πακέτου σεζόν για τα υπόλοιπα.</string>
+  <string name="streams_download_season_not_found">Δεν βρέθηκαν σε αυτή την έκδοση: %1$s.</string>
+  <string name="streams_download_season_already_have">Ήδη στην ουρά ή στη βιβλιοθήκη: %1$s.</string>
   <string name="streams_download_season_no_files">Δεν βρέθηκαν αρχεία επεισοδίων σε αυτό το πακέτο.</string>
   <string name="streams_download_season_not_cached">Αυτό το πακέτο δεν είναι αποθηκευμένο στην προσωρινή μνήμη της υπηρεσίας debrid σας.</string>
   <string name="streams_download_season_missing_provider">Οι λήψεις σεζόν απαιτούν TorBox ή Premiumize με ενεργοποιημένη την επίλυση συνδέσμων.</string>
@@ -2661,6 +2669,7 @@
   <string name="streams_download_season_failed">Δεν ήταν δυνατό το άνοιγμα του πακέτου σεζόν.</string>
   <string name="streams_download_season_failed_reason">Δεν ήταν δυνατό το άνοιγμα του πακέτου σεζόν: %1$s</string>
   <string name="streams_inspect_source">Επισκόπηση περιεχομένων</string>
+  <string name="streams_inspect_needs_link_resolving">Ενεργοποιήστε το «%1$s» στις Ρυθμίσεις &gt; Debrid για να δείτε τα αρχεία αυτής της πηγής.</string>
   <string name="streams_download_pack_title">Πακέτο σεζόν</string>
   <string name="streams_download_pack_inspecting">Άνοιγμα αυτού του πακέτου στην υπηρεσία debrid σας…</string>
   <string name="streams_download_season_pack_fallback">Δεν ήταν δυνατή η ανάγνωση των περιεχομένων του πακέτου - γίνεται αναζήτηση για κάθε επεισόδιο ξεχωριστά…</string>
@@ -3984,7 +3993,7 @@
   <string name="iptv_settings_section_playback">Αναπαραγωγή</string>
   <string name="iptv_settings_intro">Το Nuvio δεν περιλαμβάνει κανάλια. Προσθέστε τα στοιχεία που σας έδωσε ο πάροχος IPTV σας.</string>
   <string name="iptv_settings_add_playlist">Προσθήκη λίστας αναπαραγωγής</string>
-  <string name="iptv_settings_add_playlist_description">Σύνδεση Xtream Codes, πύλη Stalker ή σύνδεσμος M3U.</string>
+    <string name="iptv_settings_add_playlist_description">Σύνδεση Xtream Codes, πύλη Stalker, σύνδεσμος M3U ή λίστα καναλιών από πρόσθετο.</string>
   <string name="iptv_settings_refresh_interval">Ανανέωση καναλιών και οδηγού</string>
   <string name="iptv_settings_refresh_interval_description">Κάθε πότε θα γίνεται νέα λήψη της λίστας καναλιών και του οδηγού προγράμματος. Και τα δύο διατηρούνται μεταξύ εκκινήσεων.</string>
   <string name="iptv_settings_refresh_every_launch">Σε κάθε εκκίνηση</string>
@@ -3999,6 +4008,7 @@
   <string name="iptv_playlist_type_xtream">Xtream</string>
   <string name="iptv_playlist_type_m3u">Σύνδεσμος M3U</string>
   <string name="iptv_playlist_type_stalker">Πύλη Stalker</string>
+    <string name="iptv_playlist_type_addon">Πρόσθετο</string>
   <string name="iptv_playlist_summary_channels">%1$s · %2$d κανάλια</string>
   <string name="iptv_playlist_summary_not_loaded">%1$s · δεν έχει φορτωθεί ακόμα</string>
   <string name="iptv_playlist_summary_loading">%1$s · γίνεται ενημέρωση…</string>
@@ -4030,6 +4040,13 @@
   <string name="iptv_playlist_missing_fields">Συμπληρώστε τον διακομιστή, το όνομα χρήστη και τον κωδικό πρόσβασης.</string>
   <string name="iptv_playlist_missing_url">Εισαγάγετε το URL της λίστας αναπαραγωγής.</string>
   <string name="iptv_playlist_missing_stalker">Συμπληρώστε το URL της πύλης και μια MAC όπως 00:1A:79:12:34:56.</string>
+    <string name="iptv_playlist_missing_addon">Επιλέξτε μια λίστα καναλιών από ένα εγκατεστημένο πρόσθετο.</string>
+    <string name="iptv_playlist_addon_catalog">Λίστα καναλιών</string>
+    <string name="iptv_playlist_addon_catalog_description">Επιλέξτε μια λίστα καναλιών Live TV που προσφέρει ένα εγκατεστημένο πρόσθετο.</string>
+    <string name="iptv_playlist_addon_all_lists">Όλες οι λίστες</string>
+    <string name="iptv_playlist_addon_empty">Κανένα εγκατεστημένο πρόσθετο δεν προσφέρει λίστες καναλιών Live TV. Εγκαταστήστε πρώτα ένα στα Πρόσθετα (για παράδειγμα Pengu Play ή CNCVerse Bridge).</string>
+    <string name="iptv_playlist_addon_missing">%1$s (το πρόσθετο δεν είναι εγκατεστημένο ή είναι απενεργοποιημένο)</string>
+    <string name="iptv_link_failed">%1$s: το πρόσθετο δεν έδωσε ροή που να αναπαράγεται.</string>
   <string name="iptv_test_ok_channels">Η σύνδεση έγινε. Βρέθηκαν %1$d κανάλια.</string>
   <string name="iptv_test_ok_account">Η σύνδεση έγινε. Λογαριασμός %1$s, έως %2$d συνδέσεις.</string>
   <string name="iptv_test_ok_account_expires">Η σύνδεση έγινε. Λογαριασμός %1$s, έως %2$d συνδέσεις, λήγει %3$s.</string>
@@ -4067,7 +4084,7 @@
   <string name="iptv_tab_loading">Φόρτωση καναλιών…</string>
   <string name="iptv_tab_retry">Δοκιμάστε ξανά</string>
   <string name="iptv_tab_open_settings">Ρυθμίσεις Live TV</string>
-  <string name="iptv_tab_empty_no_playlist">Δεν υπάρχει ακόμη λίστα Live TV. Προσθέστε μία στις ρυθμίσεις Live TV: σύνδεση Xtream Codes, πύλη Stalker ή σύνδεσμο M3U.</string>
+    <string name="iptv_tab_empty_no_playlist">Δεν υπάρχει ακόμη λίστα Live TV. Προσθέστε μία στις ρυθμίσεις Live TV: σύνδεση Xtream Codes, πύλη Stalker, σύνδεσμο M3U ή λίστα καναλιών από πρόσθετο.</string>
   <string name="iptv_tab_refresh">Ανανέωση καναλιών και οδηγού</string>
   <string name="iptv_tab_next">Επόμενο %1$s  %2$s</string>
   <string name="iptv_tab_favourite_add">Προσθήκη στα αγαπημένα</string>

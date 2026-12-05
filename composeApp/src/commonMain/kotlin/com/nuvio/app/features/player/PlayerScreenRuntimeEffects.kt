@@ -383,6 +383,12 @@ internal fun PlayerScreenRuntime.BindPlayerRuntimeEffects() {
         if (playerSettingsUiState.automaticSubtitleSyncEnabled && !isIptvPlayback &&
             (sourceUrl.startsWith("http://", ignoreCase = true) || sourceUrl.startsWith("https://", ignoreCase = true))
         ) {
+            // Not before the first frame: started at mount, its range reads (three per Comet play,
+            // each one a fresh resolve through the addon) ran beside the placeholder probe, the
+            // redirect walk and mpv's own open. Once playing, the desktop reads follow the link
+            // mpv opened rather than the resolver URL. A sync asked for sooner loads it itself.
+            androidx.compose.runtime.snapshotFlow { playerStartedSourceUrl }
+                .first { it == sourceUrl }
             prefetchAutomaticSubtitleSyncIndex(sourceUrl, activeSourceHeaders)
         }
     }

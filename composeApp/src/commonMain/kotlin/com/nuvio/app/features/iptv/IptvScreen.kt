@@ -195,8 +195,12 @@ fun IptvScreen(
         return
     }
 
-    var selectedPlaylistId by rememberSaveable { mutableStateOf(playlists.first().id) }
+    // The playlist last shown, also after a restart (IptvSettings.lastPlaylistId).
+    var selectedPlaylistId by rememberSaveable {
+        mutableStateOf(settings.lastPlaylistId?.takeIf { id -> playlists.any { it.id == id } } ?: playlists.first().id)
+    }
     val playlist = playlists.firstOrNull { it.id == selectedPlaylistId } ?: playlists.first()
+    LaunchedEffect(playlist.id) { IptvRepository.setLastPlaylist(playlist.id) }
     val state by remember(playlist.id) { IptvRepository.contentState(playlist.id) }.collectAsStateWithLifecycle()
     // Loads the disk cache at once, then downloads whatever the refresh setting says is stale.
     LaunchedEffect(playlist.id) { IptvRepository.refreshInBackground(playlist.id) }
@@ -236,7 +240,8 @@ fun IptvScreen(
     val triage = settings.triage[playlist.id]
     var triageOpen by rememberSaveable(playlist.id) { mutableStateOf(false) }
     // fork:live-tv-stage - Live TV opens on the stages; "All channels" there comes here, "Stages" goes back.
-    var stageOpen by rememberSaveable(playlist.id) { mutableStateOf(true) }
+    // Not per playlist: switching provider from the channel list stays on the channel list.
+    var stageOpen by rememberSaveable { mutableStateOf(true) }
     // fork:live-tv-brakes - the zap card's "Pick something for me" comes back to the stages.
     val stageRequested by IptvStageNav.requested.collectAsStateWithLifecycle()
     LaunchedEffect(stageRequested) { if (stageRequested != null) stageOpen = true }

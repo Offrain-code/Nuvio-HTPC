@@ -2654,6 +2654,14 @@
   <string name="streams_download_folder_sort_library">Ordine della libreria</string>
   <string name="streams_download_season_inspecting">Ricerca dei file degli episodi corrispondenti da questo addon…</string>
   <string name="streams_download_season_queued">%1$d episodi in coda verso %2$s</string>
+  <string name="streams_download_season_toast_title">%1$s · Stagione %2$d</string>
+  <string name="streams_download_season_progress">Controllo dell’episodio %1$d di %2$d nella stessa release…</string>
+  <string name="streams_download_season_already_running">Questa stagione è già in ricerca. Attendi che finisca.</string>
+  <string name="streams_download_season_queued_of">Messi in coda %1$d episodi su %2$d in %3$s.</string>
+  <string name="streams_download_season_all_present">Tutti gli episodi di questa stagione sono già in coda o nella libreria.</string>
+  <string name="streams_download_season_single_release">Questa riga è una release di un solo episodio, quindi non ne sono arrivati altri. Scegli una riga con il pacchetto della stagione per il resto.</string>
+  <string name="streams_download_season_not_found">Non trovati in questa release: %1$s.</string>
+  <string name="streams_download_season_already_have">Già in coda o nella libreria: %1$s.</string>
   <string name="streams_download_season_no_files">Nessun file di episodio trovato in questo pacchetto.</string>
   <string name="streams_download_season_not_cached">Questo pacchetto non è in cache sul tuo servizio debrid.</string>
   <string name="streams_download_season_missing_provider">I download delle stagioni richiedono TorBox o Premiumize con la risoluzione dei link abilitata.</string>
@@ -2661,6 +2669,7 @@
   <string name="streams_download_season_failed">Impossibile aprire il pacchetto stagione.</string>
   <string name="streams_download_season_failed_reason">Impossibile aprire il pacchetto stagione: %1$s</string>
   <string name="streams_inspect_source">Ispeziona contenuto</string>
+  <string name="streams_inspect_needs_link_resolving">Attiva «%1$s» in Impostazioni &gt; Debrid per vedere i file di questa fonte.</string>
   <string name="streams_download_pack_title">Pacchetto stagione</string>
   <string name="streams_download_pack_inspecting">Apertura di questo pacchetto sul tuo servizio debrid…</string>
   <string name="streams_download_season_pack_fallback">Impossibile leggere il contenuto del pacchetto - cerco invece ogni episodio…</string>
@@ -3986,7 +3995,7 @@
   <string name="iptv_settings_section_playback">Riproduzione</string>
   <string name="iptv_settings_intro">Nuvio non include alcun canale. Aggiungi i dati forniti dal tuo provider IPTV.</string>
   <string name="iptv_settings_add_playlist">Aggiungi playlist</string>
-  <string name="iptv_settings_add_playlist_description">Un login Xtream Codes, un portale Stalker o un link M3U.</string>
+    <string name="iptv_settings_add_playlist_description">Un login Xtream Codes, un portale Stalker, un link M3U o un elenco di canali da un addon.</string>
   <string name="iptv_settings_refresh_interval">Aggiorna canali e guida</string>
   <string name="iptv_settings_refresh_interval_description">Ogni quanto scaricare di nuovo l'elenco dei canali e la guida ai programmi. Entrambi vengono conservati tra un avvio e l'altro.</string>
   <string name="iptv_settings_refresh_every_launch">A ogni avvio</string>
@@ -4001,6 +4010,7 @@
   <string name="iptv_playlist_type_xtream">Xtream</string>
   <string name="iptv_playlist_type_m3u">Link M3U</string>
   <string name="iptv_playlist_type_stalker">Portale Stalker</string>
+    <string name="iptv_playlist_type_addon">Addon</string>
   <string name="iptv_playlist_summary_channels">%1$s · %2$d canali</string>
   <string name="iptv_playlist_summary_not_loaded">%1$s · non ancora caricata</string>
   <string name="iptv_playlist_summary_loading">%1$s · aggiornamento…</string>
@@ -4032,6 +4042,13 @@
   <string name="iptv_playlist_missing_fields">Compila server, nome utente e password.</string>
   <string name="iptv_playlist_missing_url">Inserisci l'URL della playlist.</string>
   <string name="iptv_playlist_missing_stalker">Inserisci l'URL del portale e un MAC come 00:1A:79:12:34:56.</string>
+    <string name="iptv_playlist_missing_addon">Scegli un elenco di canali da un addon installato.</string>
+    <string name="iptv_playlist_addon_catalog">Elenco canali</string>
+    <string name="iptv_playlist_addon_catalog_description">Scegli un elenco di canali TV in diretta offerto da un addon installato.</string>
+    <string name="iptv_playlist_addon_all_lists">Tutti gli elenchi</string>
+    <string name="iptv_playlist_addon_empty">Nessun addon installato offre elenchi di canali TV in diretta. Installane prima uno in Addon (per esempio Pengu Play o CNCVerse Bridge).</string>
+    <string name="iptv_playlist_addon_missing">%1$s (addon non installato o disattivato)</string>
+    <string name="iptv_link_failed">%1$s: l’addon non ha fornito alcuno stream riproducibile.</string>
   <string name="iptv_test_ok_channels">Connesso. Trovati %1$d canali.</string>
   <string name="iptv_test_ok_account">Connesso. Account %1$s, fino a %2$d connessioni.</string>
   <string name="iptv_test_ok_account_expires">Connesso. Account %1$s, fino a %2$d connessioni, scade il %3$s.</string>
@@ -4069,7 +4086,7 @@
   <string name="iptv_tab_loading">Caricamento dei canali…</string>
   <string name="iptv_tab_retry">Riprova</string>
   <string name="iptv_tab_open_settings">Impostazioni TV in diretta</string>
-  <string name="iptv_tab_empty_no_playlist">Ancora nessuna playlist TV in diretta. Aggiungine una nelle impostazioni TV in diretta: un accesso Xtream Codes, un portale Stalker o un link M3U.</string>
+    <string name="iptv_tab_empty_no_playlist">Ancora nessuna playlist TV in diretta. Aggiungine una nelle impostazioni TV in diretta: un accesso Xtream Codes, un portale Stalker, un link M3U o un elenco di canali da un addon.</string>
   <string name="iptv_tab_refresh">Aggiorna canali e guida</string>
   <string name="iptv_tab_next">Prossimo %1$s  %2$s</string>
   <string name="iptv_tab_favourite_add">Aggiungi ai preferiti</string>

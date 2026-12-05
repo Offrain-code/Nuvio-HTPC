@@ -2654,6 +2654,14 @@
   <string name="streams_download_folder_sort_library">Kolejność biblioteki</string>
   <string name="streams_download_season_inspecting">Wyszukiwanie pasujących plików odcinków z tego dodatku…</string>
   <string name="streams_download_season_queued">Dodano do kolejki odcinki: %1$d, folder: %2$s</string>
+  <string name="streams_download_season_toast_title">%1$s · Sezon %2$d</string>
+  <string name="streams_download_season_progress">Sprawdzanie odcinka %1$d z %2$d w tym samym wydaniu…</string>
+  <string name="streams_download_season_already_running">Ten sezon jest już wyszukiwany. Poczekaj, aż wyszukiwanie się zakończy.</string>
+  <string name="streams_download_season_queued_of">Dodano do kolejki %1$d z %2$d odcinków w %3$s.</string>
+  <string name="streams_download_season_all_present">Wszystkie odcinki tego sezonu są już w kolejce lub w bibliotece.</string>
+  <string name="streams_download_season_single_release">Ten wiersz to wydanie jednego odcinka, więc nie pochodzą z niego inne odcinki. Na resztę wybierz wiersz z paczką sezonu.</string>
+  <string name="streams_download_season_not_found">Nie znaleziono w tym wydaniu: %1$s.</string>
+  <string name="streams_download_season_already_have">Już w kolejce lub w bibliotece: %1$s.</string>
   <string name="streams_download_season_no_files">W tej paczce nie znaleziono plików odcinków.</string>
   <string name="streams_download_season_not_cached">Ta paczka nie jest w pamięci podręcznej Twojej usługi debrid.</string>
   <string name="streams_download_season_missing_provider">Pobieranie sezonów wymaga TorBox lub Premiumize z włączonym rozwiązywaniem linków.</string>
@@ -2661,6 +2669,7 @@
   <string name="streams_download_season_failed">Nie udało się otworzyć paczki sezonu.</string>
   <string name="streams_download_season_failed_reason">Nie udało się otworzyć paczki sezonu: %1$s</string>
   <string name="streams_inspect_source">Sprawdź zawartość</string>
+  <string name="streams_inspect_needs_link_resolving">Włącz „%1$s” w Ustawienia &gt; Debrid, aby zobaczyć pliki w tym źródle.</string>
   <string name="streams_download_pack_title">Paczka sezonu</string>
   <string name="streams_download_pack_inspecting">Otwieranie tej paczki w Twojej usłudze debrid…</string>
   <string name="streams_download_season_pack_fallback">Nie udało się odczytać zawartości paczki - zamiast tego wyszukiwanie każdego odcinka osobno…</string>
@@ -3994,7 +4003,7 @@
   <string name="iptv_settings_section_playback">Odtwarzanie</string>
   <string name="iptv_settings_intro">Nuvio nie zawiera żadnych kanałów. Dodaj dane otrzymane od dostawcy IPTV.</string>
   <string name="iptv_settings_add_playlist">Dodaj playlistę</string>
-  <string name="iptv_settings_add_playlist_description">Logowanie Xtream Codes, portal Stalker lub link M3U.</string>
+    <string name="iptv_settings_add_playlist_description">Logowanie Xtream Codes, portal Stalker, link M3U lub lista kanałów z dodatku.</string>
   <string name="iptv_settings_refresh_interval">Odświeżaj kanały i program</string>
   <string name="iptv_settings_refresh_interval_description">Jak często ponownie pobierać listę kanałów i program telewizyjny. Oba są zachowywane między uruchomieniami.</string>
   <string name="iptv_settings_refresh_every_launch">Przy każdym uruchomieniu</string>
@@ -4009,6 +4018,7 @@
   <string name="iptv_playlist_type_xtream">Xtream</string>
   <string name="iptv_playlist_type_m3u">Link M3U</string>
   <string name="iptv_playlist_type_stalker">Portal Stalker</string>
+    <string name="iptv_playlist_type_addon">Dodatek</string>
   <string name="iptv_playlist_summary_channels">%1$s · kanałów: %2$d</string>
   <string name="iptv_playlist_summary_not_loaded">%1$s · jeszcze nie załadowano</string>
   <string name="iptv_playlist_summary_loading">%1$s · aktualizowanie…</string>
@@ -4040,6 +4050,13 @@
   <string name="iptv_playlist_missing_fields">Uzupełnij serwer, nazwę użytkownika i hasło.</string>
   <string name="iptv_playlist_missing_url">Podaj URL playlisty.</string>
   <string name="iptv_playlist_missing_stalker">Podaj URL portalu i adres MAC, np. 00:1A:79:12:34:56.</string>
+    <string name="iptv_playlist_missing_addon">Wybierz listę kanałów z zainstalowanego dodatku.</string>
+    <string name="iptv_playlist_addon_catalog">Lista kanałów</string>
+    <string name="iptv_playlist_addon_catalog_description">Wybierz listę kanałów telewizji na żywo udostępnianą przez zainstalowany dodatek.</string>
+    <string name="iptv_playlist_addon_all_lists">Wszystkie listy</string>
+    <string name="iptv_playlist_addon_empty">Żaden zainstalowany dodatek nie udostępnia list kanałów telewizji na żywo. Najpierw zainstaluj jakiś w Dodatkach (na przykład Pengu Play lub CNCVerse Bridge).</string>
+    <string name="iptv_playlist_addon_missing">%1$s (dodatek nie jest zainstalowany lub jest wyłączony)</string>
+    <string name="iptv_link_failed">%1$s: dodatek nie zwrócił żadnego odtwarzalnego strumienia.</string>
   <string name="iptv_test_ok_channels">Połączono. Znaleziono kanałów: %1$d.</string>
   <string name="iptv_test_ok_account">Połączono. Konto %1$s, maks. połączeń: %2$d.</string>
   <string name="iptv_test_ok_account_expires">Połączono. Konto %1$s, maks. połączeń: %2$d, wygasa %3$s.</string>
@@ -4077,7 +4094,7 @@
   <string name="iptv_tab_loading">Ładowanie kanałów…</string>
   <string name="iptv_tab_retry">Spróbuj ponownie</string>
   <string name="iptv_tab_open_settings">Ustawienia telewizji na żywo</string>
-  <string name="iptv_tab_empty_no_playlist">Brak jeszcze playlisty telewizji na żywo. Dodaj ją w ustawieniach telewizji na żywo: logowanie Xtream Codes, portal Stalker lub link M3U.</string>
+    <string name="iptv_tab_empty_no_playlist">Brak jeszcze playlisty telewizji na żywo. Dodaj ją w ustawieniach telewizji na żywo: logowanie Xtream Codes, portal Stalker, link M3U lub lista kanałów z dodatku.</string>
   <string name="iptv_tab_refresh">Odśwież kanały i przewodnik</string>
   <string name="iptv_tab_next">Następnie %1$s  %2$s</string>
   <string name="iptv_tab_favourite_add">Dodaj do ulubionych</string>

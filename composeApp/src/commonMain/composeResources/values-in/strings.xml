@@ -2654,6 +2654,14 @@
   <string name="streams_download_folder_sort_library">Urutan pustaka</string>
   <string name="streams_download_season_inspecting">Mencari file episode yang cocok dari addon ini…</string>
   <string name="streams_download_season_queued">%1$d episode diantrekan ke %2$s</string>
+  <string name="streams_download_season_toast_title">%1$s · Musim %2$d</string>
+  <string name="streams_download_season_progress">Memeriksa episode %1$d dari %2$d untuk rilis yang sama…</string>
+  <string name="streams_download_season_already_running">Musim ini sedang dicari. Tunggu hingga selesai.</string>
+  <string name="streams_download_season_queued_of">%1$d dari %2$d episode diantrekan ke %3$s.</string>
+  <string name="streams_download_season_all_present">Semua episode musim ini sudah diantrekan atau ada di perpustakaan.</string>
+  <string name="streams_download_season_single_release">Baris ini adalah rilis satu episode, jadi tidak ada episode lain darinya. Pilih baris paket musim untuk sisanya.</string>
+  <string name="streams_download_season_not_found">Tidak ditemukan di rilis ini: %1$s.</string>
+  <string name="streams_download_season_already_have">Sudah diantrekan atau ada di perpustakaan: %1$s.</string>
   <string name="streams_download_season_no_files">Tidak ada file episode yang ditemukan di paket ini.</string>
   <string name="streams_download_season_not_cached">Paket ini tidak ter-cache di layanan debrid Anda.</string>
   <string name="streams_download_season_missing_provider">Unduhan musim memerlukan TorBox atau Premiumize dengan penyelesaian tautan diaktifkan.</string>
@@ -2661,6 +2669,7 @@
   <string name="streams_download_season_failed">Tidak dapat membuka paket musim.</string>
   <string name="streams_download_season_failed_reason">Tidak dapat membuka paket musim: %1$s</string>
   <string name="streams_inspect_source">Periksa isi</string>
+  <string name="streams_inspect_needs_link_resolving">Aktifkan “%1$s” di Pengaturan &gt; Debrid untuk melihat file di sumber ini.</string>
   <string name="streams_download_pack_title">Paket musim</string>
   <string name="streams_download_pack_inspecting">Membuka paket ini di layanan debrid Anda…</string>
   <string name="streams_download_season_pack_fallback">Tidak dapat membaca isi paket - mencari tiap episode satu per satu…</string>
@@ -3981,7 +3990,7 @@
   <string name="iptv_settings_section_playback">Pemutaran</string>
   <string name="iptv_settings_intro">Nuvio tidak menyertakan saluran apa pun. Tambahkan detail yang diberikan penyedia IPTV Anda.</string>
   <string name="iptv_settings_add_playlist">Tambah daftar putar</string>
-  <string name="iptv_settings_add_playlist_description">Login Xtream Codes, portal Stalker, atau tautan M3U.</string>
+    <string name="iptv_settings_add_playlist_description">Login Xtream Codes, portal Stalker, tautan M3U, atau daftar saluran dari addon.</string>
   <string name="iptv_settings_refresh_interval">Segarkan saluran dan panduan</string>
   <string name="iptv_settings_refresh_interval_description">Seberapa sering daftar saluran dan panduan program diunduh ulang. Keduanya disimpan di antara peluncuran.</string>
   <string name="iptv_settings_refresh_every_launch">Setiap kali aplikasi dibuka</string>
@@ -3996,6 +4005,7 @@
   <string name="iptv_playlist_type_xtream">Xtream</string>
   <string name="iptv_playlist_type_m3u">Tautan M3U</string>
   <string name="iptv_playlist_type_stalker">Portal Stalker</string>
+    <string name="iptv_playlist_type_addon">Addon</string>
   <string name="iptv_playlist_summary_channels">%1$s · %2$d saluran</string>
   <string name="iptv_playlist_summary_not_loaded">%1$s · belum dimuat</string>
   <string name="iptv_playlist_summary_loading">%1$s · memperbarui…</string>
@@ -4027,6 +4037,13 @@
   <string name="iptv_playlist_missing_fields">Isi server, nama pengguna, dan kata sandi.</string>
   <string name="iptv_playlist_missing_url">Masukkan URL daftar putar.</string>
   <string name="iptv_playlist_missing_stalker">Masukkan URL portal dan MAC seperti 00:1A:79:12:34:56.</string>
+    <string name="iptv_playlist_missing_addon">Pilih daftar saluran dari addon yang terpasang.</string>
+    <string name="iptv_playlist_addon_catalog">Daftar saluran</string>
+    <string name="iptv_playlist_addon_catalog_description">Pilih daftar saluran TV Langsung yang disediakan addon yang terpasang.</string>
+    <string name="iptv_playlist_addon_all_lists">Semua daftar</string>
+    <string name="iptv_playlist_addon_empty">Belum ada addon terpasang yang menyediakan daftar saluran TV Langsung. Pasang dulu di Addon (misalnya Pengu Play atau CNCVerse Bridge).</string>
+    <string name="iptv_playlist_addon_missing">%1$s (addon tidak terpasang atau nonaktif)</string>
+    <string name="iptv_link_failed">%1$s: addon tidak memberikan stream yang dapat diputar.</string>
   <string name="iptv_test_ok_channels">Terhubung. %1$d saluran ditemukan.</string>
   <string name="iptv_test_ok_account">Terhubung. Akun %1$s, hingga %2$d koneksi.</string>
   <string name="iptv_test_ok_account_expires">Terhubung. Akun %1$s, hingga %2$d koneksi, kedaluwarsa %3$s.</string>
@@ -4064,7 +4081,7 @@
   <string name="iptv_tab_loading">Memuat saluran…</string>
   <string name="iptv_tab_retry">Coba lagi</string>
   <string name="iptv_tab_open_settings">Pengaturan TV Langsung</string>
-  <string name="iptv_tab_empty_no_playlist">Belum ada playlist TV Langsung. Tambahkan di Pengaturan TV Langsung: login Xtream Codes, portal Stalker, atau tautan M3U.</string>
+    <string name="iptv_tab_empty_no_playlist">Belum ada playlist TV Langsung. Tambahkan di Pengaturan TV Langsung: login Xtream Codes, portal Stalker, tautan M3U, atau daftar saluran dari addon.</string>
   <string name="iptv_tab_refresh">Segarkan saluran dan panduan</string>
   <string name="iptv_tab_next">Berikutnya %1$s  %2$s</string>
   <string name="iptv_tab_favourite_add">Tambahkan ke favorit</string>

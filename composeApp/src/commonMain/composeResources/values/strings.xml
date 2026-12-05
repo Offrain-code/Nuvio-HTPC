@@ -2764,6 +2764,14 @@
     <string name="streams_download_folder_sort_library">Library order</string>
     <string name="streams_download_season_inspecting">Finding matching episode files from this addon…</string>
     <string name="streams_download_season_queued">Queued %1$d episodes to %2$s</string>
+    <string name="streams_download_season_toast_title">%1$s · Season %2$d</string>
+    <string name="streams_download_season_progress">Checking episode %1$d of %2$d for the same release…</string>
+    <string name="streams_download_season_already_running">This season is already being searched. Wait for it to finish.</string>
+    <string name="streams_download_season_queued_of">Queued %1$d of %2$d episodes to %3$s.</string>
+    <string name="streams_download_season_all_present">Every episode of this season is already queued or in the library.</string>
+    <string name="streams_download_season_single_release">This row is a single-episode release, so no other episodes came from it. Pick a season pack row for the rest.</string>
+    <string name="streams_download_season_not_found">Not found in this release: %1$s.</string>
+    <string name="streams_download_season_already_have">Already queued or in the library: %1$s.</string>
     <string name="streams_download_season_no_files">No episode files were found in this pack.</string>
     <string name="streams_download_season_not_cached">This pack is not cached on your debrid service.</string>
     <string name="streams_download_season_missing_provider">Season downloads need TorBox or Premiumize with link resolving enabled.</string>
@@ -2771,6 +2779,7 @@
     <string name="streams_download_season_failed">Couldn&apos;t open the season pack.</string>
     <string name="streams_download_season_failed_reason">Couldn&apos;t open the season pack: %1$s</string>
     <string name="streams_inspect_source">Inspect contents</string>
+    <string name="streams_inspect_needs_link_resolving">Turn on “%1$s” in Settings &gt; Debrid to see the files in this source.</string>
     <string name="streams_download_pack_title">Season pack</string>
     <string name="streams_download_pack_inspecting">Opening this pack on your debrid service…</string>
     <string name="streams_download_season_pack_fallback">Couldn't read the pack contents - searching for each episode instead…</string>
@@ -4140,7 +4149,7 @@
     <string name="iptv_settings_section_playback">Playback</string>
     <string name="iptv_settings_intro">Nuvio doesn't include any channels. Add the details your IPTV provider gave you.</string>
     <string name="iptv_settings_add_playlist">Add playlist</string>
-    <string name="iptv_settings_add_playlist_description">An Xtream Codes login, a Stalker portal or an M3U link.</string>
+    <string name="iptv_settings_add_playlist_description">An Xtream Codes login, a Stalker portal, an M3U link or a channel list from an add-on.</string>
     <string name="iptv_settings_refresh_interval">Refresh channels and guide</string>
     <string name="iptv_settings_refresh_interval_description">How often to download the channel list and programme guide again. Both are kept between launches.</string>
     <string name="iptv_settings_refresh_every_launch">Every launch</string>
@@ -4190,7 +4199,10 @@
     <string name="iptv_playlist_missing_addon">Pick a channel list from an installed add-on.</string>
     <string name="iptv_playlist_addon_catalog">Channel list</string>
     <string name="iptv_playlist_addon_catalog_description">Pick a Live TV channel list offered by an installed add-on.</string>
+    <string name="iptv_playlist_addon_all_lists">All lists</string>
     <string name="iptv_playlist_addon_empty">No installed add-ons offer Live TV channel lists. Install one in Add-ons first (for example Pengu Play or CNCVerse Bridge).</string>
+    <string name="iptv_playlist_addon_missing">%1$s (add-on not installed or turned off)</string>
+    <string name="iptv_link_failed">%1$s: the add-on gave no playable stream.</string>
     <string name="iptv_test_ok_channels">Connected. %1$d channels found.</string>
     <string name="iptv_test_ok_account">Connected. Account %1$s, up to %2$d connections.</string>
     <string name="iptv_test_ok_account_expires">Connected. Account %1$s, up to %2$d connections, expires %3$s.</string>
@@ -4228,7 +4240,7 @@
     <string name="iptv_tab_loading">Loading channels…</string>
     <string name="iptv_tab_retry">Try again</string>
     <string name="iptv_tab_open_settings">Live TV settings</string>
-    <string name="iptv_tab_empty_no_playlist">No Live TV playlist yet. Add one in Live TV settings: an Xtream Codes login, a Stalker portal or an M3U link.</string>
+    <string name="iptv_tab_empty_no_playlist">No Live TV playlist yet. Add one in Live TV settings: an Xtream Codes login, a Stalker portal, an M3U link or a channel list from an add-on.</string>
     <string name="iptv_tab_refresh">Refresh channels and guide</string>
     <string name="iptv_tab_next">Next %1$s  %2$s</string>
     <string name="iptv_tab_favourite_add">Add to favourites</string>

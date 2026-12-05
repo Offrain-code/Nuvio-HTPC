@@ -867,6 +867,8 @@ internal fun PlayerScreenRuntime.tryFailoverToNextSource(
             if (!rateLimited && trigger == StreamFailoverTrigger.StartupTimeout) {
                 removeFailedStreamFromCache()
             }
+            // The replacement's redirect walk overlaps the player teardown and re-attach.
+            PlaybackSourceWarmup.warmSelected(chosen)
             switchToSource(
                 chosen,
                 resumePositionOverrideMs = failoverResumePositionMs,

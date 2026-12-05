@@ -2763,6 +2763,14 @@
     <string name="streams_download_folder_sort_library">ライブラリの順</string>
     <string name="streams_download_season_inspecting">このアドオンから一致するエピソードファイルを探しています…</string>
     <string name="streams_download_season_queued">%1$d 件のエピソードを %2$s のキューに追加しました</string>
+    <string name="streams_download_season_toast_title">%1$s · シーズン%2$d</string>
+    <string name="streams_download_season_progress">同じリリースからエピソード%1$d/%2$dを確認中…</string>
+    <string name="streams_download_season_already_running">このシーズンはすでに検索中です。完了までお待ちください。</string>
+    <string name="streams_download_season_queued_of">%2$d話中%1$d話を%3$sのキューに追加しました。</string>
+    <string name="streams_download_season_all_present">このシーズンのすべてのエピソードはすでにキューまたはライブラリにあります。</string>
+    <string name="streams_download_season_single_release">この行は1話だけのリリースのため、他のエピソードは見つかりませんでした。残りはシーズンパックの行を選んでください。</string>
+    <string name="streams_download_season_not_found">このリリースに見つからなかったもの: %1$s</string>
+    <string name="streams_download_season_already_have">すでにキューまたはライブラリにあるもの: %1$s</string>
     <string name="streams_download_season_no_files">このパックにはエピソードファイルが見つかりませんでした。</string>
     <string name="streams_download_season_not_cached">このパックは連携サービスにキャッシュされていません。</string>
     <string name="streams_download_season_missing_provider">シーズンのダウンロードには、リンク解決を有効にした TorBox または Premiumize が必要です。</string>
@@ -2770,6 +2778,7 @@
     <string name="streams_download_season_failed">シーズンパックを開けませんでした。</string>
     <string name="streams_download_season_failed_reason">シーズンパックを開けませんでした: %1$s</string>
     <string name="streams_inspect_source">内容を確認</string>
+    <string name="streams_inspect_needs_link_resolving">このソースのファイルを表示するには、設定 &gt; Debrid で「%1$s」をオンにしてください。</string>
     <string name="streams_download_pack_title">シーズンパック</string>
     <string name="streams_download_pack_inspecting">連携サービスでこのパックを開いています…</string>
     <string name="streams_download_season_pack_fallback">パックの内容を読み取れませんでした。代わりに各エピソードを検索しています…</string>
@@ -4097,7 +4106,7 @@
     <string name="iptv_settings_section_playback">再生</string>
     <string name="iptv_settings_intro">Nuvio にはチャンネルは含まれていません。IPTV プロバイダーから提供された情報を追加してください。</string>
     <string name="iptv_settings_add_playlist">プレイリストを追加</string>
-    <string name="iptv_settings_add_playlist_description">Xtream Codes のログイン、Stalker ポータル、または M3U リンク。</string>
+    <string name="iptv_settings_add_playlist_description">Xtream Codes のログイン、Stalker ポータル、M3U リンク、またはアドオンのチャンネルリスト。</string>
     <string name="iptv_settings_refresh_interval">チャンネルと番組表を更新</string>
     <string name="iptv_settings_refresh_interval_description">チャンネルリストと番組表を再ダウンロードする頻度。どちらも起動をまたいで保持されます。</string>
     <string name="iptv_settings_refresh_every_launch">起動のたび</string>
@@ -4112,6 +4121,7 @@
     <string name="iptv_playlist_type_xtream">Xtream</string>
     <string name="iptv_playlist_type_m3u">M3Uリンク</string>
     <string name="iptv_playlist_type_stalker">Stalker ポータル</string>
+    <string name="iptv_playlist_type_addon">アドオン</string>
     <string name="iptv_playlist_summary_channels">%1$s · %2$d チャンネル</string>
     <string name="iptv_playlist_summary_not_loaded">%1$s · 未読み込み</string>
     <string name="iptv_playlist_summary_loading">%1$s · 更新中…</string>
@@ -4143,6 +4153,13 @@
     <string name="iptv_playlist_missing_fields">サーバー、ユーザー名、パスワードを入力してください。</string>
     <string name="iptv_playlist_missing_url">プレイリストのURLを入力してください。</string>
     <string name="iptv_playlist_missing_stalker">ポータルのURLと、00:1A:79:12:34:56 のようなMACを入力してください。</string>
+    <string name="iptv_playlist_missing_addon">インストール済みのアドオンからチャンネルリストを選んでください。</string>
+    <string name="iptv_playlist_addon_catalog">チャンネルリスト</string>
+    <string name="iptv_playlist_addon_catalog_description">インストール済みのアドオンが提供するライブTVのチャンネルリストを選びます。</string>
+    <string name="iptv_playlist_addon_all_lists">すべてのリスト</string>
+    <string name="iptv_playlist_addon_empty">ライブTVのチャンネルリストを提供するアドオンがインストールされていません。先にアドオンからインストールしてください（例: Pengu Play、CNCVerse Bridge）。</string>
+    <string name="iptv_playlist_addon_missing">%1$s（アドオンが未インストールまたはオフ）</string>
+    <string name="iptv_link_failed">%1$s: アドオンから再生可能なストリームが返されませんでした。</string>
     <string name="iptv_test_ok_channels">接続しました。%1$d チャンネルが見つかりました。</string>
     <string name="iptv_test_ok_account">接続しました。アカウント %1$s、最大 %2$d 接続。</string>
     <string name="iptv_test_ok_account_expires">接続しました。アカウント %1$s、最大 %2$d 接続、有効期限 %3$s。</string>
@@ -4180,7 +4197,7 @@
     <string name="iptv_tab_loading">チャンネルを読み込み中…</string>
     <string name="iptv_tab_retry">再試行</string>
     <string name="iptv_tab_open_settings">ライブTVの設定</string>
-    <string name="iptv_tab_empty_no_playlist">ライブTVのプレイリストがまだありません。ライブTVの設定で追加してください（Xtream Codes のログイン、Stalker ポータル、または M3U リンク）。</string>
+    <string name="iptv_tab_empty_no_playlist">ライブTVのプレイリストがまだありません。ライブTVの設定で追加してください（Xtream Codes のログイン、Stalker ポータル、M3U リンク、またはアドオンのチャンネルリスト）。</string>
     <string name="iptv_tab_refresh">チャンネルと番組表を更新</string>
     <string name="iptv_tab_next">次 %1$s  %2$s</string>
     <string name="iptv_tab_favourite_add">お気に入りに追加</string>

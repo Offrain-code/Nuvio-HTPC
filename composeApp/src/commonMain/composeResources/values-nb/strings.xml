@@ -2654,6 +2654,14 @@
   <string name="streams_download_folder_sort_library">Bibliotekrekkefølge</string>
   <string name="streams_download_season_inspecting">Finner samsvarende episodefiler fra dette tillegget…</string>
   <string name="streams_download_season_queued">La %1$d episoder i kø til %2$s</string>
+  <string name="streams_download_season_toast_title">%1$s · Sesong %2$d</string>
+  <string name="streams_download_season_progress">Sjekker episode %1$d av %2$d for samme utgivelse…</string>
+  <string name="streams_download_season_already_running">Denne sesongen søkes allerede. Vent til søket er ferdig.</string>
+  <string name="streams_download_season_queued_of">La %1$d av %2$d episoder i kø til %3$s.</string>
+  <string name="streams_download_season_all_present">Alle episodene i denne sesongen er allerede i kø eller i biblioteket.</string>
+  <string name="streams_download_season_single_release">Denne raden er en utgivelse med én episode, så ingen andre episoder kom fra den. Velg en rad med sesongpakke for resten.</string>
+  <string name="streams_download_season_not_found">Ikke funnet i denne utgivelsen: %1$s.</string>
+  <string name="streams_download_season_already_have">Allerede i kø eller i biblioteket: %1$s.</string>
   <string name="streams_download_season_no_files">Fant ingen episodefiler i denne pakken.</string>
   <string name="streams_download_season_not_cached">Denne pakken er ikke bufret hos debrid-tjenesten din.</string>
   <string name="streams_download_season_missing_provider">Sesongnedlastinger krever TorBox eller Premiumize med lenkeløsing aktivert.</string>
@@ -2661,6 +2669,7 @@
   <string name="streams_download_season_failed">Kunne ikke åpne sesongpakken.</string>
   <string name="streams_download_season_failed_reason">Kunne ikke åpne sesongpakken: %1$s</string>
   <string name="streams_inspect_source">Se innhold</string>
+  <string name="streams_inspect_needs_link_resolving">Slå på «%1$s» i Innstillinger &gt; Debrid for å se filene i denne kilden.</string>
   <string name="streams_download_pack_title">Sesongpakke</string>
   <string name="streams_download_pack_inspecting">Åpner denne pakken hos debrid-tjenesten din…</string>
   <string name="streams_download_season_pack_fallback">Kunne ikke lese pakkens innhold – søker etter hver episode i stedet…</string>
@@ -3984,7 +3993,7 @@
   <string name="iptv_settings_section_playback">Avspilling</string>
   <string name="iptv_settings_intro">Nuvio inneholder ingen kanaler. Legg til opplysningene IPTV-leverandøren din ga deg.</string>
   <string name="iptv_settings_add_playlist">Legg til spilleliste</string>
-  <string name="iptv_settings_add_playlist_description">En Xtream Codes-innlogging, en Stalker-portal eller en M3U-lenke.</string>
+    <string name="iptv_settings_add_playlist_description">En Xtream Codes-innlogging, en Stalker-portal, en M3U-lenke eller en kanalliste fra et tillegg.</string>
   <string name="iptv_settings_refresh_interval">Oppdater kanaler og guide</string>
   <string name="iptv_settings_refresh_interval_description">Hvor ofte kanallisten og programguiden lastes ned på nytt. Begge beholdes mellom oppstarter.</string>
   <string name="iptv_settings_refresh_every_launch">Ved hver oppstart</string>
@@ -3999,6 +4008,7 @@
   <string name="iptv_playlist_type_xtream">Xtream</string>
   <string name="iptv_playlist_type_m3u">M3U-lenke</string>
   <string name="iptv_playlist_type_stalker">Stalker-portal</string>
+    <string name="iptv_playlist_type_addon">Tillegg</string>
   <string name="iptv_playlist_summary_channels">%1$s · %2$d kanaler</string>
   <string name="iptv_playlist_summary_not_loaded">%1$s · ikke lastet inn ennå</string>
   <string name="iptv_playlist_summary_loading">%1$s · oppdaterer…</string>
@@ -4030,6 +4040,13 @@
   <string name="iptv_playlist_missing_fields">Fyll ut server, brukernavn og passord.</string>
   <string name="iptv_playlist_missing_url">Skriv inn spilleliste-URL-en.</string>
   <string name="iptv_playlist_missing_stalker">Skriv inn portal-URL og en MAC som 00:1A:79:12:34:56.</string>
+    <string name="iptv_playlist_missing_addon">Velg en kanalliste fra et installert tillegg.</string>
+    <string name="iptv_playlist_addon_catalog">Kanalliste</string>
+    <string name="iptv_playlist_addon_catalog_description">Velg en kanalliste for Direkte-TV som et installert tillegg tilbyr.</string>
+    <string name="iptv_playlist_addon_all_lists">Alle lister</string>
+    <string name="iptv_playlist_addon_empty">Ingen installerte tillegg tilbyr kanallister for Direkte-TV. Installer et under Tillegg først (for eksempel Pengu Play eller CNCVerse Bridge).</string>
+    <string name="iptv_playlist_addon_missing">%1$s (tillegget er ikke installert eller er slått av)</string>
+    <string name="iptv_link_failed">%1$s: tillegget ga ingen avspillbar strøm.</string>
   <string name="iptv_test_ok_channels">Tilkoblet. Fant %1$d kanaler.</string>
   <string name="iptv_test_ok_account">Tilkoblet. Konto %1$s, opptil %2$d tilkoblinger.</string>
   <string name="iptv_test_ok_account_expires">Tilkoblet. Konto %1$s, opptil %2$d tilkoblinger, utløper %3$s.</string>
@@ -4067,7 +4084,7 @@
   <string name="iptv_tab_loading">Laster inn kanaler…</string>
   <string name="iptv_tab_retry">Prøv igjen</string>
   <string name="iptv_tab_open_settings">Innstillinger for Direkte-TV</string>
-  <string name="iptv_tab_empty_no_playlist">Ingen spilleliste for Direkte-TV ennå. Legg til en i innstillingene for Direkte-TV: en Xtream Codes-pålogging, en Stalker-portal eller en M3U-lenke.</string>
+    <string name="iptv_tab_empty_no_playlist">Ingen spilleliste for Direkte-TV ennå. Legg til en i innstillingene for Direkte-TV: en Xtream Codes-pålogging, en Stalker-portal, en M3U-lenke eller en kanalliste fra et tillegg.</string>
   <string name="iptv_tab_refresh">Oppdater kanaler og guide</string>
   <string name="iptv_tab_next">Neste %1$s  %2$s</string>
   <string name="iptv_tab_favourite_add">Legg til i favoritter</string>

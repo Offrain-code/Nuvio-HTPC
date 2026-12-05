@@ -7,7 +7,15 @@ object IptvStreamFormat {
 }
 
 /** One way to open a channel. The player tries them in order (`ts` ⇄ `m3u8` fallback). */
-data class IptvStreamCandidate(val url: String, val format: String) {
+/**
+ * One URL to try. [headers] are this link's own HTTP headers on top of the channel's
+ * ([IptvChannel.requestHeaders]): an add-on stream's `behaviorHints.proxyHeaders.request`.
+ */
+data class IptvStreamCandidate(
+    val url: String,
+    val format: String,
+    val headers: Map<String, String> = emptyMap(),
+) {
     val isHls: Boolean get() = format == IptvStreamFormat.HLS
     val isDash: Boolean get() = format == IptvStreamFormat.DASH
 }

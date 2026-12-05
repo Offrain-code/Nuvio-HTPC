@@ -3906,10 +3906,14 @@ const positionSubmenu = group => {
   submenu.style.top = "";
   submenu.style.maxHeight = "";
   submenu.style.overflowY = "";
+  submenu.style.overflowX = "";
   submenu.style.maxWidth = "";
   if (!hasNested) {
     submenu.style.maxHeight = `${Math.max(120, window.innerHeight - margin * 2)}px`;
     submenu.style.overflowY = "auto";
+    // Scrolling on y makes x "auto" too, and a menu opened to the left has its hover bridge (::before) poking
+    // 10px past the flyout's right edge: that drew a sideways scrollbar under the list.
+    submenu.style.overflowX = "hidden";
   }
   let rect = submenu.getBoundingClientRect();
   if (rect.height <= 0) return;

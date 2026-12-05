@@ -4507,7 +4507,11 @@ private fun MainAppContent(
                     runCatching { navController.getBackStackEntry<TabsRoute>() }.getOrNull()
                 }
                 val playerOnTop = currentBackStackEntry?.destination?.hasRoute<PlayerRoute>() == true
+                // The tabs' saved state (Live TV's page and provider, scroll places) lives here, above the layer
+                // that leaves during playback; held inside it, all of it was dropped and Live TV came back on the stages.
+                val tabsStateHolder = rememberSaveableStateHolder()
                 if (tabsEntry != null && !playerOnTop) {
+                    CompositionLocalProvider(LocalTabsStateHolder provides tabsStateHolder) {
                     KeptAliveLayer(
                         visible = currentBackStackEntry?.destination?.hasRoute<TabsRoute>() == true,
                         lifecycleOwner = tabsEntry,
@@ -4989,6 +4993,7 @@ private fun MainAppContent(
                                 }
                             }
                         }
+                    }
                     }
                 }
                 // fork:pip-browse - the player drawn outside the graph: over the screens as its route
@@ -6882,6 +6887,9 @@ private fun browsingActivity(
 private inline fun <reified T : Any> NavBackStackEntry.routeOrNull(): T? =
     runCatching { toRoute<T>() }.getOrNull()
 
+/** The tab host's saved state, held above the layer that playback takes away (see the TabsRoute layer). */
+private val LocalTabsStateHolder = androidx.compose.runtime.staticCompositionLocalOf<androidx.compose.runtime.saveable.SaveableStateHolder?> { null }
+
 @Composable
 private fun AppTabHost(
     selectedTab: AppScreenTab,
@@ -6954,7 +6962,7 @@ private fun AppTabHost(
     onTonightPlay: (type: String, id: String) -> Unit = { _, _ -> }, // fork:tonight
     onTonightDetails: (type: String, id: String) -> Unit = { _, _ -> }, // fork:tonight
 ) {
-    val tabStateHolder = rememberSaveableStateHolder()
+    val tabStateHolder = LocalTabsStateHolder.current ?: rememberSaveableStateHolder()
     // A cloud item can be a folder (a season pack), so a poster click has to ask which file rather
     // than start one. Held here because the poster grid is shared by Home, Search and Library.
     var cloudFileChooserTarget by remember { mutableStateOf<CloudLibraryItem?>(null) }

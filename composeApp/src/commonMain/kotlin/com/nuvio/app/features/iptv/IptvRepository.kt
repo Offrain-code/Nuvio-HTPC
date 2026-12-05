@@ -117,6 +117,8 @@ data class IptvSettings(
     val sportLinks: List<IptvSportLink> = emptyList(),
     /** fork:live-tv-sports-hub - the competitions the Sports page lists (LiveScoreCatalog keys); null = the ones Live Scores follows. */
     val sportLeagues: Set<String>? = null,
+    /** The playlist Live TV last showed: it opens on it again after a restart. Null (or a deleted one) = the first. */
+    val lastPlaylistId: String? = null,
 ) {
     /** Whether the Live TV entry belongs in the navigation. */
     val tabShown: Boolean
@@ -310,6 +312,8 @@ object IptvRepository {
         deviceId = p.deviceId?.trim()?.takeIf { it.isNotEmpty() },
         deviceId2 = p.deviceId2?.trim()?.takeIf { it.isNotEmpty() },
         signature = p.signature?.trim()?.takeIf { it.isNotEmpty() },
+        addonType = p.addonType?.trim()?.takeIf { it.isNotEmpty() },
+        addonCatalog = p.addonCatalog?.trim()?.takeIf { it.isNotEmpty() },
     )
 
     private fun IptvPlaylist.withoutName() = copy(name = "")
@@ -379,6 +383,12 @@ object IptvRepository {
     fun setOnDemand(enabled: Boolean) {
         ensureLoaded()
         mutate { it.copy(onDemand = enabled) }
+    }
+
+    /** The playlist picked in Live TV, kept so the next launch opens on it. */
+    fun setLastPlaylist(playlistId: String) {
+        if (_settings.value.lastPlaylistId == playlistId) return
+        mutate { it.copy(lastPlaylistId = playlistId) }
     }
 
     /** fork:live-tv-front-door */

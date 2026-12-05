@@ -26,6 +26,7 @@ import com.nuvio.app.features.iptv.IptvReminderEngine
 import com.nuvio.app.features.iptv.IptvStage
 import com.nuvio.app.features.iptv.IptvStageNav
 import com.nuvio.app.features.iptv.IptvPlaybackSession
+import com.nuvio.app.features.iptv.IptvLinkFailure
 import com.nuvio.app.features.iptv.redactIptvCredentials
 import com.nuvio.app.features.iptv.requestHeaders
 import java.time.Instant
@@ -383,6 +384,8 @@ private suspend fun PlayerScreenRuntime.reconnectIptvSource() {
 
 /** Opens [url] as a fresh attempt; the same URL again is a reconnect (the engine keys on the attempt). */
 private fun PlayerScreenRuntime.reopenIptvSource(url: String) {
+    // Each link may bring its own headers (an add-on stream's proxy headers); the channel's are the base.
+    IptvPlaybackSession.headersFor(url)?.let { activeSourceHeaders = sanitizePlaybackHeaders(it) }
     activeInitialPositionMs = 0L
     activeInitialProgressFraction = null
     errorMessage = null
@@ -556,7 +559,15 @@ private fun PlayerScreenRuntime.zapTo(channel: IptvChannel) {
     }
     IptvPlaybackSession.setOpening(channel)
     iptvLinkJob = scope.launch {
-        openIptvChannel(channel, IptvPlaybackSession.switchTo(channel, IptvPlaybackSession.linkCandidates(channel)))
+        val url = IptvPlaybackSession.switchTo(channel, IptvPlaybackSession.linkCandidates(channel))
+        if (url == null) {
+            // No link (an add-on that answered with nothing playable): the playing channel stays, and the
+            // opening marker goes, or channel up/down would keep stepping from the dead one.
+            IptvPlaybackSession.setOpening(null)
+            IptvLinkFailure.show(channel)
+            return@launch
+        }
+        openIptvChannel(channel, url)
     }
 }
 

@@ -325,6 +325,23 @@ internal actual object ExternalPlayerPlatform {
         request: ExternalPlayerPlaybackRequest,
         playerId: String?,
     ): ExternalPlayerOpenResult {
+        // Titles, headers and subtitle paths become player arguments: see ExternalProcessArgs.
+        val safeRequest = request.withSafeProcessArgs()
+        val droppedHeaders = request.sourceHeaders.size - safeRequest.sourceHeaders.size
+        val droppedSubtitles = request.subtitles.orEmpty().size - safeRequest.subtitles.orEmpty().size
+        if (droppedHeaders > 0 || droppedSubtitles > 0) {
+            externalPlayerLog.w {
+                "External playback: left out $droppedHeaders header(s) and $droppedSubtitles subtitle(s) " +
+                    "containing a quote or control character"
+            }
+        }
+        return openSafe(safeRequest, playerId)
+    }
+
+    private fun openSafe(
+        request: ExternalPlayerPlaybackRequest,
+        playerId: String?,
+    ): ExternalPlayerOpenResult {
         val sourceSummary = externalPlayerSourceSummary(request.sourceUrl)
         val effectiveId = playerId?.takeIf { id ->
             id == systemPlayerId || definitions.any { it.id == id }
@@ -383,7 +400,7 @@ internal actual object ExternalPlayerPlatform {
                     return ExternalPlayerOpenResult.NoPlayerAvailable
                 }
                 externalPlayerLog.i { "System default: no usable video association; using ${fallback.id} source=$sourceSummary" }
-                return open(request, fallback.id)
+                return openSafe(request, fallback.id)
             }
             return if (openUri(request.sourceUrl, sourceSummary)) ExternalPlayerOpenResult.Opened
             else ExternalPlayerOpenResult.Failed

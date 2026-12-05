@@ -28,7 +28,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nuvio.app.core.ui.NuvioModalDialog
 import com.nuvio.app.core.ui.nuvio
 import com.nuvio.app.features.addons.AddonRepository
+import com.nuvio.app.features.iptv.IptvAddonCatalogChoice
 import com.nuvio.app.features.iptv.IptvAddonClient
+import com.nuvio.app.features.iptv.IptvAddonUrls
 import com.nuvio.app.features.iptv.IptvBrakeRules
 import com.nuvio.app.features.iptv.IptvWeedRules
 import com.nuvio.app.features.iptv.IptvDecide
@@ -85,7 +87,9 @@ import nuvio.composeapp.generated.resources.iptv_playlist_testing
 import nuvio.composeapp.generated.resources.iptv_playlist_type
 import nuvio.composeapp.generated.resources.iptv_playlist_addon_catalog
 import nuvio.composeapp.generated.resources.iptv_playlist_addon_catalog_description
+import nuvio.composeapp.generated.resources.iptv_playlist_addon_all_lists
 import nuvio.composeapp.generated.resources.iptv_playlist_addon_empty
+import nuvio.composeapp.generated.resources.iptv_playlist_addon_missing
 import nuvio.composeapp.generated.resources.iptv_playlist_type_addon
 import nuvio.composeapp.generated.resources.iptv_playlist_type_m3u
 import nuvio.composeapp.generated.resources.iptv_playlist_type_stalker
@@ -624,10 +628,27 @@ private fun IptvPlaylistDialog(
     var signature by remember { mutableStateOf(initial.signature.orEmpty()) }
     var addonType by remember { mutableStateOf(initial.addonType.orEmpty()) }
     var addonCatalog by remember { mutableStateOf(initial.addonCatalog.orEmpty()) }
+    // Normally loaded at start-up already; a no-op then.
+    LaunchedEffect(Unit) { AddonRepository.initialize() }
     val addonsState by AddonRepository.uiState.collectAsStateWithLifecycle()
-    val addonChoices = remember(addonsState.addons) { IptvAddonClient.channelLists(addonsState.addons) }
+    val addonChoices = remember(addonsState.addons) { IptvAddonClient.pickerChoices(addonsState.addons) }
     var status by remember { mutableStateOf<IptvDialogStatus?>(null) }
     var confirmingDelete by remember { mutableStateOf(false) }
+
+    fun pickAddonList(choice: IptvAddonCatalogChoice) {
+        // The name follows the pick until the user types one of their own.
+        val autoName = name.isBlank() || addonChoices.any { it.listName == name }
+        url = choice.addon.manifestUrl
+        addonType = choice.storedType
+        addonCatalog = choice.storedCatalog
+        if (autoName) name = choice.listName
+        status = null
+    }
+
+    // A new add-on playlist starts on the first list offered, so the picker never shows an empty choice.
+    LaunchedEffect(type, addonChoices) {
+        if (type == IptvPlaylistType.Addon && addonCatalog.isBlank()) addonChoices.firstOrNull()?.let(::pickAddonList)
+    }
 
     fun draft() = IptvPlaylist(
         id = initial.id,
@@ -854,32 +875,38 @@ private fun IptvPlaylistDialog(
                     )
                 }
                 IptvPlaylistType.Addon -> {
+                    val selectedKey = IptvAddonUrls.choiceKey(url, addonType, addonCatalog)
+                    // A saved playlist whose add-on is now off or uninstalled keeps its list as a choice of its own,
+                    // so editing it neither blanks the picker nor quietly moves it to another add-on.
+                    val missing = addonCatalog.isNotBlank() && addonChoices.none { it.key == selectedKey }
+                    val allListsLabel = stringResource(Res.string.iptv_playlist_addon_all_lists)
+                    val options = addonChoices.map { choice ->
+                        val label = if (choice.allLists) allListsLabel else choice.listName
+                        SettingsChoiceOption(choice.key, "$label (${choice.addonName})")
+                    } + if (missing) {
+                        val stored = if (addonCatalog == IptvAddonUrls.ALL_LISTS) allListsLabel else addonCatalog
+                        listOf(SettingsChoiceOption(selectedKey, stringResource(Res.string.iptv_playlist_addon_missing, stored)))
+                    } else {
+                        emptyList()
+                    }
                     if (addonChoices.isEmpty()) {
                         SettingsSubtext(
                             text = stringResource(Res.string.iptv_playlist_addon_empty),
                             isTablet = isTablet,
                             modifier = Modifier.padding(horizontal = if (isTablet) 20.dp else 16.dp, vertical = 8.dp),
                         )
-                    } else {
-                        val selectedKey = "$url|$addonType|$addonCatalog"
-                        SettingsChoiceRow(
+                    }
+                    if (options.isNotEmpty()) {
+                        // Always the dropdown: SettingsChoiceRow turns two options into a half-width segmented
+                        // control, too narrow for "Live Channels (Pengu Play)".
+                        SettingsDropdownChoiceRow(
                             title = stringResource(Res.string.iptv_playlist_addon_catalog),
                             description = stringResource(Res.string.iptv_playlist_addon_catalog_description),
-                            options = addonChoices.map { choice ->
-                                val key = "${choice.addon.manifestUrl}|${choice.catalog.type}|${choice.catalog.id}"
-                                SettingsChoiceOption(key, "${choice.listName} (${choice.addonName})")
-                            },
+                            options = options,
                             selectedValue = selectedKey,
                             isTablet = isTablet,
                             onSelected = { key ->
-                                val picked = addonChoices.firstOrNull {
-                                    "${it.addon.manifestUrl}|${it.catalog.type}|${it.catalog.id}" == key
-                                } ?: return@SettingsChoiceRow
-                                url = picked.addon.manifestUrl
-                                addonType = picked.catalog.type
-                                addonCatalog = picked.catalog.id
-                                if (name.isBlank()) name = picked.listName
-                                status = null
+                                addonChoices.firstOrNull { it.key == key }?.let(::pickAddonList)
                             },
                         )
                     }

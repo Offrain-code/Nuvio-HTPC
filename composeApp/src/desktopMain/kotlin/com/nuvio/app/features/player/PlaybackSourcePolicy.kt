@@ -50,6 +50,9 @@ internal object PlaybackSourcePolicy {
         val source = rawSource.trim()
         if (source.isEmpty()) return Verdict.Rejected("blank")
         if (source.first() == '-') return Verdict.Rejected("looks like a command-line option")
+        // A drive path is allowed without URI parsing, and Windows paths never hold a `"`: one here
+        // would end the player's argument early (see ExternalProcessArgs).
+        if (!ExternalProcessArgs.isSafe(source)) return Verdict.Rejected("quote or control character")
         if (isNetworkShare(source)) {
             return if (isUnderTrustedRoot(source, trustedShareRoots)) {
                 Verdict.Allowed

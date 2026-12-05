@@ -2763,6 +2763,14 @@
     <string name="streams_download_folder_sort_library">媒体库顺序</string>
     <string name="streams_download_season_inspecting">正在从此扩展查找匹配的剧集文件…</string>
     <string name="streams_download_season_queued">已将 %1$d 集加入队列，保存到 %2$s</string>
+    <string name="streams_download_season_toast_title">%1$s · 第 %2$d 季</string>
+    <string name="streams_download_season_progress">正在检查第 %1$d/%2$d 集是否在同一发行版本中…</string>
+    <string name="streams_download_season_already_running">此季已在搜索中，请等待完成。</string>
+    <string name="streams_download_season_queued_of">已将 %2$d 集中的 %1$d 集加入 %3$s 的队列。</string>
+    <string name="streams_download_season_all_present">此季的所有剧集都已在队列或媒体库中。</string>
+    <string name="streams_download_season_single_release">此行是单集发行版本，因此没有找到其他剧集。其余剧集请选择季合集的行。</string>
+    <string name="streams_download_season_not_found">此发行版本中找不到：%1$s。</string>
+    <string name="streams_download_season_already_have">已在队列或媒体库中：%1$s。</string>
     <string name="streams_download_season_no_files">此合集中没有找到剧集文件。</string>
     <string name="streams_download_season_not_cached">此合集未缓存在你的 debrid 服务上。</string>
     <string name="streams_download_season_missing_provider">整季下载需要启用链接解析的 TorBox 或 Premiumize。</string>
@@ -2770,6 +2778,7 @@
     <string name="streams_download_season_failed">无法打开整季合集。</string>
     <string name="streams_download_season_failed_reason">无法打开整季合集：%1$s</string>
     <string name="streams_inspect_source">查看内容</string>
+    <string name="streams_inspect_needs_link_resolving">请在“设置 &gt; Debrid”中开启“%1$s”以查看此来源的文件。</string>
     <string name="streams_download_pack_title">整季合集</string>
     <string name="streams_download_pack_inspecting">正在你的 debrid 服务上打开此合集…</string>
     <string name="streams_download_season_pack_fallback">无法读取合集内容——改为逐集搜索…</string>
@@ -4097,7 +4106,7 @@
     <string name="iptv_settings_section_playback">播放</string>
     <string name="iptv_settings_intro">Nuvio 不包含任何频道。请添加你的 IPTV 提供商给你的信息。</string>
     <string name="iptv_settings_add_playlist">添加播放列表</string>
-    <string name="iptv_settings_add_playlist_description">Xtream Codes 登录信息、Stalker 门户或 M3U 链接。</string>
+    <string name="iptv_settings_add_playlist_description">Xtream Codes 登录信息、Stalker 门户、M3U 链接或扩展提供的频道列表。</string>
     <string name="iptv_settings_refresh_interval">刷新频道和指南</string>
     <string name="iptv_settings_refresh_interval_description">多久重新下载一次频道列表和节目指南。两者都会在多次启动之间保留。</string>
     <string name="iptv_settings_refresh_every_launch">每次启动</string>
@@ -4112,6 +4121,7 @@
     <string name="iptv_playlist_type_xtream">Xtream</string>
     <string name="iptv_playlist_type_m3u">M3U 链接</string>
     <string name="iptv_playlist_type_stalker">Stalker 门户</string>
+    <string name="iptv_playlist_type_addon">扩展</string>
     <string name="iptv_playlist_summary_channels">%1$s · %2$d 个频道</string>
     <string name="iptv_playlist_summary_not_loaded">%1$s · 尚未加载</string>
     <string name="iptv_playlist_summary_loading">%1$s · 正在更新…</string>
@@ -4143,6 +4153,13 @@
     <string name="iptv_playlist_missing_fields">请填写服务器、用户名和密码。</string>
     <string name="iptv_playlist_missing_url">请输入播放列表 URL。</string>
     <string name="iptv_playlist_missing_stalker">请输入门户 URL 和 MAC，例如 00:1A:79:12:34:56。</string>
+    <string name="iptv_playlist_missing_addon">请从已安装的扩展中选择一个频道列表。</string>
+    <string name="iptv_playlist_addon_catalog">频道列表</string>
+    <string name="iptv_playlist_addon_catalog_description">选择已安装扩展提供的直播电视频道列表。</string>
+    <string name="iptv_playlist_addon_all_lists">全部列表</string>
+    <string name="iptv_playlist_addon_empty">没有已安装的扩展提供直播电视频道列表。请先在扩展中安装一个（例如 Pengu Play 或 CNCVerse Bridge）。</string>
+    <string name="iptv_playlist_addon_missing">%1$s（扩展未安装或已关闭）</string>
+    <string name="iptv_link_failed">%1$s：扩展没有返回可播放的流。</string>
     <string name="iptv_test_ok_channels">已连接。找到 %1$d 个频道。</string>
     <string name="iptv_test_ok_account">已连接。账户 %1$s，最多 %2$d 个连接。</string>
     <string name="iptv_test_ok_account_expires">已连接。账户 %1$s，最多 %2$d 个连接，到期时间 %3$s。</string>
@@ -4180,7 +4197,7 @@
     <string name="iptv_tab_loading">正在加载频道…</string>
     <string name="iptv_tab_retry">重试</string>
     <string name="iptv_tab_open_settings">直播电视设置</string>
-    <string name="iptv_tab_empty_no_playlist">还没有直播电视播放列表。请在直播电视设置中添加：Xtream Codes 登录信息、Stalker 门户或 M3U 链接。</string>
+    <string name="iptv_tab_empty_no_playlist">还没有直播电视播放列表。请在直播电视设置中添加：Xtream Codes 登录信息、Stalker 门户、M3U 链接或扩展提供的频道列表。</string>
     <string name="iptv_tab_refresh">刷新频道和指南</string>
     <string name="iptv_tab_next">接下来 %1$s  %2$s</string>
     <string name="iptv_tab_favourite_add">添加到收藏</string>

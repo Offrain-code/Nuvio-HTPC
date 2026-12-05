@@ -582,6 +582,9 @@ fun main(args: Array<String>) {
     desktopStartupStep("store prewarm start") {
         com.nuvio.app.core.storage.DesktopStorage.prewarmStoresAsync()
     }
+    // Installs PlaybackSourceWarmup's warmer now: the picker warms the chosen link's redirect at
+    // the click, before the player screen (which used to be the first to load the resolver) exists.
+    com.nuvio.app.features.player.desktop.PlaybackRedirectResolver.install()
     if (!smokeLaunch) {
         desktopStartupStep("early app bootstrap") {
             com.nuvio.app.StartupBootstrap.start()

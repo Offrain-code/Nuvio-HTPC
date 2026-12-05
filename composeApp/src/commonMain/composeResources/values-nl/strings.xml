@@ -2763,6 +2763,14 @@
     <string name="streams_download_folder_sort_library">Volgorde van bibliotheek</string>
     <string name="streams_download_season_inspecting">Bijpassende afleveringsbestanden van deze add-on zoeken…</string>
     <string name="streams_download_season_queued">%1$d afleveringen in de wachtrij gezet voor %2$s</string>
+    <string name="streams_download_season_toast_title">%1$s · Seizoen %2$d</string>
+    <string name="streams_download_season_progress">Aflevering %1$d van %2$d controleren op dezelfde release…</string>
+    <string name="streams_download_season_already_running">Dit seizoen wordt al doorzocht. Wacht tot het klaar is.</string>
+    <string name="streams_download_season_queued_of">%1$d van %2$d afleveringen in de wachtrij gezet voor %3$s.</string>
+    <string name="streams_download_season_all_present">Alle afleveringen van dit seizoen staan al in de wachtrij of in de bibliotheek.</string>
+    <string name="streams_download_season_single_release">Deze rij is een release met één aflevering, dus er kwamen geen andere afleveringen uit. Kies een rij met een seizoenspakket voor de rest.</string>
+    <string name="streams_download_season_not_found">Niet gevonden in deze release: %1$s.</string>
+    <string name="streams_download_season_already_have">Al in de wachtrij of in de bibliotheek: %1$s.</string>
     <string name="streams_download_season_no_files">Er zijn geen afleveringsbestanden in dit pakket gevonden.</string>
     <string name="streams_download_season_not_cached">Dit pakket staat niet in de cache van je debrid-service.</string>
     <string name="streams_download_season_missing_provider">Seizoensdownloads vereisen TorBox of Premiumize met het omzetten van links ingeschakeld.</string>
@@ -2770,6 +2778,7 @@
     <string name="streams_download_season_failed">Kon het seizoenspakket niet openen.</string>
     <string name="streams_download_season_failed_reason">Kon het seizoenspakket niet openen: %1$s</string>
     <string name="streams_inspect_source">Inhoud bekijken</string>
+    <string name="streams_inspect_needs_link_resolving">Zet „%1$s” aan in Instellingen &gt; Debrid om de bestanden in deze bron te zien.</string>
     <string name="streams_download_pack_title">Seizoenspakket</string>
     <string name="streams_download_pack_inspecting">Dit pakket wordt geopend op je debrid-service…</string>
     <string name="streams_download_season_pack_fallback">Kon de inhoud van het pakket niet lezen - in plaats daarvan wordt per aflevering gezocht…</string>
@@ -4103,7 +4112,7 @@
     <string name="iptv_settings_section_playback">Afspelen</string>
     <string name="iptv_settings_intro">Nuvio bevat geen zenders. Voeg de gegevens toe die je IPTV-provider je gaf.</string>
     <string name="iptv_settings_add_playlist">Playlist toevoegen</string>
-    <string name="iptv_settings_add_playlist_description">Een Xtream Codes-login, een Stalker-portal of een M3U-link.</string>
+    <string name="iptv_settings_add_playlist_description">Een Xtream Codes-login, een Stalker-portal, een M3U-link of een zenderlijst van een add-on.</string>
     <string name="iptv_settings_refresh_interval">Zenders en gids vernieuwen</string>
     <string name="iptv_settings_refresh_interval_description">Hoe vaak de zenderlijst en programmagids opnieuw worden gedownload. Beide blijven bewaard tussen starts.</string>
     <string name="iptv_settings_refresh_every_launch">Bij elke start</string>
@@ -4118,6 +4127,7 @@
     <string name="iptv_playlist_type_xtream">Xtream</string>
     <string name="iptv_playlist_type_m3u">M3U-link</string>
     <string name="iptv_playlist_type_stalker">Stalker-portal</string>
+    <string name="iptv_playlist_type_addon">Add-on</string>
     <string name="iptv_playlist_summary_channels">%1$s · %2$d zenders</string>
     <string name="iptv_playlist_summary_not_loaded">%1$s · nog niet geladen</string>
     <string name="iptv_playlist_summary_loading">%1$s · bijwerken…</string>
@@ -4149,6 +4159,13 @@
     <string name="iptv_playlist_missing_fields">Vul de server, gebruikersnaam en wachtwoord in.</string>
     <string name="iptv_playlist_missing_url">Voer de playlist-URL in.</string>
     <string name="iptv_playlist_missing_stalker">Voer de portal-URL en een MAC-adres in, zoals 00:1A:79:12:34:56.</string>
+    <string name="iptv_playlist_missing_addon">Kies een zenderlijst van een geïnstalleerde add-on.</string>
+    <string name="iptv_playlist_addon_catalog">Zenderlijst</string>
+    <string name="iptv_playlist_addon_catalog_description">Kies een Live TV-zenderlijst die een geïnstalleerde add-on aanbiedt.</string>
+    <string name="iptv_playlist_addon_all_lists">Alle lijsten</string>
+    <string name="iptv_playlist_addon_empty">Geen enkele geïnstalleerde add-on biedt Live TV-zenderlijsten aan. Installeer er eerst een bij Add-ons (bijvoorbeeld Pengu Play of CNCVerse Bridge).</string>
+    <string name="iptv_playlist_addon_missing">%1$s (add-on niet geïnstalleerd of uitgeschakeld)</string>
+    <string name="iptv_link_failed">%1$s: de add-on gaf geen afspeelbare stream.</string>
     <string name="iptv_test_ok_channels">Verbonden. %1$d zenders gevonden.</string>
     <string name="iptv_test_ok_account">Verbonden. Account %1$s, tot %2$d verbindingen.</string>
     <string name="iptv_test_ok_account_expires">Verbonden. Account %1$s, tot %2$d verbindingen, verloopt %3$s.</string>
@@ -4186,7 +4203,7 @@
     <string name="iptv_tab_loading">Zenders laden…</string>
     <string name="iptv_tab_retry">Opnieuw proberen</string>
     <string name="iptv_tab_open_settings">Instellingen voor Live TV</string>
-    <string name="iptv_tab_empty_no_playlist">Nog geen Live TV-playlist. Voeg er een toe in de instellingen voor Live TV: een Xtream Codes-login, een Stalker-portal of een M3U-link.</string>
+    <string name="iptv_tab_empty_no_playlist">Nog geen Live TV-playlist. Voeg er een toe in de instellingen voor Live TV: een Xtream Codes-login, een Stalker-portal, een M3U-link of een zenderlijst van een add-on.</string>
     <string name="iptv_tab_refresh">Zenders en gids vernieuwen</string>
     <string name="iptv_tab_next">Straks %1$s  %2$s</string>
     <string name="iptv_tab_favourite_add">Toevoegen aan favorieten</string>

@@ -2763,6 +2763,14 @@
     <string name="streams_download_folder_sort_library">Ordem da biblioteca</string>
     <string name="streams_download_season_inspecting">Procurando arquivos de episódios correspondentes neste addon…</string>
     <string name="streams_download_season_queued">%1$d episódios na fila para %2$s</string>
+    <string name="streams_download_season_toast_title">%1$s · Temporada %2$d</string>
+    <string name="streams_download_season_progress">Verificando o episódio %1$d de %2$d no mesmo lançamento…</string>
+    <string name="streams_download_season_already_running">Esta temporada já está sendo buscada. Aguarde terminar.</string>
+    <string name="streams_download_season_queued_of">%1$d de %2$d episódios adicionados à fila em %3$s.</string>
+    <string name="streams_download_season_all_present">Todos os episódios desta temporada já estão na fila ou na biblioteca.</string>
+    <string name="streams_download_season_single_release">Esta linha é um lançamento de um único episódio, então nenhum outro episódio veio dele. Escolha uma linha de pacote da temporada para o resto.</string>
+    <string name="streams_download_season_not_found">Não encontrados neste lançamento: %1$s.</string>
+    <string name="streams_download_season_already_have">Já na fila ou na biblioteca: %1$s.</string>
     <string name="streams_download_season_no_files">Nenhum arquivo de episódio foi encontrado neste pacote.</string>
     <string name="streams_download_season_not_cached">Este pacote não está em cache no seu serviço debrid.</string>
     <string name="streams_download_season_missing_provider">Os downloads de temporada precisam do TorBox ou do Premiumize com a resolução de links ativada.</string>
@@ -2770,6 +2778,7 @@
     <string name="streams_download_season_failed">Não foi possível abrir o pacote de temporada.</string>
     <string name="streams_download_season_failed_reason">Não foi possível abrir o pacote de temporada: %1$s</string>
     <string name="streams_inspect_source">Inspecionar conteúdo</string>
+    <string name="streams_inspect_needs_link_resolving">Ative “%1$s” em Configurações &gt; Debrid para ver os arquivos desta fonte.</string>
     <string name="streams_download_pack_title">Pacote de temporada</string>
     <string name="streams_download_pack_inspecting">Abrindo este pacote no seu serviço debrid…</string>
     <string name="streams_download_season_pack_fallback">Não foi possível ler o conteúdo do pacote: buscando cada episódio individualmente…</string>
@@ -4103,7 +4112,7 @@
     <string name="iptv_settings_section_playback">Reprodução</string>
     <string name="iptv_settings_intro">O Nuvio não inclui nenhum canal. Adicione os dados que seu provedor de IPTV forneceu.</string>
     <string name="iptv_settings_add_playlist">Adicionar playlist</string>
-    <string name="iptv_settings_add_playlist_description">Um login Xtream Codes, um portal Stalker ou um link M3U.</string>
+    <string name="iptv_settings_add_playlist_description">Um login Xtream Codes, um portal Stalker, um link M3U ou uma lista de canais de um addon.</string>
     <string name="iptv_settings_refresh_interval">Atualizar canais e guia</string>
     <string name="iptv_settings_refresh_interval_description">Com que frequência baixar de novo a lista de canais e o guia de programação. Ambos são mantidos entre as aberturas do app.</string>
     <string name="iptv_settings_refresh_every_launch">A cada abertura</string>
@@ -4118,6 +4127,7 @@
     <string name="iptv_playlist_type_xtream">Xtream</string>
     <string name="iptv_playlist_type_m3u">Link M3U</string>
     <string name="iptv_playlist_type_stalker">Portal Stalker</string>
+    <string name="iptv_playlist_type_addon">Addon</string>
     <string name="iptv_playlist_summary_channels">%1$s · %2$d canais</string>
     <string name="iptv_playlist_summary_not_loaded">%1$s · ainda não carregada</string>
     <string name="iptv_playlist_summary_loading">%1$s · atualizando…</string>
@@ -4149,6 +4159,13 @@
     <string name="iptv_playlist_missing_fields">Preencha o servidor, o usuário e a senha.</string>
     <string name="iptv_playlist_missing_url">Informe a URL da playlist.</string>
     <string name="iptv_playlist_missing_stalker">Informe a URL do portal e um MAC como 00:1A:79:12:34:56.</string>
+    <string name="iptv_playlist_missing_addon">Escolha uma lista de canais de um addon instalado.</string>
+    <string name="iptv_playlist_addon_catalog">Lista de canais</string>
+    <string name="iptv_playlist_addon_catalog_description">Escolha uma lista de canais de TV ao vivo oferecida por um addon instalado.</string>
+    <string name="iptv_playlist_addon_all_lists">Todas as listas</string>
+    <string name="iptv_playlist_addon_empty">Nenhum addon instalado oferece listas de canais de TV ao vivo. Instale um primeiro em Addons (por exemplo, Pengu Play ou CNCVerse Bridge).</string>
+    <string name="iptv_playlist_addon_missing">%1$s (addon não instalado ou desativado)</string>
+    <string name="iptv_link_failed">%1$s: o addon não retornou nenhuma transmissão reproduzível.</string>
     <string name="iptv_test_ok_channels">Conectado. %1$d canais encontrados.</string>
     <string name="iptv_test_ok_account">Conectado. Conta %1$s, até %2$d conexões.</string>
     <string name="iptv_test_ok_account_expires">Conectado. Conta %1$s, até %2$d conexões, expira em %3$s.</string>
@@ -4186,7 +4203,7 @@
     <string name="iptv_tab_loading">Carregando canais…</string>
     <string name="iptv_tab_retry">Tentar novamente</string>
     <string name="iptv_tab_open_settings">Configurações da TV ao vivo</string>
-    <string name="iptv_tab_empty_no_playlist">Nenhuma playlist de TV ao vivo ainda. Adicione uma nas configurações da TV ao vivo: um login Xtream Codes, um portal Stalker ou um link M3U.</string>
+    <string name="iptv_tab_empty_no_playlist">Nenhuma playlist de TV ao vivo ainda. Adicione uma nas configurações da TV ao vivo: um login Xtream Codes, um portal Stalker, um link M3U ou uma lista de canais de um addon.</string>
     <string name="iptv_tab_refresh">Atualizar canais e guia</string>
     <string name="iptv_tab_next">Próximo %1$s  %2$s</string>
     <string name="iptv_tab_favourite_add">Adicionar aos favoritos</string>
