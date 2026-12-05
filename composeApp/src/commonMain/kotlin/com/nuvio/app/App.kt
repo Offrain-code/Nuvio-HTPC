@@ -5789,6 +5789,12 @@ private fun MainAppContent(
                             return@LaunchedEffect
                         }
                         val cachedUsenetStream = cached.toUsenetStream()
+                        if (cachedUsenetStream != null && com.nuvio.app.features.usenet.UsenetEngine.hasFailed(cachedUsenetStream)) {
+                            // It failed for good last time (missing articles, say, part way in):
+                            // forget it and choose a source as usual instead of opening it again.
+                            StreamLinkCacheRepository.remove(cacheKey)
+                            return@LaunchedEffect
+                        }
                         if (cachedUsenetStream != null) {
                             // Holds autoplay back while the engine opens the release again.
                             reuseNavigated = true
@@ -6164,13 +6170,16 @@ private fun MainAppContent(
                     saveForReuse: Boolean = true,
                     // "Play on device…": resolve as usual, then hand the stream to the cast picker.
                     castToDevice: Boolean = false,
+                    // A Usenet failover handing on to the next release: "Finding source" is still up
+                    // (resolvingDebridStream) and stays up, instead of dropping between releases.
+                    continuingFailover: Boolean = false,
                 ) {
                     if (stream.needsUsenetPreparation) {
                         if (castToDevice) {
                             NuvioToastController.show("Usenet sources can't be played on another device yet")
                             return
                         }
-                        if (resolvingDebridStream) return
+                        if (resolvingDebridStream && !continuingFailover) return
                         streamRouteScope.launch {
                             resolvingDebridStream = true
                             val opened = runCatching {
@@ -6178,15 +6187,17 @@ private fun MainAppContent(
                             }
                                 .onFailure { if (it is CancellationException) throw it }
                                 .getOrElse { error ->
-                                    resolvingDebridStream = false
+                                    // "Finding source" stays up while the next release is checked and
+                                    // opened; it went off here and on again for each release.
                                     sourceIdentityKey?.let(pickerFailoverTried::add)
                                     stream.playerSourceIdentityKey()?.let(pickerFailoverTried::add)
-                                    val next = if (playerSettings.streamFailoverEnabled) {
+                                    val excludeUsenet = com.nuvio.app.features.usenet.usenetUnavailable(error)
+                                    val pickNext = { tried: Set<String> ->
                                         nextFailoverStream(
                                             streams = StreamsRepository.uiState.value.groups.flatMap { it.streams },
                                             activeIdentityKey = null,
-                                            triedIdentityKeys = pickerFailoverTried,
-                                            excludeUsenet = com.nuvio.app.features.usenet.usenetUnavailable(error),
+                                            triedIdentityKeys = tried,
+                                            excludeUsenet = excludeUsenet,
                                             // The same ranking the player's own failover uses. Without it the
                                             // walk took the list's order, where Local library comes first, so a
                                             // release that failed to open fell back to a local file scored -120
@@ -6204,10 +6215,25 @@ private fun MainAppContent(
                                                 contentType = launch.type,
                                             ),
                                         )
+                                    }
+                                    if (playerSettings.streamFailoverEnabled && !excludeUsenet &&
+                                        com.nuvio.app.features.usenet.UsenetSettingsRepository.engine.checkFailoverReleases
+                                    ) {
+                                        // The next few Usenet releases are checked at once, so the walk
+                                        // skips the ones that would fail instead of opening each in turn.
+                                        com.nuvio.app.features.usenet.checkUpcomingUsenetReleases(pickerFailoverTried, pickNext) { release ->
+                                            com.nuvio.app.features.usenet.UsenetEngine.check(release, streamLookupSeasonNumber, streamLookupEpisodeNumber)
+                                        }
+                                    }
+                                    // Ranking a few hundred rows takes a few hundred ms: off the UI thread.
+                                    val next = if (playerSettings.streamFailoverEnabled) {
+                                        withContext(Dispatchers.Default) { pickNext(pickerFailoverTried) }
                                     } else {
                                         null
                                     }
                                     val compressed = com.nuvio.app.features.usenet.usenetCompressedSkip(error)
+                                    val handOnToUsenet = next?.needsUsenetPreparation == true
+                                    if (!handOnToUsenet) resolvingDebridStream = false
                                     if (next == null) {
                                         NuvioToastController.show(
                                             if (compressed) getString(Res.string.usenet_compressed_unplayable)
@@ -6226,6 +6252,7 @@ private fun MainAppContent(
                                         forceExternal = forceExternal,
                                         forceInternal = forceInternal,
                                         saveForReuse = saveForReuse,
+                                        continuingFailover = handOnToUsenet,
                                     )
                                     return@launch
                                 }

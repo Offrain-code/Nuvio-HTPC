@@ -123,6 +123,7 @@ internal val forkSearchRows: List<ForkSearchRow> = listOf(
     ForkSearchRow(SettingsPage.Streams, "x-stream-player-badges-title", Res.string.settings_stream_player_badges_title, null, Res.string.compose_settings_page_streams, Res.string.settings_stream_badges_section),
     ForkSearchRow(SettingsPage.TmdbEnrichment, "x-tmdb-hero-artwork-title", Res.string.settings_tmdb_hero_artwork_title, Res.string.settings_tmdb_hero_artwork_description, Res.string.compose_settings_page_tmdb_enrichment, Res.string.settings_tmdb_artwork_catalogs_section),
     ForkSearchRow(SettingsPage.TmdbEnrichment, "x-tvdb-api-key", Res.string.settings_tvdb_api_key, Res.string.settings_tvdb_api_key_description, Res.string.compose_settings_page_tmdb_enrichment, Res.string.settings_tmdb_artwork_catalogs_section),
+    ForkSearchRow(SettingsPage.Usenet, "x-usenet-check-failover", Res.string.usenet_check_failover, Res.string.usenet_check_failover_description, Res.string.compose_settings_page_usenet, Res.string.usenet_section_engine),
 )
 
 internal fun forkSearchRowsForPlatform(): List<ForkSearchRow> =
