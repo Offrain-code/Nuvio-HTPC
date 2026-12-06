@@ -138,8 +138,10 @@ internal fun downloadSubtitleFile(sourceUrl: String): DownloadedSubtitleFile? {
     )
 }
 
-internal fun String.isRemoteHttpUrl(): Boolean =
-    startsWith("http://", ignoreCase = true) || startsWith("https://", ignoreCase = true)
+/** Trimmed, as [PlaybackSourcePolicy.check] reads it: `" https://…/x.exe"` must not slip past the download checks. */
+internal fun String.isRemoteHttpUrl(): Boolean = trimStart().let {
+    it.startsWith("http://", ignoreCase = true) || it.startsWith("https://", ignoreCase = true)
+}
 
 /**
  * Some subtitle hosts serve gzip regardless of `Accept-Encoding`, and `java.net.http` never

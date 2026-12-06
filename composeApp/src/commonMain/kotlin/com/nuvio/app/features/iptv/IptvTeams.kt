@@ -101,7 +101,9 @@ object IptvTeamRules {
         val split = AWAY_AT_HOME.find(title) ?: return emptyList()
         val sides = sidesAround(title, split.range)
         if (sides.size != 2) return emptyList()
-        val usGame = IptvSportTitle.sportOf(context) in US_SPORTS || sides.all(::usTeamName)
+        // "BOS @ DET": two team codes either side of an @ is a game whatever else the title says.
+        val codes = split.value.trim() == "@" && sides.all { side -> side.length in 2..4 && side.all { it.isUpperCase() } }
+        val usGame = codes || IptvSportTitle.sportOf(context) in US_SPORTS || sides.all(::usTeamName)
         return if (usGame) sides.reversed() else emptyList()
     }
 

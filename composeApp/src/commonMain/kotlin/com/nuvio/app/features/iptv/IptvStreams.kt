@@ -83,5 +83,16 @@ fun IptvChannel.requestHeaders(): Map<String, String> = buildMap {
     referrer?.takeIf { it.isNotBlank() }?.let { put("Referer", it) }
 }
 
+/**
+ * [base] with [override] on top. HTTP header names are case-insensitive: an add-on's `user-agent` must replace
+ * the channel's default `User-Agent`, not go out beside it.
+ */
+internal fun mergeIptvHeaders(base: Map<String, String>, override: Map<String, String>): Map<String, String> =
+    if (override.isEmpty()) {
+        base
+    } else {
+        base.filterKeys { name -> override.keys.none { it.equals(name, ignoreCase = true) } } + override
+    }
+
 /** Some IPTV servers block the default OkHttp / FFmpeg user agents; GoatTV sends VLC's. */
 const val IPTV_USER_AGENT = "VLC/3.0.20 LibVLC/3.0.20"

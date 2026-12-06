@@ -213,7 +213,7 @@ object IptvPlaybackSession {
         return PlayerLaunch(
             title = title,
             sourceUrl = candidates.first().url,
-            sourceHeaders = channel.requestHeaders() + candidates.first().headers,
+            sourceHeaders = mergeIptvHeaders(channel.requestHeaders(), candidates.first().headers),
             logo = channel.logo,
             poster = channel.logo,
             streamTitle = playlist.name.ifBlank { title },
@@ -251,7 +251,7 @@ object IptvPlaybackSession {
     fun headersFor(url: String): Map<String, String>? {
         val current = _active.value ?: return null
         val link = current.candidates.firstOrNull { it.url == url }?.headers.orEmpty()
-        return current.channel.requestHeaders() + link
+        return mergeIptvHeaders(current.channel.requestHeaders(), link)
     }
 
     /**

@@ -2347,11 +2347,25 @@ private fun MainAppContent(
     // Showcase draws its own trailer over everything; Home's must not play under it.
     val showcaseActive by com.nuvio.app.features.showcase.ShowcaseController.active.collectAsStateWithLifecycle()
     // Showcase never starts over the player (or its picture-in-picture box), game mode or the launch overlay.
-    LaunchedEffect(currentBackStackEntry, hostedPlayer, gameModeActive, startupOverlayVisible) {
+    // Nor over a window of the app's own (the source picker, a playlist, the panel ring, the search box).
+    LaunchedEffect(currentBackStackEntry, hostedPlayer, gameModeActive, startupOverlayVisible, streamPickerOpen, playlistWindowOpen, panelRingOpen, searchOverlayActive) {
         com.nuvio.app.features.showcase.ShowcaseController.setBlocked(
             navController.currentDestination?.hasRoute<PlayerRoute>() == true || hostedPlayer != null ||
-                gameModeActive || startupOverlayVisible != null,
+                gameModeActive || startupOverlayVisible != null ||
+                streamPickerOpen || playlistWindowOpen || panelRingOpen || searchOverlayActive,
         )
+    }
+    // Showcase's own box holds keyboard focus while it is up, and Compose drops focus entirely when it
+    // goes (as with game mode below): hand it back to the tab content, unless it opened a title's details.
+    var showcaseWasActive by remember { mutableStateOf(showcaseActive) }
+    LaunchedEffect(showcaseActive) {
+        if (showcaseWasActive && !showcaseActive &&
+            com.nuvio.app.features.showcase.ShowcaseController.lastStopReason !=
+            com.nuvio.app.features.showcase.ShowcaseController.STOP_OPENED_DETAILS
+        ) {
+            navigateToContentCount++
+        }
+        showcaseWasActive = showcaseActive
     }
     LaunchedEffect(selectedTab, currentBackStackEntry, gameModeActive, startupOverlayVisible, streamPickerOpen, playlistWindowOpen, panelRingOpen, searchOverlayActive, showcaseActive) {
         val onTabsWithHomeStyleTab = (
@@ -6239,13 +6253,15 @@ private fun MainAppContent(
                                     ) {
                                         // The next few Usenet releases are checked at once, so the walk
                                         // skips the ones that would fail instead of opening each in turn.
-                                        com.nuvio.app.features.usenet.checkUpcomingUsenetReleases(pickerFailoverTried, pickNext) { release ->
+                                        com.nuvio.app.features.usenet.checkUpcomingUsenetReleases(pickerFailoverTried.toSet(), pickNext) { release ->
                                             com.nuvio.app.features.usenet.UsenetEngine.check(release, streamLookupSeasonNumber, streamLookupEpisodeNumber)
                                         }
                                     }
                                     // Ranking a few hundred rows takes a few hundred ms: off the UI thread.
                                     val next = if (playerSettings.streamFailoverEnabled) {
-                                        withContext(Dispatchers.Default) { pickNext(pickerFailoverTried) }
+                                        // A copy: the set is the UI thread's, and ranking runs elsewhere.
+                                        val tried = pickerFailoverTried.toSet()
+                                        withContext(Dispatchers.Default) { pickNext(tried) }
                                     } else {
                                         null
                                     }

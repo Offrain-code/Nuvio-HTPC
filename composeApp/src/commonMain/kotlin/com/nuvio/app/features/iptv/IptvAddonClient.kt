@@ -294,7 +294,9 @@ internal object IptvAddonClient {
                         subgroups.size >= 2 && sub.isNotBlank() -> "$catalogName · $sub"
                         else -> catalogName
                     }
-                    val catId = categoryIds.getOrPut(groupName) { "addon_cat_${categoryIds.size}" }
+                    // From the name, as an M3U group's is: a position moved whenever a genre came, went or
+                    // failed to load, and hidden groups are kept by id.
+                    val catId = categoryIds.getOrPut(groupName) { "addon_cat:$groupName" }
                     uid++
                     channels += IptvChannel(
                         uid = uid,

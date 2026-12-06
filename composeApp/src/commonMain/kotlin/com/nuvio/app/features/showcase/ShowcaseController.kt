@@ -68,9 +68,17 @@ object ShowcaseController {
         return true
     }
 
+    /** Why the last run ended ([STOP_OPENED_DETAILS] when it handed over to a title's details); null before any. */
+    @Volatile
+    var lastStopReason: String? = null
+        private set
+
+    const val STOP_OPENED_DETAILS = "opened details"
+
     fun stop(reason: String) {
         if (!_active.value) return
         log.i { "stopped ($reason)" }
+        lastStopReason = reason
         trigger = null
         _active.value = false
     }

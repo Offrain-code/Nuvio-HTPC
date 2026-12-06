@@ -31,6 +31,8 @@ class IptvTeamsTest {
     fun `US guides write away at home, and the sides come back home first`() {
         assertEquals(listOf("Atlanta Falcons", "Detroit Lions"), IptvTeamRules.teamsIn("NFL Football: Detroit Lions at Atlanta Falcons", IptvProgrammeKind.SPORT))
         assertEquals(listOf("Celtics", "Lakers"), IptvTeamRules.teamsIn("Lakers @ Celtics", null))
+        assertEquals(listOf("DET", "BOS"), IptvTeamRules.teamsIn("BOS @ DET", null))
+        assertTrue(IptvTeamRules.teamsIn("BOS at DET", null).isEmpty(), "codes only count around an @")
         // Sky Sports' listing, Dec 6 2026.
         assertEquals(listOf("Saints", "Packers"), IptvTeamRules.teamsIn("Live NFL Packers @ Saints", IptvProgrammeKind.SPORT))
         // No sport named, but both sides end in a US team's nickname.

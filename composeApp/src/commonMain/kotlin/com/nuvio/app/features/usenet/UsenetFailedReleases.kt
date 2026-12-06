@@ -5,6 +5,7 @@ import java.security.MessageDigest
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
@@ -39,10 +40,17 @@ internal object UsenetFailedReleases {
     /** Failures that are the upload's for good: no other attempt on the same providers would differ. */
     internal val LASTING = setOf("missing-article", "invalid-article", "blank-content")
 
-    private val failed = LinkedHashMap<String, String>()
+    /** This run's failures: why, and on which providers (a changed provider set gives the release another try). */
+    private data class RunFailure(val reason: String, val providers: String)
+
+    private val failed = LinkedHashMap<String, RunFailure>()
     private val json = Json { ignoreUnknownKeys = true }
     private val serializer = ListSerializer(KeptFailure.serializer())
     private var kept: LinkedHashMap<String, KeptFailure>? = null
+    /** Each change to [kept] gets the next number; the file is only ever written forward (see [persist]). */
+    private var keptSeq = 0L
+    private var writtenSeq = 0L
+    private val fileLock = Any()
     private val changes = MutableStateFlow(0)
 
     /** Moves on whenever a release is recorded or forgotten, so the source lists can mark it again. */
@@ -70,39 +78,47 @@ internal object UsenetFailedReleases {
 
     fun record(stream: StreamItem, reason: String) {
         val key = key(stream) ?: return
-        synchronized(failed) {
+        val providers = providersOf(stream)
+        val pending = synchronized(failed) {
             failed.remove(key)
-            failed[key] = reason
+            failed[key] = RunFailure(reason, providers)
             while (failed.size > MAX) failed.remove(failed.keys.first())
             if (reason in LASTING) {
                 val store = load()
                 val id = sha256(key)
                 store.remove(id)
-                store[id] = KeptFailure(id, reason, now(), providersOf(stream))
+                store[id] = KeptFailure(id, reason, now(), providers)
                 while (store.size > MAX_KEPT) store.remove(store.keys.first())
-                save(store)
+                snapshotForSave(store)
+            } else {
+                null
             }
         }
-        changes.value++
+        pending?.let(::persist)
+        changes.update { it + 1 }
     }
 
     fun forget(stream: StreamItem) {
         val key = key(stream) ?: return
+        var pending: PendingSave? = null
         val changed = synchronized(failed) {
             val wasFailed = failed.remove(key) != null
             val store = load()
             val wasKept = store.remove(sha256(key)) != null
-            if (wasKept) save(store)
+            if (wasKept) pending = snapshotForSave(store)
             wasFailed || wasKept
         }
-        if (changed) changes.value++
+        pending?.let(::persist)
+        if (changed) changes.update { it + 1 }
     }
 
     /** Why this upload (not its alternates) failed, or null when it has not, or not on these providers. */
     internal fun failure(stream: StreamItem): String? {
         val key = key(stream) ?: return null
+        val providers = providersOf(stream)
         return synchronized(failed) {
-            failed[key] ?: load()[sha256(key)]?.takeIf { it.at + KEEP_MS > now() && it.providers == providersOf(stream) }?.kind
+            failed[key]?.takeIf { it.providers == providers }?.reason
+                ?: load()[sha256(key)]?.takeIf { now() - it.at < KEEP_MS && it.providers == providers }?.kind
         }
     }
 
@@ -114,7 +130,10 @@ internal object UsenetFailedReleases {
     fun hasFailed(stream: StreamItem): Boolean {
         val reason = failure(stream) ?: return false
         if (stream.usenetAlternates.isEmpty() || !usenetIncompleteFailure(reason)) return true
-        return uploads(stream).drop(1).all { failure(it) != null }
+        val others = uploads(stream).drop(1).map { failure(it) }
+        // Another upload that failed as the release (a password, a compressed archive) speaks for all of them,
+        // including the ones not tried after it.
+        return others.all { it != null } || others.any { it != null && !usenetIncompleteFailure(it) }
     }
 
     /** [stream] and the other uploads of it it carries, each as a stream of its own. */
@@ -122,12 +141,17 @@ internal object UsenetFailedReleases {
         listOf(stream) + stream.usenetAlternates.map { stream.copy(nzbUrl = it, usenetAlternates = emptyList()) }
 
     /** Forgets this run's failures and the kept ones (tests, and the record's own reset). */
-    internal fun clear(): Unit = synchronized(failed) {
-        failed.clear()
-        kept = LinkedHashMap()
-        runCatching { File(directory(), FILE).delete() }
-        changes.value++
-        Unit
+    internal fun clear() {
+        synchronized(failed) {
+            failed.clear()
+            kept = LinkedHashMap()
+            keptSeq++
+            synchronized(fileLock) {
+                writtenSeq = keptSeq
+                runCatching { File(directory(), FILE).delete() }
+            }
+        }
+        changes.update { it + 1 }
     }
 
     /** Drops what is held in memory, so the kept record is read again (tests: a restart). */
@@ -147,10 +171,22 @@ internal object UsenetFailedReleases {
             .associateByTo(LinkedHashMap()) { it.id }
     }.getOrElse { LinkedHashMap() }.also { kept = it }
 
-    private fun save(store: LinkedHashMap<String, KeptFailure>) {
+    private class PendingSave(val seq: Long, val entries: List<KeptFailure>)
+
+    /** Under the [failed] lock: what to write, numbered. The writing itself happens outside it ([persist]). */
+    private fun snapshotForSave(store: LinkedHashMap<String, KeptFailure>): PendingSave =
+        PendingSave(++keptSeq, store.values.toList())
+
+    /**
+     * Writes [pending] unless a later state was written already. Off the [failed] lock, so the source lists'
+     * reads on the UI thread never wait on the disk.
+     */
+    private fun persist(pending: PendingSave) = synchronized(fileLock) {
+        if (pending.seq <= writtenSeq) return@synchronized
+        writtenSeq = pending.seq
         runCatching {
             val dir = directory().apply { mkdirs() }
-            File(dir, FILE).writeText(json.encodeToString(serializer, store.values.toList()))
+            File(dir, FILE).writeText(json.encodeToString(serializer, pending.entries))
         }
     }
 

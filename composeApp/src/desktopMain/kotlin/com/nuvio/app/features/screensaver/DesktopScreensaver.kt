@@ -132,6 +132,13 @@ internal object DesktopScreensaver {
     @Volatile
     private var restingPointer: Point? = null
 
+    /**
+     * The Showcase run ([ShowcaseController.startedAtMs]) [restingPointer] was taken for, or 0. A point
+     * from another run (one ended by a key, by "no trailers", or the shade's) says nothing about this one.
+     */
+    @Volatile
+    private var restingShowcaseStartMs = 0L
+
     /** Wall time the shutdown countdown began, or null while it is not running. */
     private var countdownStartedAtMs: Long? = null
 
@@ -194,6 +201,9 @@ internal object DesktopScreensaver {
     }
 
     private fun pointerHasMoved(): Boolean {
+        if (ShowcaseController.active.value && restingShowcaseStartMs != ShowcaseController.startedAtMs) {
+            return pointerMovedSinceShowcase()
+        }
         val resting = restingPointer ?: return !ShowcaseController.active.value || pointerMovedSinceShowcase()
         val now = MouseInfo.getPointerInfo()?.location ?: return true
         return abs(now.x - resting.x) >= WakeMotionThresholdPx ||
@@ -215,7 +225,9 @@ internal object DesktopScreensaver {
 
     private fun wake() {
         countdownStartedAtMs = null
-        restingPointer = null
+        // Showcase measures motion against the same point: a tick with every idle action off (a
+        // Showcase started by hand) must not throw it away each second.
+        if (!ShowcaseController.active.value) restingPointer = null
         shade?.fadeOut()
     }
 
@@ -264,6 +276,7 @@ internal object DesktopScreensaver {
             if (ShowcaseController.start(ShowcaseController.Trigger.Idle)) {
                 log.i { "idle ${idleMs / 1000}s; Showcase started" }
                 restingPointer = MouseInfo.getPointerInfo()?.location
+                restingShowcaseStartMs = ShowcaseController.startedAtMs
                 shade?.fadeOut()
             }
         }
@@ -314,6 +327,7 @@ internal object DesktopScreensaver {
     /** A Showcase started by hand has no resting point yet: take it at the first motion event and count from there. */
     private fun pointerMovedSinceShowcase(): Boolean {
         restingPointer = MouseInfo.getPointerInfo()?.location
+        restingShowcaseStartMs = ShowcaseController.startedAtMs
         return false
     }
 

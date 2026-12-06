@@ -176,8 +176,9 @@ private fun phaseKeys(match: LiveMatch): List<String> = buildList {
 private fun sideOf(incident: MatchIncident, match: LiveMatch, homeRose: Boolean, awayRose: Boolean): Boolean? {
     val scoring = incident.kind in setOf(IncidentKind.Goal, IncidentKind.PenaltyGoal, IncidentKind.OwnGoal, IncidentKind.Try, IncidentKind.KickedPoints)
     if (scoring && homeRose != awayRose) return homeRose
-    return when (incident.teamId) {
-        null -> null
+    // An incident carries ESPN's bare id; a team's may carry its league (espnTeamId).
+    val teamId = incident.teamId?.let { espnTeamId(it, match.competitionKey) } ?: return null
+    return when (teamId) {
         match.home.id -> true
         match.away.id -> false
         else -> null

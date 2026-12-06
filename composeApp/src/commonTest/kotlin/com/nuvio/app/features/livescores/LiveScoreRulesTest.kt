@@ -297,4 +297,22 @@ class LiveScoreRulesTest {
         val event = ScoreEvent(ScoreEventKind.Goal, football(2, 1, MatchPhase.Live), true, "Bruno Fernandes · pen", "67'", true, "k")
         assertEquals("GOAL · Man United 2 – 1 Liverpool" to "Bruno Fernandes · pen · 67' · Premier League", scoreNotificationText(event))
     }
+
+    @Test
+    fun `a delayed game is still on`() {
+        assertEquals(MatchPhase.Live, espnPhase("in", "STATUS_RAIN_DELAY"))
+        assertEquals(MatchPhase.Live, espnPhase("in", "STATUS_DELAYED"))
+        assertEquals(MatchPhase.Before, espnPhase("pre", "STATUS_DELAYED"))
+        assertEquals(MatchPhase.Postponed, espnPhase("post", "STATUS_POSTPONED"))
+    }
+
+    @Test
+    fun `WNBA teams keep apart from the NBA's same numbers`() {
+        val body = """{"sports":[{"leagues":[{"teams":[{"team":{"id":"9","displayName":"New York Liberty","shortDisplayName":"Liberty"}}]}]}]}"""
+        val liberty = parseEspnTeams(body, LiveSport.Basketball, "wnba").single()
+        assertEquals("wnba:9", liberty.id)
+        val warriors = LiveTeam(LiveSport.Basketball, "9", "Golden State Warriors", "Warriors")
+        assertTrue(!isFavouriteTeam(liberty, listOf(warriors)))
+        assertEquals("9", parseEspnTeams(body, LiveSport.Basketball, "nba").single().id)
+    }
 }

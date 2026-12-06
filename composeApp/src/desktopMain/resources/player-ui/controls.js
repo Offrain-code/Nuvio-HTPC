@@ -8017,7 +8017,7 @@ window.nuvioShowScoreCard = card => {
     const size = big ? 30 : 18;
     if (card.away) {
       row.appendChild(text("span", card.home, `flex:1;text-align:right;font-weight:700;font-size:${size}px;${scored("home")}`));
-      row.appendChild(text("span", scoreText, `flex:none;width:${big ? 130 : 70}px;text-align:center;font-weight:800;font-size:${size + (big ? 10 : 2)}px`));
+      row.appendChild(text("span", scoreText, `flex:none;min-width:${big ? 130 : 70}px;padding:0 6px;white-space:nowrap;text-align:center;font-weight:800;font-size:${size + (big ? 10 : 2)}px`));
       row.appendChild(text("span", card.away, `flex:1;font-weight:700;font-size:${size}px;${scored("away")}`));
     } else {
       row.appendChild(text("span", card.home, `flex:1;font-weight:700;font-size:${size}px`));

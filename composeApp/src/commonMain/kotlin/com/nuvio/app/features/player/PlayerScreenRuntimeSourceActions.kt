@@ -31,8 +31,10 @@ import com.nuvio.app.features.streams.StreamLinkCacheRepository
 import com.nuvio.app.features.streams.YouTubeStreamResolver
 import com.nuvio.app.features.watchprogress.WatchProgressRepository
 import com.nuvio.app.features.watchprogress.buildPlaybackVideoId
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.player_error_playback_failed
 import nuvio.composeapp.generated.resources.player_error_unable_to_play_stream
@@ -745,6 +747,12 @@ internal fun PlayerScreenRuntime.tryFailoverToNextSource(
                     ),
                     excludeUsenet = failoverSkipsUsenet,
                 )
+            // Ranking a few hundred rows takes a few hundred ms: off the UI thread, over a copy of the
+            // tried set (the UI thread keeps changing it).
+            suspend fun pickNextOffMain(streams: List<StreamItem>): StreamItem? {
+                val tried = failoverTriedIdentityKeys.toSet()
+                return withContext(Dispatchers.Default) { pickNext(streams, tried) }
+            }
 
             val waitForAllProviders = StreamScoreRepository.profile.appliesToFailover()
             var next: StreamItem? = null
@@ -776,7 +784,7 @@ internal fun PlayerScreenRuntime.tryFailoverToNextSource(
                 } else {
                     activeSourceLoaded || !state.isAnyLoading
                 }
-                next = if (readyToPick) pickNext(streams) else null
+                next = if (readyToPick) pickNextOffMain(streams) else null
                 if (next != null || state.emptyStateReason != null || (!state.isAnyLoading && state.groups.isNotEmpty())) {
                     break
                 }
@@ -791,7 +799,7 @@ internal fun PlayerScreenRuntime.tryFailoverToNextSource(
             // what has loaded. A startup timeout keeps its wait: that source may still open.
             if (next == null && trigger != StreamFailoverTrigger.StartupTimeout) {
                 val loaded = PlayerStreamsRepository.sourceState.value.groups.flatMap { it.streams }
-                next = pickNext(loaded)
+                next = pickNextOffMain(loaded)
                 if (next != null) {
                     StreamFailoverLog.event("selected_before_load_complete", buildJsonObject {
                         put("trigger", trigger.wireName)
@@ -806,10 +814,10 @@ internal fun PlayerScreenRuntime.tryFailoverToNextSource(
                 // would fail instead of opening each in turn.
                 val loaded = PlayerStreamsRepository.sourceState.value.groups.flatMap { it.streams }
                 com.nuvio.app.features.usenet.checkUpcomingUsenetReleases(
-                    failoverTriedIdentityKeys,
+                    failoverTriedIdentityKeys.toSet(),
                     { tried -> pickNext(loaded, tried) },
                 ) { release -> UsenetEngine.check(release, season, episode) }
-                next = pickNext(loaded)
+                next = pickNextOffMain(loaded)
             }
             if (cancelSupersededFailover()) return@launch
             // Source discovery is asynchronous. A slow stream can finish opening while providers

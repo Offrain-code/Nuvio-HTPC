@@ -3502,6 +3502,9 @@ public:
         autoCropNextCheckAt = now + (loosenOnly ? std::chrono::milliseconds(30000)
             : quick ? kAutoCropQuickInterval
             : autoCropVariableAspect ? kAutoCropVariableInterval : std::chrono::milliseconds(3000));
+        // The re-measure after zooming out for an IMAX scene: a dark or unjudgeable grab tries again in a
+        // second rather than leaving the opened-up crop on screen for the locked film's 30 s.
+        if (autoCropReopenPending) autoCropNextCheckAt = now + kAutoCropVariableInterval;
         if (flagProperty("pause", false) || flagProperty("seeking", false)) {
             autoCropNextCheckAt = now + (quick ? kAutoCropQuickInterval : std::chrono::milliseconds(1000));
             return;

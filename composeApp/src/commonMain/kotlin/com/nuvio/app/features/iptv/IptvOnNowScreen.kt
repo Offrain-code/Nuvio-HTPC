@@ -413,7 +413,7 @@ internal fun SportCardBackgroundToggle(tinted: Boolean, onChange: (Boolean) -> U
             Box(
                 modifier = Modifier
                     .clip(pillShape)
-                    .background(if (active) tokens.colors.selectionTextColor() else Color.Transparent)
+                    .background(if (active) tokens.colors.accent else Color.Transparent)
                     .clickable(
                         interactionSource = remember { MutableInteractionSource() },
                         indication = null,
@@ -426,7 +426,7 @@ internal fun SportCardBackgroundToggle(tinted: Boolean, onChange: (Boolean) -> U
                     text = label,
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium,
-                    color = if (active) Color.White else tokens.colors.textMuted,
+                    color = if (active) tokens.colors.onAccent else tokens.colors.textMuted,
                     maxLines = 1,
                 )
             }
@@ -1244,7 +1244,7 @@ private fun FixtureDayPill(item: IptvWallItem.Action, focused: Boolean, onClick:
     val hovered by interaction.collectIsHoveredAsState()
     val pillShape = RoundedCornerShape(12.dp)
     val bg = when {
-        item.selected -> tokens.colors.selectionTextColor()
+        item.selected -> tokens.colors.accent
         hovered -> Color.White.copy(alpha = 0.08f)
         else -> Color.Transparent
     }
@@ -1262,14 +1262,14 @@ private fun FixtureDayPill(item: IptvWallItem.Action, focused: Boolean, onClick:
             text = item.label,
             style = MaterialTheme.typography.bodySmall,
             fontWeight = FontWeight.SemiBold,
-            color = if (item.selected) Color.White else tokens.colors.textPrimary,
+            color = if (item.selected) tokens.colors.onAccent else tokens.colors.textPrimary,
             maxLines = 1,
         )
         if (!item.note.isNullOrBlank()) {
             Text(
                 text = item.note,
                 style = MaterialTheme.typography.labelSmall,
-                color = if (item.selected) Color.White.copy(alpha = 0.85f) else tokens.colors.textMuted,
+                color = if (item.selected) tokens.colors.onAccent.copy(alpha = 0.85f) else tokens.colors.textMuted,
                 maxLines = 1,
             )
         }

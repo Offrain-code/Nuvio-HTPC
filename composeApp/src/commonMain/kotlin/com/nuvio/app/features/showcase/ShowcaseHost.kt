@@ -154,7 +154,7 @@ fun ShowcaseHost(onOpenDetails: (type: String, id: String) -> Unit) {
                 when (event.key) {
                     Key.Enter, Key.NumPadEnter, Key.ButtonA, Key.DirectionCenter -> {
                         val subject = shown?.subject
-                        ShowcaseController.stop("opened details")
+                        ShowcaseController.stop(ShowcaseController.STOP_OPENED_DETAILS)
                         if (subject != null) onOpenDetails(subject.type, subject.id)
                     }
                     else -> ShowcaseController.stop("key")

@@ -452,7 +452,7 @@ private fun PlayerScreenRuntime.playFromIptvPanel(uid: Int) {
     val content = IptvRepository.contentState(current.playlist.id).value.content ?: return
     val groupId = if (iptvPanelQuery.isNotBlank()) IptvGroups.ALL else iptvPanelGroupId(current)
     val group = IptvGroups.channels(content, groupId, IptvRepository.settings.value)
-    val channel = group.firstOrNull { it.uid == uid } ?: content.channels.getOrNull(uid) ?: return
+    val channel = group.firstOrNull { it.uid == uid } ?: content.channels.firstOrNull { it.uid == uid } ?: return
     if (group.isNotEmpty()) IptvPlaybackSession.setZapList(group)
     zapTo(channel)
 }

@@ -64,7 +64,7 @@ internal object IptvStills {
                 val settings = IptvRepository.settings.value
                 val allowed = IptvRepository.contentState(pl.id).value.content?.account?.allowedFormats.orEmpty()
                 val candidate = iptvStreamCandidates(pl, channel, settings.preferredFormat, allowed).firstOrNull()
-                val bytes = candidate?.takeIf { it.url.startsWith("http", ignoreCase = true) }?.let { c ->
+                val bytes = candidate?.takeIf { com.nuvio.app.features.streams.RemoteSourceUrls.isWebUrl(it.url) }?.let { c ->
                     withContext(Dispatchers.Default) { runCatching { IptvStillGrabber.grab(c.url, IPTV_DEFAULT_HEADERS + channel.requestHeaders()) }.getOrNull() }
                 }
                 if (bytes != null && bytes.size > 1000) {

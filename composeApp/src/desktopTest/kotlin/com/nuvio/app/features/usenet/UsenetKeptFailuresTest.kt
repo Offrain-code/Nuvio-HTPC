@@ -125,4 +125,25 @@ class UsenetKeptFailuresTest {
         UsenetFailedReleases.forget(dead)
         assertEquals("📀 2160p", UsenetStreamFormat.markDead(dead).name, "a release that opens loses its X")
     }
+
+    @Test
+    fun `an alternate that failed as the release fails the whole release`() {
+        val alt1 = "https://indexer.example/api?t=get&id=alt1&apikey=SECRET"
+        val alt2 = "https://indexer.example/api?t=get&id=alt2&apikey=SECRET"
+        val pack = release("Show.S01.2160p", listOf(alt1, alt2))
+        UsenetFailedReleases.record(pack, "missing-article")
+        assertFalse(UsenetFailedReleases.hasFailed(pack), "other uploads may still have the articles")
+        // The first re-upload is password-locked: every upload is the same release, so alt2 is never tried.
+        UsenetFailedReleases.record(UsenetFailedReleases.uploads(pack)[1], "password")
+        assertTrue(UsenetFailedReleases.hasFailed(pack))
+    }
+
+    @Test
+    fun `this run's failures also get another try on other providers`() {
+        val locked = release("Locked.2160p")
+        UsenetFailedReleases.record(locked, "hole-limit")
+        assertTrue(UsenetFailedReleases.hasFailed(locked))
+        providers = listOf("news.example.com", "backup.example.net")
+        assertFalse(UsenetFailedReleases.hasFailed(locked))
+    }
 }

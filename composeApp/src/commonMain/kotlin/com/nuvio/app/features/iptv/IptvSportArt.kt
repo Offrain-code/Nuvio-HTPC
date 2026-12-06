@@ -25,6 +25,7 @@ data class IptvSportInfo(
     val sport: String?,
     val women: Boolean,
 ) {
+
     /** Fighters rather than teams: their photos, not badges. */
     val people: Boolean get() = sport == SPORT_BOXING || sport == SPORT_FIGHTING
 
@@ -44,6 +45,9 @@ class IptvSportSide(val name: String, val picture: String?, val person: Boolean)
 class IptvSportArt(val info: IptvSportInfo, val sides: List<IptvSportSide>) {
     val anyPicture: Boolean get() = sides.any { it.picture != null }
 }
+
+/** A women's game: "women", "women's", or a women's league named by its letters (WNBA, NWSL). */
+private val WOMENS_EVENT = Regex("""\b(?:wom[ae]n'?s?|wnba|nwsl)\b""", RegexOption.IGNORE_CASE)
 
 object IptvSportTitle {
     /** "ᴸⁱᵛᵉ" and the like that providers glue to a title: modifier letters at the end. */
@@ -119,7 +123,7 @@ object IptvSportTitle {
             sides = sides,
             live = live,
             sport = sportOf(title),
-            women = Regex("""\bwom[ae]n'?s?\b""", RegexOption.IGNORE_CASE).containsMatchIn(title),
+            women = WOMENS_EVENT.containsMatchIn(title),
         )
     }
 
@@ -154,7 +158,8 @@ object IptvSportTitle {
             sides = listOf(home, away),
             live = false,
             sport = sport,
-            women = Regex("""\bwom[ae]n\b""", RegexOption.IGNORE_CASE).containsMatchIn("${match.competitionName} ${match.home.name}"),
+            women = match.competitionKey == "wnba" ||
+                WOMENS_EVENT.containsMatchIn("${match.competitionName} ${match.home.name}"),
         )
     }
 }

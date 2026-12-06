@@ -25,11 +25,18 @@ class NetworkShareImageGuardTest {
         assertTrue(isNetworkShareAddress("file:///%5C%5Chost%5Cshare%5Cx.jpg?%ZZ"))
         assertTrue(isNetworkShareAddress("file://\\host\\share\\x.jpg"))
         assertTrue(isNetworkShareAddress("file:/\\\\host\\share\\x.jpg"))
+        // No scheme: Coil's file fetcher decodes these itself.
+        assertEquals("\\\\host\\share\\x.jpg", "/%5C%5Chost%5Cshare%5Cx.jpg".toUri().filePath)
+        assertTrue(isNetworkShareAddress("/%5C%5Chost%5Cshare%5Cx.jpg"))
+        assertTrue(isNetworkShareAddress("%5C%5Chost/x.jpg"))
+        assertTrue(isNetworkShareAddress("file:%5C%5Chost%5Cx.jpg"))
+        assertTrue(isNetworkShareAddress("jar:jar:file:////host/share/x.jar!/p.png"))
 
         assertFalse(isNetworkShareAddress("https://image.tmdb.org/t/p/w500/x.jpg"))
         assertFalse(isNetworkShareAddress("http://192.168.1.5:8080/poster.jpg"))
         assertFalse(isNetworkShareAddress("C:\\Users\\me\\AppData\\Local\\NuvioHTPC\\cache\\p.jpg"))
         assertFalse(isNetworkShareAddress("file:///C:/Users/me/p.jpg"))
         assertFalse(isNetworkShareAddress("data:image/png;base64,AAAA"))
+        assertFalse(isNetworkShareAddress("/%5Cfolder%5Cp.jpg"))
     }
 }
