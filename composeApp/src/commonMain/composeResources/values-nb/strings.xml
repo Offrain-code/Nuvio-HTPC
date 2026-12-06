@@ -2084,6 +2084,9 @@
   <string name="settings_playback_skip_auto_accept_any_description">Hopp også automatisk over introer og oppsummeringer fra fellesskaps- og API-tidsangivelser, hvis nøyaktighet varierer fra kilde til kilde.</string>
   <string name="settings_playback_skip_auto_accept_outros">Hopp også over rulletekster</string>
   <string name="settings_playback_skip_auto_accept_outros_description">Rulletekster hoppes over som intro, fra de samme kildene. Kommer det ikke noe etter, avslutter det episoden og går videre, som knappen.</string>
+  <string name="settings_playback_skip_auto_accept_delay">Forsinkelse for automatisk hopp</string>
+  <string name="settings_playback_skip_auto_accept_delay_description">Hvor lenge hopp over-knappen vises før det hoppes automatisk. Lukker du knappen i mellomtiden, avbrytes hoppet.</string>
+  <string name="settings_playback_skip_auto_accept_delay_value">%1$d s</string>
   <string name="settings_playback_source_scope">Auto-play kildeomfang</string>
   <string name="settings_playback_source_scope_all_addons">Alle installerte tillegg</string>
   <string name="settings_playback_source_scope_all_addons_description">Auto-play vurderer kun strømmer fra installerte tillegg.</string>
@@ -3702,6 +3705,12 @@
   <string name="settings_home_hero_badge_position_bottom">Nederst på bakgrunnen</string>
   <string name="settings_home_hero_badge_position_top_horizontal">Øverst til høyre, horisontalt</string>
   <string name="settings_home_hero_badge_position_top_vertical">Øverst til høyre, vertikalt</string>
+  <string name="settings_home_hero_badge_position_top_center">Øverst i midten</string>
+  <string name="settings_home_adaptive_source_picker">Kildevelger</string>
+  <string name="settings_home_adaptive_source_picker_hero">I toppfeltet</string>
+  <string name="settings_home_adaptive_source_picker_hero_description">Åpnes i bakgrunnsområdet ved siden av detaljene, tilpasset høyden på toppfeltet.</string>
+  <string name="settings_home_adaptive_source_picker_popup">Sprettoppvindu</string>
+  <string name="settings_home_adaptive_source_picker_popup_description">Åpnes som et vindu over skjermen.</string>
   <string name="settings_home_hero_badge_size">Størrelse på hero-merker</string>
   <string name="settings_home_hero_badge_size_description">Endre merkestørrelser.</string>
   <string name="settings_home_hero_height">Hero-høyde</string>
@@ -5350,4 +5359,21 @@
         <item quantity="one">Om %1$d minutt</item>
         <item quantity="other">Om %1$d minutter</item>
     </plurals>
+    <string name="settings_screensaver_section_showcase">Showcase</string>
+    <string name="settings_showcase_enable">Spill trailere ved inaktivitet</string>
+    <string name="settings_showcase_enable_description">Etter inaktivitetstiden nedenfor spiller Nuvio trailere i fullskjerm i stedet for å dempe skjermen, for en TV som står på. En hvilken som helst tast eller musebevegelse avslutter; OK åpner tittelen.</string>
+    <string name="settings_showcase_idle_time">Inaktivitet før Showcase</string>
+    <string name="settings_showcase_idle_time_description">Hvor lenge Nuvio venter uten inndata mens du blar. Aldri mens avspilleren er åpen.</string>
+    <string name="settings_showcase_source">Trailere fra</string>
+    <string name="settings_showcase_source_description">Populære filmer og serier, eller en av radene dine på Hjem.</string>
+    <string name="settings_showcase_source_trending">Populært</string>
+    <string name="settings_showcase_sound">Lyd i traileren</string>
+    <string name="settings_showcase_sound_description">Av spiller traileren uten lyd.</string>
+    <string name="settings_showcase_start">Start Showcase nå</string>
+    <string name="settings_showcase_start_description">Spiller trailere til du trykker på en tast eller beveger musa. Også i systemstatusfeltets meny.</string>
+    <string name="settings_showcase_start_action">Start</string>
+    <string name="showcase_hint">OK åpner tittelen · andre taster avslutter</string>
+    <string name="showcase_no_trailers">Showcase avsluttet: ingen trailere kunne spilles</string>
+    <string name="shortcut_app_start_showcase">Start Showcase</string>
+    <string name="tray_start_showcase">Start Showcase</string>
 </resources>

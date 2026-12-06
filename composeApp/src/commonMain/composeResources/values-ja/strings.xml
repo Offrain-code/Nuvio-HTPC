@@ -2188,6 +2188,9 @@
     <string name="settings_playback_skip_auto_accept_any_description">コミュニティやAPIから得たタイミングによるイントロとあらすじも自動でスキップします。精度はソースによって異なります。</string>
     <string name="settings_playback_skip_auto_accept_outros">アウトロも自動でスキップ</string>
     <string name="settings_playback_skip_auto_accept_outros_description">アウトロとエンディングも、同じソースからイントロと同様にスキップします。アウトロの後に何も続かない場合は、ボタンを押したときと同じく、スキップするとエピソードが終了して次に進みます。</string>
+    <string name="settings_playback_skip_auto_accept_delay">自動スキップまでの待ち時間</string>
+    <string name="settings_playback_skip_auto_accept_delay_description">自動スキップの前にスキップボタンを表示しておく時間です。その間にボタンを閉じるとスキップは取り消されます。</string>
+    <string name="settings_playback_skip_auto_accept_delay_value">%1$d 秒</string>
     <string name="settings_playback_source_scope">自動再生のソース範囲</string>
     <string name="settings_playback_source_scope_all_addons">インストール済みのすべてのアドオン</string>
     <string name="settings_playback_source_scope_all_addons_description">自動再生はインストール済みアドオンのストリームのみを対象とします。</string>
@@ -3815,6 +3818,12 @@
     <string name="settings_home_hero_badge_position_bottom">背景画像の下部</string>
     <string name="settings_home_hero_badge_position_top_horizontal">右上に横並び</string>
     <string name="settings_home_hero_badge_position_top_vertical">右上に縦並び</string>
+    <string name="settings_home_hero_badge_position_top_center">上部中央</string>
+    <string name="settings_home_adaptive_source_picker">ソース選択</string>
+    <string name="settings_home_adaptive_source_picker_hero">ヒーロー内</string>
+    <string name="settings_home_adaptive_source_picker_hero_description">詳細の横の背景エリアに、ヒーローの高さに合わせて開きます。</string>
+    <string name="settings_home_adaptive_source_picker_popup">ポップアップ</string>
+    <string name="settings_home_adaptive_source_picker_popup_description">画面の上にウィンドウとして開きます。</string>
     <string name="settings_home_hero_badge_size">ヒーローのバッジのサイズ</string>
     <string name="settings_home_hero_badge_size_description">バッジのサイズを調整します。</string>
     <string name="settings_home_hero_height">ヒーローの高さ</string>
@@ -5343,4 +5352,21 @@
     <string name="settings_stream_scoring_apply_what_plays">再生する内容の選択</string>
     <string name="settings_stream_scoring_apply_what_plays_desc">「最高スコア」にすると、このプロファイルが再生と次のエピソードのストリームを選びます。再生 &gt; 再生する内容の「選択方法」と同じ設定です。</string>
     <string name="settings_what_plays_local_position">%1$d / %2$d</string>
+    <string name="settings_screensaver_section_showcase">Showcase</string>
+    <string name="settings_showcase_enable">無操作時に予告編を再生</string>
+    <string name="settings_showcase_enable_description">下の無操作時間が過ぎると、画面を暗くする代わりに予告編を全画面で再生します。つけっぱなしのテレビ向けです。キー操作かマウスの移動で終了し、OK でその作品を開きます。</string>
+    <string name="settings_showcase_idle_time">Showcase までの無操作時間</string>
+    <string name="settings_showcase_idle_time_description">閲覧中に操作がないまま Nuvio が待つ時間です。プレーヤーを開いている間は始まりません。</string>
+    <string name="settings_showcase_source">予告編の取得元</string>
+    <string name="settings_showcase_source_description">話題の映画とシリーズ、またはホームの行のいずれか。</string>
+    <string name="settings_showcase_source_trending">話題</string>
+    <string name="settings_showcase_sound">予告編の音声</string>
+    <string name="settings_showcase_sound_description">オフにすると予告編をミュートで再生します。</string>
+    <string name="settings_showcase_start">今すぐ Showcase を開始</string>
+    <string name="settings_showcase_start_description">キーを押すかマウスを動かすまで予告編を再生します。トレイメニューからも開始できます。</string>
+    <string name="settings_showcase_start_action">開始</string>
+    <string name="showcase_hint">OK で作品を開く · ほかのキーで終了</string>
+    <string name="showcase_no_trailers">Showcase を終了しました: 再生できる予告編がありません</string>
+    <string name="shortcut_app_start_showcase">Showcase を開始</string>
+    <string name="tray_start_showcase">Showcase を開始</string>
 </resources>

@@ -108,7 +108,9 @@ private fun espnMatch(
         phase = phase,
         statusName = statusName,
         clock = when (phase) {
-            MatchPhase.Live -> status?.get("displayClock").str()?.takeUnless { it == "-" || it == "0'" }
+            // US sports: "6:10 - 2nd", "Bot 7th", "End of 1st": the clock alone does not say which period.
+            MatchPhase.Live -> if (sport.usStyle) type?.get("shortDetail").str() ?: status?.get("displayClock").str()
+            else status?.get("displayClock").str()?.takeUnless { it == "-" || it == "0'" }
                 ?: type?.get("shortDetail").str()
             MatchPhase.HalfTime -> "HT"
             MatchPhase.Finished -> type?.get("shortDetail").str() ?: "FT"

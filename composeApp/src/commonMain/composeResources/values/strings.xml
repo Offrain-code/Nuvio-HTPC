@@ -2189,6 +2189,9 @@
     <string name="settings_playback_skip_auto_accept_any_description">Also auto-skip intros and recaps from community and API timings, whose accuracy varies by source.</string>
     <string name="settings_playback_skip_auto_accept_outros">Auto-skip outros too</string>
     <string name="settings_playback_skip_auto_accept_outros_description">Outros and endings are skipped like intros, from the same sources. When nothing follows the outro, skipping it ends the episode and moves on, as pressing the button would.</string>
+    <string name="settings_playback_skip_auto_accept_delay">Auto-skip delay</string>
+    <string name="settings_playback_skip_auto_accept_delay_description">How long the skip button stays on screen before an auto-skip happens. Dismissing the button in that time cancels the skip.</string>
+    <string name="settings_playback_skip_auto_accept_delay_value">%1$d s</string>
     <string name="settings_playback_source_scope">Auto-play Source Scope</string>
     <string name="settings_playback_source_scope_all_addons">All installed addons</string>
     <string name="settings_playback_source_scope_all_addons_description">Auto-play only considers streams coming from your installed addons.</string>
@@ -3853,6 +3856,12 @@
     <string name="settings_home_hero_badge_position_bottom">Bottom of backdrop</string>
     <string name="settings_home_hero_badge_position_top_horizontal">Top right horizontal</string>
     <string name="settings_home_hero_badge_position_top_vertical">Top right vertical</string>
+    <string name="settings_home_hero_badge_position_top_center">Top centre</string>
+    <string name="settings_home_adaptive_source_picker">Source picker</string>
+    <string name="settings_home_adaptive_source_picker_hero">In the hero</string>
+    <string name="settings_home_adaptive_source_picker_hero_description">Opens in the backdrop area beside the details, sized to the hero.</string>
+    <string name="settings_home_adaptive_source_picker_popup">Pop-up</string>
+    <string name="settings_home_adaptive_source_picker_popup_description">Opens as a window over the screen.</string>
     <string name="settings_home_hero_badge_size">Hero badge size</string>
     <string name="settings_home_hero_badge_size_description">Modify badge sizes.</string>
     <string name="settings_home_hero_height">Hero height</string>
@@ -5387,4 +5396,21 @@
     <string name="settings_stream_scoring_apply_what_plays">Choosing what plays</string>
     <string name="settings_stream_scoring_apply_what_plays_desc">Best score lets this profile pick the stream for Play and the next episode. The same choice as Pick in Playback &gt; What plays.</string>
     <string name="settings_what_plays_local_position">%1$d of %2$d</string>
+    <string name="settings_screensaver_section_showcase">Showcase</string>
+    <string name="settings_showcase_enable">Play trailers when idle</string>
+    <string name="settings_showcase_enable_description">After the idle time below, Nuvio plays trailers full screen instead of dimming, for a TV left on. Any key or mouse movement ends it; OK opens the title.</string>
+    <string name="settings_showcase_idle_time">Idle time before Showcase</string>
+    <string name="settings_showcase_idle_time_description">How long Nuvio waits with no input while browsing. Never while the player is open.</string>
+    <string name="settings_showcase_source">Trailers from</string>
+    <string name="settings_showcase_source_description">Trending films and shows, or one of your Home rows.</string>
+    <string name="settings_showcase_source_trending">Trending</string>
+    <string name="settings_showcase_sound">Trailer sound</string>
+    <string name="settings_showcase_sound_description">Off plays the trailers muted.</string>
+    <string name="settings_showcase_start">Start Showcase now</string>
+    <string name="settings_showcase_start_description">Plays trailers until you press a key or move the mouse. Also in the tray menu.</string>
+    <string name="settings_showcase_start_action">Start</string>
+    <string name="showcase_hint">OK opens the title · any other key exits</string>
+    <string name="showcase_no_trailers">Showcase ended: no trailers would play</string>
+    <string name="shortcut_app_start_showcase">Start Showcase</string>
+    <string name="tray_start_showcase">Start Showcase</string>
 </resources>

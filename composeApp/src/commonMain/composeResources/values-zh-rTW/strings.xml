@@ -2188,6 +2188,9 @@
     <string name="settings_playback_skip_auto_accept_any_description">也自動略過來自社群與 API 時間資料的片頭與前情提要，其準確度因來源而異。</string>
     <string name="settings_playback_skip_auto_accept_outros">也自動略過片尾</string>
     <string name="settings_playback_skip_auto_accept_outros_description">片尾與結尾與片頭一樣，依相同來源略過。若片尾之後沒有內容，略過它會結束該集並接續下一個，就像按下按鈕一樣。</string>
+    <string name="settings_playback_skip_auto_accept_delay">自動略過延遲</string>
+    <string name="settings_playback_skip_auto_accept_delay_description">自動略過前略過按鈕在畫面上停留的時間。在這段時間內關閉按鈕即可取消略過。</string>
+    <string name="settings_playback_skip_auto_accept_delay_value">%1$d 秒</string>
     <string name="settings_playback_source_scope">自動播放來源範圍</string>
     <string name="settings_playback_source_scope_all_addons">所有已安裝的附加元件</string>
     <string name="settings_playback_source_scope_all_addons_description">自動播放僅考慮來自已安裝附加元件的串流。</string>
@@ -3815,6 +3818,12 @@
     <string name="settings_home_hero_badge_position_bottom">背景圖底部</string>
     <string name="settings_home_hero_badge_position_top_horizontal">右上方橫向</string>
     <string name="settings_home_hero_badge_position_top_vertical">右上方直向</string>
+    <string name="settings_home_hero_badge_position_top_center">頂部置中</string>
+    <string name="settings_home_adaptive_source_picker">來源選擇器</string>
+    <string name="settings_home_adaptive_source_picker_hero">在主視覺區</string>
+    <string name="settings_home_adaptive_source_picker_hero_description">在詳細資訊旁的背景區域中開啟，大小隨主視覺區高度變化。</string>
+    <string name="settings_home_adaptive_source_picker_popup">彈出視窗</string>
+    <string name="settings_home_adaptive_source_picker_popup_description">以視窗形式在畫面上方開啟。</string>
     <string name="settings_home_hero_badge_size">主視覺徽章大小</string>
     <string name="settings_home_hero_badge_size_description">調整徽章大小。</string>
     <string name="settings_home_hero_height">主視覺高度</string>
@@ -5343,4 +5352,21 @@
     <string name="settings_stream_scoring_apply_what_plays">決定播放內容</string>
     <string name="settings_stream_scoring_apply_what_plays_desc">「最高分數」讓此設定檔為播放與下一集挑選串流。與「播放 &gt; 播放內容」中的挑選方式是同一個選項。</string>
     <string name="settings_what_plays_local_position">第 %1$d 個，共 %2$d 個</string>
+    <string name="settings_screensaver_section_showcase">Showcase</string>
+    <string name="settings_showcase_enable">閒置時播放預告片</string>
+    <string name="settings_showcase_enable_description">閒置超過下方設定的時間後，Nuvio 會改為全螢幕播放預告片，而不是調暗畫面，適合一直開著的電視。按任意鍵或移動滑鼠即可結束；按 OK 開啟該作品。</string>
+    <string name="settings_showcase_idle_time">Showcase 前的閒置時間</string>
+    <string name="settings_showcase_idle_time_description">瀏覽時 Nuvio 在沒有任何操作下等待多久。播放器開啟時不會啟動。</string>
+    <string name="settings_showcase_source">預告片來源</string>
+    <string name="settings_showcase_source_description">熱門電影與影集，或你首頁上的其中一列。</string>
+    <string name="settings_showcase_source_trending">熱門</string>
+    <string name="settings_showcase_sound">預告片聲音</string>
+    <string name="settings_showcase_sound_description">關閉時預告片會靜音播放。</string>
+    <string name="settings_showcase_start">立即開始 Showcase</string>
+    <string name="settings_showcase_start_description">持續播放預告片，直到你按下按鍵或移動滑鼠。也可以從系統匣選單開始。</string>
+    <string name="settings_showcase_start_action">開始</string>
+    <string name="showcase_hint">OK 開啟作品 · 其他按鍵結束</string>
+    <string name="showcase_no_trailers">Showcase 已結束：沒有可播放的預告片</string>
+    <string name="shortcut_app_start_showcase">開始 Showcase</string>
+    <string name="tray_start_showcase">開始 Showcase</string>
 </resources>

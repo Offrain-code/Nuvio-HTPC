@@ -135,6 +135,7 @@ import com.nuvio.app.features.livescores.LiveScoreTeams
 import com.nuvio.app.features.livescores.LiveTeam
 import com.nuvio.app.core.ui.navigationKey
 import com.nuvio.app.core.ui.nuvio
+import com.nuvio.app.core.ui.selectionTextColor
 import com.nuvio.app.core.ui.secondaryClick
 import com.nuvio.app.core.ui.smoothBorder
 import com.nuvio.app.features.settings.panelBackground
@@ -3141,7 +3142,7 @@ private fun SoonSegmentPill(
     val hovered by interaction.collectIsHoveredAsState()
     val shape = RoundedCornerShape(9.dp)
     val bg = when {
-        active && accentFill -> tokens.colors.accent
+        active && accentFill -> tokens.colors.selectionTextColor()
         active -> Color.White.copy(alpha = 0.14f)
         hovered -> Color.White.copy(alpha = 0.06f)
         else -> Color.Transparent
@@ -4880,7 +4881,7 @@ private fun topBadges(p: IptvWallProgramme, now: Long): List<StageBadge> = build
 internal fun StageBadgeView(badge: StageBadge) {
     val tokens = MaterialTheme.nuvio
     val (bg, fg) = when (badge.kind) {
-        BadgeKind.Live -> tokens.colors.accent to Color.White
+        BadgeKind.Live -> tokens.colors.selectionTextColor() to Color.White
         BadgeKind.New -> Color.White.copy(alpha = 0.92f) to Color(0xFF101014)
         BadgeKind.Plain -> Color.White.copy(alpha = 0.10f) to Color(0xFFDDE1E5)
         BadgeKind.Dark -> Color.Black.copy(alpha = 0.55f) to Color.White

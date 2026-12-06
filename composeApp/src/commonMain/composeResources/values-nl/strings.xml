@@ -2188,6 +2188,9 @@
     <string name="settings_playback_skip_auto_accept_any_description">Sla intro's en samenvattingen ook automatisch over op basis van tijden van de community en API's, waarvan de nauwkeurigheid per bron verschilt.</string>
     <string name="settings_playback_skip_auto_accept_outros">Ook outro's automatisch overslaan</string>
     <string name="settings_playback_skip_auto_accept_outros_description">Outro's en eindes worden net als intro's overgeslagen, uit dezelfde bronnen. Als er niets op de outro volgt, beëindigt het overslaan de aflevering en gaat het verder, zoals een druk op de knop zou doen.</string>
+    <string name="settings_playback_skip_auto_accept_delay">Vertraging automatisch overslaan</string>
+    <string name="settings_playback_skip_auto_accept_delay_description">Hoe lang de overslaan-knop in beeld blijft voordat er automatisch wordt overgeslagen. Sluit je de knop in die tijd, dan wordt het overslaan geannuleerd.</string>
+    <string name="settings_playback_skip_auto_accept_delay_value">%1$d s</string>
     <string name="settings_playback_source_scope">Bronbereik voor automatisch afspelen</string>
     <string name="settings_playback_source_scope_all_addons">Alle geïnstalleerde add-ons</string>
     <string name="settings_playback_source_scope_all_addons_description">Automatisch afspelen houdt alleen rekening met streams van je geïnstalleerde add-ons.</string>
@@ -3821,6 +3824,12 @@
     <string name="settings_home_hero_badge_position_bottom">Onderaan de achtergrond</string>
     <string name="settings_home_hero_badge_position_top_horizontal">Rechtsboven horizontaal</string>
     <string name="settings_home_hero_badge_position_top_vertical">Rechtsboven verticaal</string>
+    <string name="settings_home_hero_badge_position_top_center">Middenboven</string>
+    <string name="settings_home_adaptive_source_picker">Bronkiezer</string>
+    <string name="settings_home_adaptive_source_picker_hero">In de banner</string>
+    <string name="settings_home_adaptive_source_picker_hero_description">Opent in het achtergrondgebied naast de details, op de hoogte van de banner.</string>
+    <string name="settings_home_adaptive_source_picker_popup">Pop-up</string>
+    <string name="settings_home_adaptive_source_picker_popup_description">Opent als venster boven het scherm.</string>
     <string name="settings_home_hero_badge_size">Grootte van hero-badges</string>
     <string name="settings_home_hero_badge_size_description">Pas de grootte van badges aan.</string>
     <string name="settings_home_hero_height">Hoogte van hero</string>
@@ -5349,4 +5358,21 @@
     <string name="settings_stream_scoring_apply_what_plays">Kiezen wat er afspeelt</string>
     <string name="settings_stream_scoring_apply_what_plays_desc">Beste score laat dit profiel de stream kiezen voor Afspelen en de volgende aflevering. Dezelfde keuze als Kiezen op in Afspelen &gt; Wat er afspeelt.</string>
     <string name="settings_what_plays_local_position">%1$d van %2$d</string>
+    <string name="settings_screensaver_section_showcase">Showcase</string>
+    <string name="settings_showcase_enable">Trailers afspelen bij inactiviteit</string>
+    <string name="settings_showcase_enable_description">Na de inactieve tijd hieronder speelt Nuvio trailers schermvullend af in plaats van te dimmen, voor een tv die aan blijft. Elke toets of muisbeweging stopt het; OK opent de titel.</string>
+    <string name="settings_showcase_idle_time">Inactieve tijd voor Showcase</string>
+    <string name="settings_showcase_idle_time_description">Hoe lang Nuvio zonder invoer wacht tijdens het bladeren. Nooit terwijl de speler open is.</string>
+    <string name="settings_showcase_source">Trailers uit</string>
+    <string name="settings_showcase_source_description">Populaire films en series, of een van je rijen op Start.</string>
+    <string name="settings_showcase_source_trending">Populair</string>
+    <string name="settings_showcase_sound">Trailergeluid</string>
+    <string name="settings_showcase_sound_description">Uit speelt de trailers zonder geluid af.</string>
+    <string name="settings_showcase_start">Showcase nu starten</string>
+    <string name="settings_showcase_start_description">Speelt trailers af tot je een toets indrukt of de muis beweegt. Ook in het systeemvakmenu.</string>
+    <string name="settings_showcase_start_action">Starten</string>
+    <string name="showcase_hint">OK opent de titel · elke andere toets stopt</string>
+    <string name="showcase_no_trailers">Showcase gestopt: geen enkele trailer wilde afspelen</string>
+    <string name="shortcut_app_start_showcase">Showcase starten</string>
+    <string name="tray_start_showcase">Showcase starten</string>
 </resources>

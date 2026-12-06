@@ -2188,6 +2188,9 @@
     <string name="settings_playback_skip_auto_accept_any_description">Также автоматически пропускать заставки и пересказы по таймингам сообщества и API, точность которых зависит от источника.</string>
     <string name="settings_playback_skip_auto_accept_outros">Автоматически пропускать и титры в конце</string>
     <string name="settings_playback_skip_auto_accept_outros_description">Титры и концовки пропускаются так же, как заставки, из тех же источников. Если после титров ничего нет, их пропуск завершает эпизод и переходит дальше, как и нажатие кнопки.</string>
+    <string name="settings_playback_skip_auto_accept_delay">Задержка автопропуска</string>
+    <string name="settings_playback_skip_auto_accept_delay_description">Сколько кнопка пропуска остаётся на экране перед автоматическим пропуском. Если закрыть кнопку за это время, пропуск отменяется.</string>
+    <string name="settings_playback_skip_auto_accept_delay_value">%1$d с</string>
     <string name="settings_playback_source_scope">Объем источника автовоспроизведения</string>
     <string name="settings_playback_source_scope_all_addons">Все установленные дополнения</string>
     <string name="settings_playback_source_scope_all_addons_description">При автоматическом воспроизведении учитываются только потоки, исходящие от установленных вами дополнений.</string>
@@ -3835,6 +3838,12 @@
     <string name="settings_home_hero_badge_position_bottom">Внизу фона</string>
     <string name="settings_home_hero_badge_position_top_horizontal">Вверху справа горизонтально</string>
     <string name="settings_home_hero_badge_position_top_vertical">Вверху справа вертикально</string>
+    <string name="settings_home_hero_badge_position_top_center">Вверху по центру</string>
+    <string name="settings_home_adaptive_source_picker">Выбор источника</string>
+    <string name="settings_home_adaptive_source_picker_hero">В баннере</string>
+    <string name="settings_home_adaptive_source_picker_hero_description">Открывается в области фона рядом с описанием, по высоте баннера.</string>
+    <string name="settings_home_adaptive_source_picker_popup">Всплывающее окно</string>
+    <string name="settings_home_adaptive_source_picker_popup_description">Открывается окном поверх экрана.</string>
     <string name="settings_home_hero_badge_size">Размер значков шапки</string>
     <string name="settings_home_hero_badge_size_description">Изменить размеры значков.</string>
     <string name="settings_home_hero_height">Высота шапки</string>
@@ -5363,4 +5372,21 @@
     <string name="settings_stream_scoring_apply_what_plays">Выбор воспроизводимого</string>
     <string name="settings_stream_scoring_apply_what_plays_desc">«По лучшей оценке» позволяет этому профилю выбирать поток для воспроизведения и следующей серии. Тот же выбор, что «Выбор» в разделе «Воспроизведение» &gt; «Что воспроизводится».</string>
     <string name="settings_what_plays_local_position">%1$d из %2$d</string>
+    <string name="settings_screensaver_section_showcase">Showcase</string>
+    <string name="settings_showcase_enable">Показывать трейлеры при бездействии</string>
+    <string name="settings_showcase_enable_description">По истечении времени бездействия ниже Nuvio вместо затемнения показывает трейлеры на весь экран — для телевизора, который остался включённым. Любая клавиша или движение мыши завершает показ; OK открывает тайтл.</string>
+    <string name="settings_showcase_idle_time">Бездействие до Showcase</string>
+    <string name="settings_showcase_idle_time_description">Сколько Nuvio ждёт без ввода во время просмотра каталога. Никогда при открытом плеере.</string>
+    <string name="settings_showcase_source">Трейлеры из</string>
+    <string name="settings_showcase_source_description">Популярные фильмы и сериалы или одна из ваших строк на Главной.</string>
+    <string name="settings_showcase_source_trending">Популярное</string>
+    <string name="settings_showcase_sound">Звук трейлеров</string>
+    <string name="settings_showcase_sound_description">Если выключено, трейлеры идут без звука.</string>
+    <string name="settings_showcase_start">Запустить Showcase сейчас</string>
+    <string name="settings_showcase_start_description">Показывает трейлеры, пока вы не нажмёте клавишу или не сдвинете мышь. Также в меню области уведомлений.</string>
+    <string name="settings_showcase_start_action">Запустить</string>
+    <string name="showcase_hint">OK открывает тайтл · любая другая клавиша — выход</string>
+    <string name="showcase_no_trailers">Showcase завершён: ни один трейлер не воспроизвёлся</string>
+    <string name="shortcut_app_start_showcase">Запустить Showcase</string>
+    <string name="tray_start_showcase">Запустить Showcase</string>
 </resources>

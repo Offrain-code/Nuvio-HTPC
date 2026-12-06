@@ -2344,7 +2344,16 @@ private fun MainAppContent(
     val panelRingOpen by remember {
         com.nuvio.app.features.panelring.PanelRingController.state.map { it != null }.distinctUntilChanged()
     }.collectAsStateWithLifecycle(initialValue = false)
-    LaunchedEffect(selectedTab, currentBackStackEntry, gameModeActive, startupOverlayVisible, streamPickerOpen, playlistWindowOpen, panelRingOpen, searchOverlayActive) {
+    // Showcase draws its own trailer over everything; Home's must not play under it.
+    val showcaseActive by com.nuvio.app.features.showcase.ShowcaseController.active.collectAsStateWithLifecycle()
+    // Showcase never starts over the player (or its picture-in-picture box), game mode or the launch overlay.
+    LaunchedEffect(currentBackStackEntry, hostedPlayer, gameModeActive, startupOverlayVisible) {
+        com.nuvio.app.features.showcase.ShowcaseController.setBlocked(
+            navController.currentDestination?.hasRoute<PlayerRoute>() == true || hostedPlayer != null ||
+                gameModeActive || startupOverlayVisible != null,
+        )
+    }
+    LaunchedEffect(selectedTab, currentBackStackEntry, gameModeActive, startupOverlayVisible, streamPickerOpen, playlistWindowOpen, panelRingOpen, searchOverlayActive, showcaseActive) {
         val onTabsWithHomeStyleTab = (
             selectedTab == AppScreenTab.Home ||
                 selectedTab == AppScreenTab.Search ||
@@ -2360,7 +2369,7 @@ private fun MainAppContent(
         // The Search tab's own results keep their trailers (Settings: trailers in search).
         HomeHeroTrailerGate.setHomeActive(
             (onTabsWithHomeStyleTab || onFolderDetail) && !gameModeActive && startupOverlayVisible == null &&
-                !streamPickerOpen && !playlistWindowOpen && !panelRingOpen && !searchOverlayActive,
+                !streamPickerOpen && !playlistWindowOpen && !panelRingOpen && !searchOverlayActive && !showcaseActive,
         )
     }
 
@@ -5015,6 +5024,15 @@ private fun MainAppContent(
                 com.nuvio.app.features.player.PlayerHostLayer(
                     hosted = hostedPlayer,
                     currentPlayerLaunchId = currentPlayerLaunchId,
+                )
+                // Showcase: trailers over every screen while it is on (Settings > Screensaver).
+                com.nuvio.app.features.showcase.ShowcaseHost(
+                    onOpenDetails = { type, id ->
+                        coroutineScope.launch {
+                            val (openType, openId) = com.nuvio.app.features.tonight.tonightOpenableId(type, id)
+                            navController.navigateIfResumed(DetailRoute(type = openType, id = openId))
+                        }
+                    },
                 )
                 }
                 }

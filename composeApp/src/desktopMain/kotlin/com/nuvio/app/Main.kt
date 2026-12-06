@@ -337,6 +337,7 @@ private class PreparedDesktopTray(
     val iconUrl: java.net.URL,
     val renderedIcon: java.awt.Image?,
     val openLabel: String,
+    val showcaseLabel: String,
 )
 
 /**
@@ -356,6 +357,7 @@ private fun prepareDesktopTray(): PreparedDesktopTray? {
         iconUrl = iconUrl,
         renderedIcon = loadDesktopTrayIconImage(iconUrl, tray.trayIconSize),
         openLabel = localizedString(Res.string.tray_open_nuvio),
+        showcaseLabel = localizedString(Res.string.tray_start_showcase),
     )
 }
 
@@ -387,6 +389,13 @@ private fun installDesktopTray(
     // is ours to draw. See DesktopTrayMenu for why the native one had to go.
     val menuEntries = listOf(
         DesktopTrayMenuEntry.Action(prepared.openLabel) { restoreWindow() },
+        // Showcase: trailers full screen until a key or the mouse. The window comes back first.
+        DesktopTrayMenuEntry.Action(prepared.showcaseLabel) {
+            restoreWindow()
+            EventQueue.invokeLater {
+                com.nuvio.app.features.showcase.ShowcaseController.start(com.nuvio.app.features.showcase.ShowcaseController.Trigger.Manual)
+            }
+        },
         DesktopTrayMenuEntry.Separator,
         DesktopTrayMenuEntry.Info("Nuvio ${AppVersionPolicy.displayVersionName}"),
         DesktopTrayMenuEntry.Separator,
@@ -1407,6 +1416,11 @@ fun main(args: Array<String>) {
                                 }
                                 AppShortcutAction.OpenPanelRing ->
                                     com.nuvio.app.features.panelring.PanelRingInput.openFromKeyboard()
+                                // Refused over the player and game mode (ShowcaseController.setBlocked).
+                                AppShortcutAction.StartShowcase ->
+                                    com.nuvio.app.features.showcase.ShowcaseController.start(
+                                        com.nuvio.app.features.showcase.ShowcaseController.Trigger.Manual,
+                                    )
                                 AppShortcutAction.FocusMusicPlayer ->
                                     com.nuvio.app.features.music.MusicKeyboard.togglePlayerFocus()
                                 // A page with a trailer takes the trailer key itself; anywhere else, with music

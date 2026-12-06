@@ -2,6 +2,9 @@ package com.nuvio.app.features.usenet
 
 import java.io.File
 import java.security.MessageDigest
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
@@ -40,6 +43,10 @@ internal object UsenetFailedReleases {
     private val json = Json { ignoreUnknownKeys = true }
     private val serializer = ListSerializer(KeptFailure.serializer())
     private var kept: LinkedHashMap<String, KeptFailure>? = null
+    private val changes = MutableStateFlow(0)
+
+    /** Moves on whenever a release is recorded or forgotten, so the source lists can mark it again. */
+    val version: StateFlow<Int> = changes.asStateFlow()
 
     @Serializable
     internal data class KeptFailure(val id: String, val kind: String, val at: Long, val providers: String)
@@ -76,15 +83,19 @@ internal object UsenetFailedReleases {
                 save(store)
             }
         }
+        changes.value++
     }
 
     fun forget(stream: StreamItem) {
         val key = key(stream) ?: return
-        synchronized(failed) {
-            failed.remove(key)
+        val changed = synchronized(failed) {
+            val wasFailed = failed.remove(key) != null
             val store = load()
-            if (store.remove(sha256(key)) != null) save(store)
+            val wasKept = store.remove(sha256(key)) != null
+            if (wasKept) save(store)
+            wasFailed || wasKept
         }
+        if (changed) changes.value++
     }
 
     /** Why this upload (not its alternates) failed, or null when it has not, or not on these providers. */
@@ -115,6 +126,7 @@ internal object UsenetFailedReleases {
         failed.clear()
         kept = LinkedHashMap()
         runCatching { File(directory(), FILE).delete() }
+        changes.value++
         Unit
     }
 

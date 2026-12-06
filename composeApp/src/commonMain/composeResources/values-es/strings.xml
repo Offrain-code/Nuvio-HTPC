@@ -2611,6 +2611,9 @@
     <string name="settings_playback_skip_auto_accept_any_description">También omite automáticamente intros y resúmenes de tiempos de la comunidad y de API, cuya precisión varía según la fuente.</string>
     <string name="settings_playback_skip_auto_accept_outros">Saltar también los finales</string>
     <string name="settings_playback_skip_auto_accept_outros_description">Los finales se saltan como las intros, de las mismas fuentes. Si no sigue nada, saltarlo termina el episodio y continúa, como al pulsar el botón.</string>
+    <string name="settings_playback_skip_auto_accept_delay">Retraso del salto automático</string>
+    <string name="settings_playback_skip_auto_accept_delay_description">Cuánto tiempo se muestra el botón de saltar antes de que se salte automáticamente. Si lo cierras en ese tiempo, el salto se cancela.</string>
+    <string name="settings_playback_skip_auto_accept_delay_value">%1$d s</string>
     <string name="settings_playback_manual_next_episode">Aplicar al siguiente episodio</string>
     <string name="settings_playback_manual_next_episode_description">Nunca elige la fuente del siguiente episodio. El episodio termina en la tarjeta de siguiente episodio y espera ahí; al hacer clic se abre la lista de fuentes. Anula el Modo maratón.</string>
     <string name="streams_score_rejected">rechazado</string>
@@ -3706,6 +3709,12 @@
     <string name="settings_home_hero_badge_position_bottom">Parte inferior del fondo</string>
     <string name="settings_home_hero_badge_position_top_horizontal">Arriba a la derecha, horizontal</string>
     <string name="settings_home_hero_badge_position_top_vertical">Arriba a la derecha, vertical</string>
+    <string name="settings_home_hero_badge_position_top_center">Arriba en el centro</string>
+    <string name="settings_home_adaptive_source_picker">Selector de fuentes</string>
+    <string name="settings_home_adaptive_source_picker_hero">En la cabecera</string>
+    <string name="settings_home_adaptive_source_picker_hero_description">Se abre en la zona del fondo junto a los detalles, ajustado a la altura de la cabecera.</string>
+    <string name="settings_home_adaptive_source_picker_popup">Ventana emergente</string>
+    <string name="settings_home_adaptive_source_picker_popup_description">Se abre como una ventana sobre la pantalla.</string>
     <string name="settings_home_hero_badge_size">Tamaño de las insignias del destacado</string>
     <string name="settings_home_hero_badge_size_description">Modifica el tamaño de las insignias.</string>
     <string name="settings_home_hero_height">Altura del destacado</string>
@@ -5430,4 +5439,21 @@
         <item quantity="one">En %1$d minuto</item>
         <item quantity="other">En %1$d minutos</item>
     </plurals>
+    <string name="settings_screensaver_section_showcase">Showcase</string>
+    <string name="settings_showcase_enable">Reproducir tráileres en reposo</string>
+    <string name="settings_showcase_enable_description">Tras el tiempo de inactividad de abajo, Nuvio reproduce tráileres a pantalla completa en lugar de oscurecer, para una tele que se queda encendida. Cualquier tecla o movimiento del ratón lo termina; OK abre el título.</string>
+    <string name="settings_showcase_idle_time">Inactividad antes de Showcase</string>
+    <string name="settings_showcase_idle_time_description">Cuánto espera Nuvio sin actividad mientras navegas. Nunca con el reproductor abierto.</string>
+    <string name="settings_showcase_source">Tráileres de</string>
+    <string name="settings_showcase_source_description">Películas y series en tendencia, o una de tus filas de Inicio.</string>
+    <string name="settings_showcase_source_trending">Tendencias</string>
+    <string name="settings_showcase_sound">Sonido de los tráileres</string>
+    <string name="settings_showcase_sound_description">Desactivado reproduce los tráileres en silencio.</string>
+    <string name="settings_showcase_start">Iniciar Showcase ahora</string>
+    <string name="settings_showcase_start_description">Reproduce tráileres hasta que pulses una tecla o muevas el ratón. También en el menú de la bandeja.</string>
+    <string name="settings_showcase_start_action">Iniciar</string>
+    <string name="showcase_hint">OK abre el título · cualquier otra tecla sale</string>
+    <string name="showcase_no_trailers">Showcase terminado: no se pudo reproducir ningún tráiler</string>
+    <string name="shortcut_app_start_showcase">Iniciar Showcase</string>
+    <string name="tray_start_showcase">Iniciar Showcase</string>
 </resources>

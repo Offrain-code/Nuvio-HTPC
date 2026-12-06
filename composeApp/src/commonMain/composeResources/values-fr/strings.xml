@@ -2993,6 +2993,9 @@
     <string name="settings_playback_skip_auto_accept_any_description">Passe aussi automatiquement les intros et récaps issus des minutages de la communauté et d’API, dont la précision varie selon la source.</string>
     <string name="settings_playback_skip_auto_accept_outros">Passer aussi les génériques de fin</string>
     <string name="settings_playback_skip_auto_accept_outros_description">Les génériques de fin sont passés comme les intros, depuis les mêmes sources. Si rien ne suit, cela termine l'épisode et passe à la suite, comme le bouton.</string>
+    <string name="settings_playback_skip_auto_accept_delay">Délai avant le saut automatique</string>
+    <string name="settings_playback_skip_auto_accept_delay_description">Durée pendant laquelle le bouton Passer reste affiché avant le saut automatique. Fermer le bouton pendant ce temps annule le saut.</string>
+    <string name="settings_playback_skip_auto_accept_delay_value">%1$d s</string>
     <string name="settings_playback_manual_next_episode">Appliquer à l’épisode suivant</string>
     <string name="settings_playback_manual_next_episode_description">Ne choisit jamais la source de l’épisode suivant. L’épisode se termine sur la carte de l’épisode suivant et attend ; un clic ouvre la liste des sources. Prend le pas sur le mode Binge.</string>
     <string name="streams_score_rejected">rejetée</string>
@@ -3706,6 +3709,12 @@
     <string name="settings_home_hero_badge_position_bottom">Bas du fond</string>
     <string name="settings_home_hero_badge_position_top_horizontal">En haut à droite, horizontal</string>
     <string name="settings_home_hero_badge_position_top_vertical">En haut à droite, vertical</string>
+    <string name="settings_home_hero_badge_position_top_center">En haut au centre</string>
+    <string name="settings_home_adaptive_source_picker">Sélecteur de sources</string>
+    <string name="settings_home_adaptive_source_picker_hero">Dans la bannière</string>
+    <string name="settings_home_adaptive_source_picker_hero_description">S'ouvre dans la zone de l'arrière-plan à côté des détails, à la taille de la bannière.</string>
+    <string name="settings_home_adaptive_source_picker_popup">Fenêtre</string>
+    <string name="settings_home_adaptive_source_picker_popup_description">S'ouvre dans une fenêtre par-dessus l'écran.</string>
     <string name="settings_home_hero_badge_size">Taille des badges du Hero</string>
     <string name="settings_home_hero_badge_size_description">Modifie la taille des badges.</string>
     <string name="settings_home_hero_height">Hauteur du Hero</string>
@@ -5430,4 +5439,21 @@
         <item quantity="one">Dans %1$d minute</item>
         <item quantity="other">Dans %1$d minutes</item>
     </plurals>
+    <string name="settings_screensaver_section_showcase">Showcase</string>
+    <string name="settings_showcase_enable">Lire des bandes-annonces en veille</string>
+    <string name="settings_showcase_enable_description">Après le délai d’inactivité ci-dessous, Nuvio lit des bandes-annonces en plein écran au lieu d’assombrir l’écran, pour une télé restée allumée. Une touche ou un mouvement de souris l’arrête ; OK ouvre le titre.</string>
+    <string name="settings_showcase_idle_time">Inactivité avant Showcase</string>
+    <string name="settings_showcase_idle_time_description">Combien de temps Nuvio attend sans action pendant la navigation. Jamais quand le lecteur est ouvert.</string>
+    <string name="settings_showcase_source">Bandes-annonces de</string>
+    <string name="settings_showcase_source_description">Films et séries tendance, ou l’une de vos rangées d’Accueil.</string>
+    <string name="settings_showcase_source_trending">Tendances</string>
+    <string name="settings_showcase_sound">Son des bandes-annonces</string>
+    <string name="settings_showcase_sound_description">Désactivé, les bandes-annonces sont lues sans le son.</string>
+    <string name="settings_showcase_start">Lancer Showcase maintenant</string>
+    <string name="settings_showcase_start_description">Lit des bandes-annonces jusqu’à ce que vous appuyiez sur une touche ou bougiez la souris. Aussi dans le menu de la zone de notification.</string>
+    <string name="settings_showcase_start_action">Lancer</string>
+    <string name="showcase_hint">OK ouvre le titre · toute autre touche quitte</string>
+    <string name="showcase_no_trailers">Showcase arrêté : aucune bande-annonce n’a pu être lue</string>
+    <string name="shortcut_app_start_showcase">Lancer Showcase</string>
+    <string name="tray_start_showcase">Lancer Showcase</string>
 </resources>

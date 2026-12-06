@@ -2084,6 +2084,9 @@
   <string name="settings_playback_skip_auto_accept_any_description">Salta automaticamente anche intro e riassunti da tempi della community e delle API, la cui precisione varia in base alla sorgente.</string>
   <string name="settings_playback_skip_auto_accept_outros">Salta anche le sigle finali</string>
   <string name="settings_playback_skip_auto_accept_outros_description">Le sigle finali vengono saltate come le intro, dalle stesse fonti. Se non segue nulla, saltarle chiude l'episodio e prosegue, come il pulsante.</string>
+  <string name="settings_playback_skip_auto_accept_delay">Ritardo del salto automatico</string>
+  <string name="settings_playback_skip_auto_accept_delay_description">Per quanto tempo il pulsante Salta resta visibile prima del salto automatico. Chiudendo il pulsante in quel tempo il salto viene annullato.</string>
+  <string name="settings_playback_skip_auto_accept_delay_value">%1$d s</string>
   <string name="settings_playback_source_scope">Ambito sorgente</string>
   <string name="settings_playback_source_scope_all_addons">Tutti gli addon</string>
   <string name="settings_playback_source_scope_all_addons_description">Considera i flussi da tutti gli addon installati.</string>
@@ -3704,6 +3707,12 @@
   <string name="settings_home_hero_badge_position_bottom">In basso sullo sfondo</string>
   <string name="settings_home_hero_badge_position_top_horizontal">In alto a destra in orizzontale</string>
   <string name="settings_home_hero_badge_position_top_vertical">In alto a destra in verticale</string>
+  <string name="settings_home_hero_badge_position_top_center">In alto al centro</string>
+  <string name="settings_home_adaptive_source_picker">Selettore delle fonti</string>
+  <string name="settings_home_adaptive_source_picker_hero">Nel banner</string>
+  <string name="settings_home_adaptive_source_picker_hero_description">Si apre nell'area dello sfondo accanto ai dettagli, alla stessa altezza del banner.</string>
+  <string name="settings_home_adaptive_source_picker_popup">Finestra a comparsa</string>
+  <string name="settings_home_adaptive_source_picker_popup_description">Si apre come finestra sopra lo schermo.</string>
   <string name="settings_home_hero_badge_size">Dimensione dei badge hero</string>
   <string name="settings_home_hero_badge_size_description">Modifica le dimensioni dei badge.</string>
   <string name="settings_home_hero_height">Altezza dell'hero</string>
@@ -5350,4 +5359,21 @@
         <item quantity="one">Tra %1$d minuto</item>
         <item quantity="other">Tra %1$d minuti</item>
     </plurals>
+    <string name="settings_screensaver_section_showcase">Showcase</string>
+    <string name="settings_showcase_enable">Riproduci trailer in inattività</string>
+    <string name="settings_showcase_enable_description">Dopo il tempo di inattività qui sotto, Nuvio riproduce trailer a schermo intero invece di oscurare, per una TV lasciata accesa. Qualsiasi tasto o movimento del mouse lo interrompe; OK apre il titolo.</string>
+    <string name="settings_showcase_idle_time">Inattività prima di Showcase</string>
+    <string name="settings_showcase_idle_time_description">Quanto attende Nuvio senza input mentre navighi. Mai con il lettore aperto.</string>
+    <string name="settings_showcase_source">Trailer da</string>
+    <string name="settings_showcase_source_description">Film e serie di tendenza, o una delle tue righe della Home.</string>
+    <string name="settings_showcase_source_trending">Di tendenza</string>
+    <string name="settings_showcase_sound">Audio dei trailer</string>
+    <string name="settings_showcase_sound_description">Se disattivato, i trailer sono riprodotti senza audio.</string>
+    <string name="settings_showcase_start">Avvia Showcase ora</string>
+    <string name="settings_showcase_start_description">Riproduce trailer finché non premi un tasto o muovi il mouse. Anche nel menu dell’area di notifica.</string>
+    <string name="settings_showcase_start_action">Avvia</string>
+    <string name="showcase_hint">OK apre il titolo · qualsiasi altro tasto esce</string>
+    <string name="showcase_no_trailers">Showcase terminato: nessun trailer riproducibile</string>
+    <string name="shortcut_app_start_showcase">Avvia Showcase</string>
+    <string name="tray_start_showcase">Avvia Showcase</string>
 </resources>

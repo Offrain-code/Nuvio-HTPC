@@ -2610,6 +2610,9 @@
     <string name="settings_playback_skip_auto_accept_any_description">Auch Intros und Rückblicke aus Community- und API-Zeiten automatisch überspringen, deren Genauigkeit je nach Quelle schwankt.</string>
     <string name="settings_playback_skip_auto_accept_outros">Auch Abspänne automatisch überspringen</string>
     <string name="settings_playback_skip_auto_accept_outros_description">Abspänne werden wie Intros übersprungen, aus denselben Quellen. Folgt nichts mehr, beendet das die Folge und es geht weiter, wie beim Drücken der Taste.</string>
+    <string name="settings_playback_skip_auto_accept_delay">Verzögerung beim automatischen Überspringen</string>
+    <string name="settings_playback_skip_auto_accept_delay_description">Wie lange die Überspringen-Taste sichtbar bleibt, bevor automatisch übersprungen wird. Wird die Taste in dieser Zeit geschlossen, entfällt das Überspringen.</string>
+    <string name="settings_playback_skip_auto_accept_delay_value">%1$d s</string>
     <string name="settings_playback_manual_next_episode">Auf nächste Folge anwenden</string>
     <string name="settings_playback_manual_next_episode_description">Die Quelle für die nächste Folge nie automatisch wählen. Die Folge endet auf der Karte der nächsten Folge und wartet dort; ein Klick darauf öffnet die Quellenliste. Überschreibt den Binge-Modus.</string>
     <string name="streams_score_rejected">abgelehnt</string>
@@ -3702,6 +3705,12 @@
     <string name="settings_home_hero_badge_position_bottom">Unten am Hintergrundbild</string>
     <string name="settings_home_hero_badge_position_top_horizontal">Oben rechts horizontal</string>
     <string name="settings_home_hero_badge_position_top_vertical">Oben rechts vertikal</string>
+    <string name="settings_home_hero_badge_position_top_center">Oben mittig</string>
+    <string name="settings_home_adaptive_source_picker">Quellenauswahl</string>
+    <string name="settings_home_adaptive_source_picker_hero">Im Hero-Bereich</string>
+    <string name="settings_home_adaptive_source_picker_hero_description">Öffnet sich im Hintergrundbereich neben den Details, passend zur Höhe des Hero-Bereichs.</string>
+    <string name="settings_home_adaptive_source_picker_popup">Pop-up</string>
+    <string name="settings_home_adaptive_source_picker_popup_description">Öffnet sich als Fenster über dem Bildschirm.</string>
     <string name="settings_home_hero_badge_size">Größe der Hero-Badges</string>
     <string name="settings_home_hero_badge_size_description">Passt die Badge-Größen an.</string>
     <string name="settings_home_hero_height">Hero-Höhe</string>
@@ -5428,4 +5437,21 @@
         <item quantity="one">In %1$d Minute</item>
         <item quantity="other">In %1$d Minuten</item>
     </plurals>
+    <string name="settings_screensaver_section_showcase">Showcase</string>
+    <string name="settings_showcase_enable">Trailer bei Inaktivität abspielen</string>
+    <string name="settings_showcase_enable_description">Nach der unten eingestellten Leerlaufzeit spielt Nuvio Trailer im Vollbild ab, statt abzudunkeln – für einen Fernseher, der an bleibt. Jede Taste oder Mausbewegung beendet es; OK öffnet den Titel.</string>
+    <string name="settings_showcase_idle_time">Leerlaufzeit bis Showcase</string>
+    <string name="settings_showcase_idle_time_description">Wie lange Nuvio beim Stöbern ohne Eingabe wartet. Nie, während der Player geöffnet ist.</string>
+    <string name="settings_showcase_source">Trailer aus</string>
+    <string name="settings_showcase_source_description">Angesagte Filme und Serien oder eine deiner Startseiten-Reihen.</string>
+    <string name="settings_showcase_source_trending">Angesagt</string>
+    <string name="settings_showcase_sound">Trailer-Ton</string>
+    <string name="settings_showcase_sound_description">Aus spielt die Trailer stumm ab.</string>
+    <string name="settings_showcase_start">Showcase jetzt starten</string>
+    <string name="settings_showcase_start_description">Spielt Trailer ab, bis du eine Taste drückst oder die Maus bewegst. Auch im Tray-Menü.</string>
+    <string name="settings_showcase_start_action">Starten</string>
+    <string name="showcase_hint">OK öffnet den Titel · jede andere Taste beendet</string>
+    <string name="showcase_no_trailers">Showcase beendet: Kein Trailer ließ sich abspielen</string>
+    <string name="shortcut_app_start_showcase">Showcase starten</string>
+    <string name="tray_start_showcase">Showcase starten</string>
 </resources>

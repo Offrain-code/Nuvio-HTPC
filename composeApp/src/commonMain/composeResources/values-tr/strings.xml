@@ -2084,6 +2084,9 @@
   <string name="settings_playback_skip_auto_accept_any_description">Doğruluğu kaynağa göre değişen topluluk ve API zamanlamalarından gelen girişleri ve özetleri de otomatik atla.</string>
   <string name="settings_playback_skip_auto_accept_outros">Kapanışları da otomatik atla</string>
   <string name="settings_playback_skip_auto_accept_outros_description">Kapanışlar, intro gibi aynı kaynaklardan atlanır. Ardından bir şey yoksa atlamak bölümü bitirir ve devam eder, düğmeye basmak gibi.</string>
+  <string name="settings_playback_skip_auto_accept_delay">Otomatik atlama gecikmesi</string>
+  <string name="settings_playback_skip_auto_accept_delay_description">Otomatik atlamadan önce atla düğmesinin ekranda kalma süresi. Bu sürede düğmeyi kapatmak atlamayı iptal eder.</string>
+  <string name="settings_playback_skip_auto_accept_delay_value">%1$d sn</string>
   <string name="settings_playback_source_scope">Kaynak kapsamı</string>
   <string name="settings_playback_source_scope_all_addons">Tüm eklentiler</string>
   <string name="settings_playback_source_scope_all_addons_description">Tüm kurulu eklentilerden gelen yayınları dikkate al.</string>
@@ -3701,6 +3704,12 @@
   <string name="settings_home_hero_badge_position_bottom">Arka planın altı</string>
   <string name="settings_home_hero_badge_position_top_horizontal">Sağ üst yatay</string>
   <string name="settings_home_hero_badge_position_top_vertical">Sağ üst dikey</string>
+  <string name="settings_home_hero_badge_position_top_center">Üst orta</string>
+  <string name="settings_home_adaptive_source_picker">Kaynak seçici</string>
+  <string name="settings_home_adaptive_source_picker_hero">Vitrinde</string>
+  <string name="settings_home_adaptive_source_picker_hero_description">Ayrıntıların yanındaki arka plan alanında, vitrin yüksekliğine göre açılır.</string>
+  <string name="settings_home_adaptive_source_picker_popup">Açılır pencere</string>
+  <string name="settings_home_adaptive_source_picker_popup_description">Ekranın üzerinde bir pencere olarak açılır.</string>
   <string name="settings_home_hero_badge_size">Hero rozet boyutu</string>
   <string name="settings_home_hero_badge_size_description">Rozet boyutlarını değiştir.</string>
   <string name="settings_home_hero_height">Hero yüksekliği</string>
@@ -5347,4 +5356,21 @@
         <item quantity="one">%1$d dakika içinde</item>
         <item quantity="other">%1$d dakika içinde</item>
     </plurals>
+    <string name="settings_screensaver_section_showcase">Showcase</string>
+    <string name="settings_showcase_enable">Boştayken fragman oynat</string>
+    <string name="settings_showcase_enable_description">Aşağıdaki boşta kalma süresinden sonra Nuvio ekranı karartmak yerine fragmanları tam ekran oynatır; açık bırakılan bir TV için. Herhangi bir tuş ya da fare hareketi bitirir; OK yapımı açar.</string>
+    <string name="settings_showcase_idle_time">Showcase öncesi boşta kalma süresi</string>
+    <string name="settings_showcase_idle_time_description">Gezinirken Nuvio’nun giriş olmadan ne kadar bekleyeceği. Oynatıcı açıkken asla.</string>
+    <string name="settings_showcase_source">Fragman kaynağı</string>
+    <string name="settings_showcase_source_description">Trend filmler ve diziler ya da Ana Sayfa satırlarınızdan biri.</string>
+    <string name="settings_showcase_source_trending">Trend</string>
+    <string name="settings_showcase_sound">Fragman sesi</string>
+    <string name="settings_showcase_sound_description">Kapalıyken fragmanlar sessiz oynatılır.</string>
+    <string name="settings_showcase_start">Showcase’i şimdi başlat</string>
+    <string name="settings_showcase_start_description">Bir tuşa basana ya da fareyi oynatana kadar fragman oynatır. Sistem tepsisi menüsünde de var.</string>
+    <string name="settings_showcase_start_action">Başlat</string>
+    <string name="showcase_hint">OK yapımı açar · başka bir tuş çıkar</string>
+    <string name="showcase_no_trailers">Showcase bitti: hiçbir fragman oynatılamadı</string>
+    <string name="shortcut_app_start_showcase">Showcase’i başlat</string>
+    <string name="tray_start_showcase">Showcase’i başlat</string>
 </resources>

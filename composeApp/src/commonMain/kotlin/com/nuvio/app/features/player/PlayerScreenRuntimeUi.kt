@@ -2146,6 +2146,7 @@ private fun PlayerScreenRuntime.buildPlayerControlSourceItems(
     val useUsenetFormatter = StreamBadgeSettingsRepository.uiState.value.useUsenetFormatterForAll
     val showUsenetReleaseName = com.nuvio.app.features.usenet.UsenetSettingsRepository.uiState.value.sources.showReleaseNames
     val mediaTitle = title
+    val failedUsenetVersion by com.nuvio.app.features.usenet.UsenetFailedReleases.version.collectAsState()
     return remember(
         groups,
         scoreProfile,
@@ -2161,6 +2162,7 @@ private fun PlayerScreenRuntime.buildPlayerControlSourceItems(
         useUsenetFormatter,
         showUsenetReleaseName,
         mediaTitle,
+        failedUsenetVersion,
     ) {
         val usenetSubject = com.nuvio.app.features.usenet.UsenetStreamFormat.Subject(
             title = mediaTitle,
@@ -2201,15 +2203,17 @@ private fun PlayerScreenRuntime.buildPlayerControlSourceItems(
         prioritizeCurrentItem(ordered) { it === current }.map { entry ->
             val (originalIndex, item) = entry
             val (filterId, stream) = item
-            val displayStream = if (useUsenetFormatter) {
-                com.nuvio.app.features.usenet.UsenetStreamFormat.formatForAllResults(
-                    stream = stream,
-                    subject = usenetSubject,
-                    showReleaseName = showUsenetReleaseName,
-                )
-            } else {
-                stream
-            }
+            val displayStream = com.nuvio.app.features.usenet.UsenetStreamFormat.markDead(
+                if (useUsenetFormatter) {
+                    com.nuvio.app.features.usenet.UsenetStreamFormat.formatForAllResults(
+                        stream = stream,
+                        subject = usenetSubject,
+                        showReleaseName = showUsenetReleaseName,
+                    )
+                } else {
+                    stream
+                },
+            )
             playerControlSourceItem(
                 originalIndex = originalIndex,
                 filterId = filterId,
@@ -2236,6 +2240,7 @@ private fun PlayerScreenRuntime.buildPlayerControlEpisodeStreamItems(): List<Pla
     val useUsenetFormatter = StreamBadgeSettingsRepository.uiState.value.useUsenetFormatterForAll
     val showUsenetReleaseName = com.nuvio.app.features.usenet.UsenetSettingsRepository.uiState.value.sources.showReleaseNames
     val mediaTitle = title
+    val failedUsenetVersion by com.nuvio.app.features.usenet.UsenetFailedReleases.version.collectAsState()
     return remember(
         groups,
         scoreProfile,
@@ -2245,6 +2250,7 @@ private fun PlayerScreenRuntime.buildPlayerControlEpisodeStreamItems(): List<Pla
         useUsenetFormatter,
         showUsenetReleaseName,
         mediaTitle,
+        failedUsenetVersion,
     ) {
         val usenetSubject = com.nuvio.app.features.usenet.UsenetStreamFormat.Subject(
             title = mediaTitle,
@@ -2262,15 +2268,17 @@ private fun PlayerScreenRuntime.buildPlayerControlEpisodeStreamItems(): List<Pla
         val scores = scorePlayerControlStreams(indexedStreams, scoreProfile, scoreContext)
         indexedStreams.map { (index, item) ->
             val (filterId, stream) = item
-            val displayStream = if (useUsenetFormatter) {
-                com.nuvio.app.features.usenet.UsenetStreamFormat.formatForAllResults(
-                    stream = stream,
-                    subject = usenetSubject,
-                    showReleaseName = showUsenetReleaseName,
-                )
-            } else {
-                stream
-            }
+            val displayStream = com.nuvio.app.features.usenet.UsenetStreamFormat.markDead(
+                if (useUsenetFormatter) {
+                    com.nuvio.app.features.usenet.UsenetStreamFormat.formatForAllResults(
+                        stream = stream,
+                        subject = usenetSubject,
+                        showReleaseName = showUsenetReleaseName,
+                    )
+                } else {
+                    stream
+                },
+            )
             playerControlSourceItem(
                 originalIndex = index,
                 filterId = filterId,

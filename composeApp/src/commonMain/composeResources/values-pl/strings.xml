@@ -2084,6 +2084,9 @@
   <string name="settings_playback_skip_auto_accept_any_description">Automatycznie pomija też intra i streszczenia na podstawie czasów od społeczności i z API, których dokładność zależy od źródła.</string>
   <string name="settings_playback_skip_auto_accept_outros">Pomijaj też napisy końcowe</string>
   <string name="settings_playback_skip_auto_accept_outros_description">Napisy końcowe są pomijane jak czołówki, z tych samych źródeł. Jeśli nic po nich nie ma, pominięcie kończy odcinek i przechodzi dalej, jak przycisk.</string>
+  <string name="settings_playback_skip_auto_accept_delay">Opóźnienie automatycznego pomijania</string>
+  <string name="settings_playback_skip_auto_accept_delay_description">Jak długo przycisk pomijania jest widoczny, zanim nastąpi automatyczne pominięcie. Zamknięcie przycisku w tym czasie anuluje pominięcie.</string>
+  <string name="settings_playback_skip_auto_accept_delay_value">%1$d s</string>
   <string name="settings_playback_source_scope">Zakres źródeł</string>
   <string name="settings_playback_source_scope_all_addons">Wszystkie dodatki</string>
   <string name="settings_playback_source_scope_all_addons_description">Uwzględnij strumienie ze wszystkich zainstalowanych dodatków.</string>
@@ -3712,6 +3715,12 @@
   <string name="settings_home_hero_badge_position_bottom">Na dole tła</string>
   <string name="settings_home_hero_badge_position_top_horizontal">Prawy górny róg, poziomo</string>
   <string name="settings_home_hero_badge_position_top_vertical">Prawy górny róg, pionowo</string>
+  <string name="settings_home_hero_badge_position_top_center">Na górze pośrodku</string>
+  <string name="settings_home_adaptive_source_picker">Wybór źródła</string>
+  <string name="settings_home_adaptive_source_picker_hero">W banerze</string>
+  <string name="settings_home_adaptive_source_picker_hero_description">Otwiera się w obszarze tła obok szczegółów, dopasowany do wysokości banera.</string>
+  <string name="settings_home_adaptive_source_picker_popup">Okno wyskakujące</string>
+  <string name="settings_home_adaptive_source_picker_popup_description">Otwiera się jako okno nad ekranem.</string>
   <string name="settings_home_hero_badge_size">Rozmiar plakietek hero</string>
   <string name="settings_home_hero_badge_size_description">Zmień rozmiary plakietek.</string>
   <string name="settings_home_hero_height">Wysokość hero</string>
@@ -5363,4 +5372,21 @@
         <item quantity="many">Za %1$d minut</item>
         <item quantity="other">Za %1$d minuty</item>
     </plurals>
+    <string name="settings_screensaver_section_showcase">Showcase</string>
+    <string name="settings_showcase_enable">Odtwarzaj zwiastuny w bezczynności</string>
+    <string name="settings_showcase_enable_description">Po czasie bezczynności ustawionym niżej Nuvio odtwarza zwiastuny na pełnym ekranie zamiast go przyciemniać – dla telewizora, który został włączony. Dowolny klawisz lub ruch myszy kończy pokaz; OK otwiera tytuł.</string>
+    <string name="settings_showcase_idle_time">Bezczynność przed Showcase</string>
+    <string name="settings_showcase_idle_time_description">Jak długo Nuvio czeka bez działania podczas przeglądania. Nigdy, gdy otwarty jest odtwarzacz.</string>
+    <string name="settings_showcase_source">Zwiastuny z</string>
+    <string name="settings_showcase_source_description">Popularne filmy i seriale albo jeden z Twoich wierszy na stronie głównej.</string>
+    <string name="settings_showcase_source_trending">Popularne</string>
+    <string name="settings_showcase_sound">Dźwięk zwiastunów</string>
+    <string name="settings_showcase_sound_description">Wyłączone odtwarza zwiastuny bez dźwięku.</string>
+    <string name="settings_showcase_start">Uruchom Showcase teraz</string>
+    <string name="settings_showcase_start_description">Odtwarza zwiastuny, dopóki nie naciśniesz klawisza lub nie poruszysz myszą. Także w menu zasobnika.</string>
+    <string name="settings_showcase_start_action">Uruchom</string>
+    <string name="showcase_hint">OK otwiera tytuł · inny klawisz kończy</string>
+    <string name="showcase_no_trailers">Showcase zakończony: żaden zwiastun się nie odtworzył</string>
+    <string name="shortcut_app_start_showcase">Uruchom Showcase</string>
+    <string name="tray_start_showcase">Uruchom Showcase</string>
 </resources>

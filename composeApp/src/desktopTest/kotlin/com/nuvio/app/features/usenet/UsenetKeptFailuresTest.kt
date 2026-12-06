@@ -109,4 +109,20 @@ class UsenetKeptFailuresTest {
         assertFalse(UsenetFailedReleases.hasFailed(pack))
         assertEquals(null, UsenetFailedReleases.failure(pack))
     }
+
+    @Test
+    fun `a remembered dead release shows an X in the source list`() {
+        val dead = release("Dead.2160p")
+        val alive = release("Alive.2160p")
+        val before = UsenetFailedReleases.version.value
+        UsenetFailedReleases.record(dead, "missing-article")
+        assertTrue(UsenetFailedReleases.version.value > before, "the lists are told to mark it")
+        assertEquals("❌ 2160p", UsenetStreamFormat.markDead(dead).name)
+        assertEquals("📀 2160p", UsenetStreamFormat.markDead(alive).name)
+        assertEquals("❌ 1080p", UsenetStreamFormat.deadName("🕸️ 1080p"))
+        assertEquals("❌ Some addon row", UsenetStreamFormat.deadName("Some addon row"))
+        assertEquals("❌ 2160p", UsenetStreamFormat.deadName("❌ 2160p"))
+        UsenetFailedReleases.forget(dead)
+        assertEquals("📀 2160p", UsenetStreamFormat.markDead(dead).name, "a release that opens loses its X")
+    }
 }

@@ -101,7 +101,7 @@ object IptvSportTitle {
         LIVE_MARK.find(clean)?.let { live = true; clean = clean.substring(0, it.range.first).trim() }
         LIVE_WORD.find(clean)?.let { live = true; clean = clean.removeRange(it.range).trim() }
         val parts = clean.split(PARTS).map { it.trim() }.filter { it.isNotEmpty() }
-        val at = parts.indexOfLast { VERSUS.containsMatchIn(" $it ") }
+        val at = parts.indexOfLast { VERSUS.containsMatchIn(" $it ") || IptvTeamRules.teamsIn(it, kind, context = title).size == 2 }
         if (at < 0) return null
         var headline = parts[at]
         val rounds = parts.subList(minOf(1, at), at).toMutableList()
@@ -109,7 +109,7 @@ object IptvSportTitle {
             rounds += tail.groupValues[1].trim()
             headline = headline.substring(0, tail.range.first).trim()
         }
-        val sides = IptvTeamRules.teamsIn(headline, kind)
+        val sides = IptvTeamRules.teamsIn(headline, kind, context = title)
         if (sides.size != 2) return null
         val competition = parts.firstOrNull()?.takeIf { at > 0 }
         return IptvSportInfo(
@@ -139,6 +139,10 @@ object IptvSportTitle {
             LiveSport.RugbyLeague -> IptvSportInfo.SPORT_RUGBY_LEAGUE
             LiveSport.Mma -> IptvSportInfo.SPORT_FIGHTING
             LiveSport.Boxing -> IptvSportInfo.SPORT_BOXING
+            LiveSport.AmericanFootball -> "American Football"
+            LiveSport.Basketball -> "Basketball"
+            LiveSport.IceHockey -> "Ice Hockey"
+            LiveSport.Baseball -> "Baseball"
         }
         val fight = sport == IptvSportInfo.SPORT_BOXING || sport == IptvSportInfo.SPORT_FIGHTING
         val (event, home) = if (fight) splitFighter(match.home.name) else null to match.home.name

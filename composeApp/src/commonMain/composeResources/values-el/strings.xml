@@ -2084,6 +2084,9 @@
   <string name="settings_playback_skip_auto_accept_any_description">Αυτόματη παράλειψη εισαγωγών και ανακεφαλαιώσεων και από χρονισμούς της κοινότητας και API, των οποίων η ακρίβεια διαφέρει ανά πηγή.</string>
   <string name="settings_playback_skip_auto_accept_outros">Αυτόματη παράλειψη και τίτλων τέλους</string>
   <string name="settings_playback_skip_auto_accept_outros_description">Οι τίτλοι τέλους παραλείπονται όπως τα intro, από τις ίδιες πηγές. Αν δεν ακολουθεί τίποτα, η παράλειψη τελειώνει το επεισόδιο και συνεχίζει, όπως το κουμπί.</string>
+  <string name="settings_playback_skip_auto_accept_delay">Καθυστέρηση αυτόματης παράλειψης</string>
+  <string name="settings_playback_skip_auto_accept_delay_description">Πόσο μένει το κουμπί παράλειψης στην οθόνη πριν γίνει η αυτόματη παράλειψη. Αν το κλείσετε σε αυτό το διάστημα, η παράλειψη ακυρώνεται.</string>
+  <string name="settings_playback_skip_auto_accept_delay_value">%1$d δ</string>
   <string name="settings_playback_source_scope">Εύρος πηγής</string>
   <string name="settings_playback_source_scope_all_addons">Όλα τα πρόσθετα</string>
   <string name="settings_playback_source_scope_all_addons_description">Εξέταση ροών από όλα τα εγκατεστημένα πρόσθετα.</string>
@@ -3702,6 +3705,12 @@
   <string name="settings_home_hero_badge_position_bottom">Κάτω μέρος του backdrop</string>
   <string name="settings_home_hero_badge_position_top_horizontal">Πάνω δεξιά οριζόντια</string>
   <string name="settings_home_hero_badge_position_top_vertical">Πάνω δεξιά κάθετα</string>
+  <string name="settings_home_hero_badge_position_top_center">Πάνω στο κέντρο</string>
+  <string name="settings_home_adaptive_source_picker">Επιλογή πηγής</string>
+  <string name="settings_home_adaptive_source_picker_hero">Στο κεντρικό πλαίσιο</string>
+  <string name="settings_home_adaptive_source_picker_hero_description">Ανοίγει στην περιοχή φόντου δίπλα στις λεπτομέρειες, στο μέγεθος του πλαισίου.</string>
+  <string name="settings_home_adaptive_source_picker_popup">Αναδυόμενο</string>
+  <string name="settings_home_adaptive_source_picker_popup_description">Ανοίγει ως παράθυρο πάνω από την οθόνη.</string>
   <string name="settings_home_hero_badge_size">Μέγεθος σημάτων hero</string>
   <string name="settings_home_hero_badge_size_description">Τροποποίηση μεγέθους σημάτων.</string>
   <string name="settings_home_hero_height">Ύψος hero</string>
@@ -5348,4 +5357,21 @@
         <item quantity="one">Σε %1$d λεπτό</item>
         <item quantity="other">Σε %1$d λεπτά</item>
     </plurals>
+    <string name="settings_screensaver_section_showcase">Showcase</string>
+    <string name="settings_showcase_enable">Αναπαραγωγή τρέιλερ σε αδράνεια</string>
+    <string name="settings_showcase_enable_description">Μετά τον χρόνο αδράνειας παρακάτω, το Nuvio παίζει τρέιλερ σε πλήρη οθόνη αντί να σκουραίνει την οθόνη, για μια τηλεόραση που έμεινε ανοιχτή. Οποιοδήποτε πλήκτρο ή κίνηση του ποντικιού το τερματίζει· το OK ανοίγει τον τίτλο.</string>
+    <string name="settings_showcase_idle_time">Χρόνος αδράνειας πριν το Showcase</string>
+    <string name="settings_showcase_idle_time_description">Πόσο περιμένει το Nuvio χωρίς ενέργεια κατά την περιήγηση. Ποτέ όταν είναι ανοιχτό το πρόγραμμα αναπαραγωγής.</string>
+    <string name="settings_showcase_source">Τρέιλερ από</string>
+    <string name="settings_showcase_source_description">Δημοφιλείς ταινίες και σειρές ή μία από τις σειρές της Αρχικής σας.</string>
+    <string name="settings_showcase_source_trending">Δημοφιλή</string>
+    <string name="settings_showcase_sound">Ήχος τρέιλερ</string>
+    <string name="settings_showcase_sound_description">Όταν είναι ανενεργό, τα τρέιλερ παίζουν σε σίγαση.</string>
+    <string name="settings_showcase_start">Έναρξη Showcase τώρα</string>
+    <string name="settings_showcase_start_description">Παίζει τρέιλερ μέχρι να πατήσετε ένα πλήκτρο ή να κινήσετε το ποντίκι. Και στο μενού της περιοχής ειδοποιήσεων.</string>
+    <string name="settings_showcase_start_action">Έναρξη</string>
+    <string name="showcase_hint">Το OK ανοίγει τον τίτλο · οποιοδήποτε άλλο πλήκτρο έξοδος</string>
+    <string name="showcase_no_trailers">Το Showcase τερματίστηκε: κανένα τρέιλερ δεν παίχτηκε</string>
+    <string name="shortcut_app_start_showcase">Έναρξη Showcase</string>
+    <string name="tray_start_showcase">Έναρξη Showcase</string>
 </resources>

@@ -2084,6 +2084,9 @@
   <string name="settings_playback_skip_auto_accept_any_description">Automaticky přeskočí intra a rekapitulace i podle časování z komunity a API, jehož přesnost se podle zdroje liší.</string>
   <string name="settings_playback_skip_auto_accept_outros">Automaticky přeskakovat i závěry</string>
   <string name="settings_playback_skip_auto_accept_outros_description">Závěry se přeskakují jako úvody, ze stejných zdrojů. Když po závěru nic nenásleduje, přeskočení ukončí díl a pokračuje dál, jako stisk tlačítka.</string>
+  <string name="settings_playback_skip_auto_accept_delay">Zpoždění automatického přeskočení</string>
+  <string name="settings_playback_skip_auto_accept_delay_description">Jak dlouho zůstane tlačítko přeskočení na obrazovce, než se automaticky přeskočí. Když tlačítko mezitím zavřete, přeskočení se zruší.</string>
+  <string name="settings_playback_skip_auto_accept_delay_value">%1$d s</string>
   <string name="settings_playback_source_scope">Rozsah zdrojů pro auto. přehrávání</string>
   <string name="settings_playback_source_scope_all_addons">Všechny nainstalované doplňky</string>
   <string name="settings_playback_source_scope_all_addons_description">Automatické přehrávání zvažuje pouze streamy pocházející z vašich nainstalovaných doplňků.</string>
@@ -3712,6 +3715,12 @@
   <string name="settings_home_hero_badge_position_bottom">Dole na pozadí</string>
   <string name="settings_home_hero_badge_position_top_horizontal">Vpravo nahoře vodorovně</string>
   <string name="settings_home_hero_badge_position_top_vertical">Vpravo nahoře svisle</string>
+  <string name="settings_home_hero_badge_position_top_center">Nahoře uprostřed</string>
+  <string name="settings_home_adaptive_source_picker">Výběr zdroje</string>
+  <string name="settings_home_adaptive_source_picker_hero">V hlavním panelu</string>
+  <string name="settings_home_adaptive_source_picker_hero_description">Otevře se v oblasti pozadí vedle podrobností a přizpůsobí se výšce panelu.</string>
+  <string name="settings_home_adaptive_source_picker_popup">Vyskakovací okno</string>
+  <string name="settings_home_adaptive_source_picker_popup_description">Otevře se jako okno nad obrazovkou.</string>
   <string name="settings_home_hero_badge_size">Velikost odznaků banneru</string>
   <string name="settings_home_hero_badge_size_description">Upravit velikosti odznaků.</string>
   <string name="settings_home_hero_height">Výška banneru</string>
@@ -5364,4 +5373,21 @@
         <item quantity="many">Za %1$d minuty</item>
         <item quantity="other">Za %1$d minut</item>
     </plurals>
+    <string name="settings_screensaver_section_showcase">Showcase</string>
+    <string name="settings_showcase_enable">Přehrávat upoutávky při nečinnosti</string>
+    <string name="settings_showcase_enable_description">Po níže nastavené době nečinnosti Nuvio místo ztmavení přehrává upoutávky přes celou obrazovku, pro televizi, která zůstala zapnutá. Ukončí to jakákoli klávesa nebo pohyb myši; OK otevře titul.</string>
+    <string name="settings_showcase_idle_time">Nečinnost před spuštěním Showcase</string>
+    <string name="settings_showcase_idle_time_description">Jak dlouho Nuvio při procházení čeká bez vstupu. Nikdy, když je otevřený přehrávač.</string>
+    <string name="settings_showcase_source">Upoutávky z</string>
+    <string name="settings_showcase_source_description">Populární filmy a seriály, nebo jeden z vašich řádků na Domovské stránce.</string>
+    <string name="settings_showcase_source_trending">Populární</string>
+    <string name="settings_showcase_sound">Zvuk upoutávek</string>
+    <string name="settings_showcase_sound_description">Vypnuto přehrává upoutávky ztlumeně.</string>
+    <string name="settings_showcase_start">Spustit Showcase hned</string>
+    <string name="settings_showcase_start_description">Přehrává upoutávky, dokud nestisknete klávesu nebo nepohnete myší. Také v nabídce v oznamovací oblasti.</string>
+    <string name="settings_showcase_start_action">Spustit</string>
+    <string name="showcase_hint">OK otevře titul · jiná klávesa ukončí</string>
+    <string name="showcase_no_trailers">Showcase skončil: žádná upoutávka se nepřehrála</string>
+    <string name="shortcut_app_start_showcase">Spustit Showcase</string>
+    <string name="tray_start_showcase">Spustit Showcase</string>
 </resources>

@@ -1731,9 +1731,13 @@ private fun PlayerScreenRuntime.BindPlayerMetadataAndSkipEffects() {
         initialLoadCompleted,
         playbackSnapshot.isPlaying,
         pausedOverlayVisible,
+        playerSettingsUiState.skipAutoAcceptDelaySeconds,
+        skipIntervalDismissed,
     ) {
         val interval = activeSkipInterval ?: return@LaunchedEffect
         if (isProviderDiagnosticVideoPlayback) return@LaunchedEffect
+        // Dismissing the prompt while an auto-skip waits out its delay cancels that skip.
+        if (skipIntervalDismissed) return@LaunchedEffect
         // Mirrors the gates the prompt itself is shown behind — nothing is skipped silently in a
         // state where the viewer would never have been offered the button.
         if (!initialLoadCompleted || !playbackSnapshot.isPlaying || pausedOverlayVisible) {
@@ -1758,6 +1762,11 @@ private fun PlayerScreenRuntime.BindPlayerMetadataAndSkipEffects() {
         }
         // A host-only party member follows the host's skips instead of making their own.
         if (isPartyControlLocked) return@LaunchedEffect
+        if (interval.identityKey() in autoAcceptedSkipIntervals) return@LaunchedEffect
+        // The optional delay leaves the prompt up first. Leaving the segment, pausing or dismissing
+        // restarts this effect and so cancels the wait; a pause starts the full wait again on resume.
+        val delaySeconds = playerSettingsUiState.skipAutoAcceptDelaySeconds
+        if (delaySeconds > 0) delay(delaySeconds * 1000L)
         if (!autoAcceptedSkipIntervals.add(interval.identityKey())) return@LaunchedEffect
         acceptSkipInterval(interval)
     }

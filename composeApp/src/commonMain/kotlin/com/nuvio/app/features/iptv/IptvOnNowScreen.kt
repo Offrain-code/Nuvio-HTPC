@@ -63,6 +63,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nuvio.app.core.ui.NuvioAsyncImage
 import com.nuvio.app.core.ui.NuvioGlass
 import com.nuvio.app.core.ui.nuvio
+import com.nuvio.app.core.ui.selectionTextColor
 import com.nuvio.app.core.ui.smoothBorder
 import com.nuvio.app.features.livescores.LiveMatch
 import com.nuvio.app.features.livescores.LiveScoreEngine
@@ -412,7 +413,7 @@ internal fun SportCardBackgroundToggle(tinted: Boolean, onChange: (Boolean) -> U
             Box(
                 modifier = Modifier
                     .clip(pillShape)
-                    .background(if (active) tokens.colors.accent else Color.Transparent)
+                    .background(if (active) tokens.colors.selectionTextColor() else Color.Transparent)
                     .clickable(
                         interactionSource = remember { MutableInteractionSource() },
                         indication = null,
@@ -1243,7 +1244,7 @@ private fun FixtureDayPill(item: IptvWallItem.Action, focused: Boolean, onClick:
     val hovered by interaction.collectIsHoveredAsState()
     val pillShape = RoundedCornerShape(12.dp)
     val bg = when {
-        item.selected -> tokens.colors.accent
+        item.selected -> tokens.colors.selectionTextColor()
         hovered -> Color.White.copy(alpha = 0.08f)
         else -> Color.Transparent
     }

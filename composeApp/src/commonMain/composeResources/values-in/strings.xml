@@ -2084,6 +2084,9 @@
   <string name="settings_playback_skip_auto_accept_any_description">Juga lewati otomatis intro dan rekap dari waktu komunitas dan API, yang akurasinya bervariasi menurut sumber.</string>
   <string name="settings_playback_skip_auto_accept_outros">Lewati penutup juga</string>
   <string name="settings_playback_skip_auto_accept_outros_description">Penutup dilewati seperti intro, dari sumber yang sama. Jika tidak ada lanjutan, melewatinya mengakhiri episode dan lanjut, seperti menekan tombol.</string>
+  <string name="settings_playback_skip_auto_accept_delay">Jeda lewati otomatis</string>
+  <string name="settings_playback_skip_auto_accept_delay_description">Berapa lama tombol lewati tetap tampil sebelum dilewati otomatis. Menutup tombol dalam waktu itu membatalkannya.</string>
+  <string name="settings_playback_skip_auto_accept_delay_value">%1$d dtk</string>
   <string name="settings_playback_source_scope">Cakupan Sumber Putar Otomatis</string>
   <string name="settings_playback_source_scope_all_addons">Semua addon terpasang</string>
   <string name="settings_playback_source_scope_all_addons_description">Putar otomatis hanya mempertimbangkan stream dari addon yang terpasang.</string>
@@ -3699,6 +3702,12 @@
   <string name="settings_home_hero_badge_position_bottom">Bagian bawah latar belakang</string>
   <string name="settings_home_hero_badge_position_top_horizontal">Kanan atas horizontal</string>
   <string name="settings_home_hero_badge_position_top_vertical">Kanan atas vertikal</string>
+  <string name="settings_home_hero_badge_position_top_center">Tengah atas</string>
+  <string name="settings_home_adaptive_source_picker">Pemilih sumber</string>
+  <string name="settings_home_adaptive_source_picker_hero">Di hero</string>
+  <string name="settings_home_adaptive_source_picker_hero_description">Terbuka di area latar di samping detail, sesuai tinggi hero.</string>
+  <string name="settings_home_adaptive_source_picker_popup">Pop-up</string>
+  <string name="settings_home_adaptive_source_picker_popup_description">Terbuka sebagai jendela di atas layar.</string>
   <string name="settings_home_hero_badge_size">Ukuran lencana hero</string>
   <string name="settings_home_hero_badge_size_description">Ubah ukuran lencana.</string>
   <string name="settings_home_hero_height">Tinggi hero</string>
@@ -5345,4 +5354,21 @@
     <plurals name="cw_in_minutes">
         <item quantity="other">Dalam %1$d menit</item>
     </plurals>
+    <string name="settings_screensaver_section_showcase">Showcase</string>
+    <string name="settings_showcase_enable">Putar trailer saat diam</string>
+    <string name="settings_showcase_enable_description">Setelah waktu diam di bawah, Nuvio memutar trailer layar penuh alih-alih meredupkan layar, untuk TV yang dibiarkan menyala. Tombol apa pun atau gerakan mouse menghentikannya; OK membuka judulnya.</string>
+    <string name="settings_showcase_idle_time">Waktu diam sebelum Showcase</string>
+    <string name="settings_showcase_idle_time_description">Berapa lama Nuvio menunggu tanpa input saat menjelajah. Tidak pernah saat pemutar terbuka.</string>
+    <string name="settings_showcase_source">Trailer dari</string>
+    <string name="settings_showcase_source_description">Film dan serial yang sedang tren, atau salah satu baris Beranda Anda.</string>
+    <string name="settings_showcase_source_trending">Sedang tren</string>
+    <string name="settings_showcase_sound">Suara trailer</string>
+    <string name="settings_showcase_sound_description">Mati memutar trailer tanpa suara.</string>
+    <string name="settings_showcase_start">Mulai Showcase sekarang</string>
+    <string name="settings_showcase_start_description">Memutar trailer sampai Anda menekan tombol atau menggerakkan mouse. Juga ada di menu baki.</string>
+    <string name="settings_showcase_start_action">Mulai</string>
+    <string name="showcase_hint">OK membuka judul · tombol lain keluar</string>
+    <string name="showcase_no_trailers">Showcase berhenti: tidak ada trailer yang bisa diputar</string>
+    <string name="shortcut_app_start_showcase">Mulai Showcase</string>
+    <string name="tray_start_showcase">Mulai Showcase</string>
 </resources>
