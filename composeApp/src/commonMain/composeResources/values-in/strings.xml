@@ -4119,6 +4119,8 @@
   <string name="iptv_tab_empty_filter">Tidak ada saluran yang cocok dengan nama itu.</string>
   <string name="iptv_settings_rewind">Buffer putar ulang</string>
   <string name="iptv_settings_rewind_description">Seberapa jauh Anda dapat memundurkan saluran langsung. Buffer yang lebih panjang disimpan di disk, sekitar 90 MB per menit, dan dihapus saat pemutaran berhenti.</string>
+  <string name="iptv_settings_direct_hls">Putar saluran secara langsung</string>
+  <string name="iptv_settings_direct_hls_description">Memutar saluran HLS langsung dari alamat penyedia, seperti saat menempelkan tautan, bukan melalui salinan lokal Nuvio. Coba ini jika saluran macet atau melompat di Nuvio tetapi lancar di tempat lain. Jeda iklan pada saluran gabungan seperti Pluto TV bisa melompat, dan subtitle berulang tidak lagi dihapus.</string>
   <string name="iptv_settings_rewind_standard">Beberapa menit</string>
   <string name="iptv_settings_rewind_minutes">%1$d menit</string>
   <string name="iptv_tab_show_guide">Tampilkan panduan program</string>

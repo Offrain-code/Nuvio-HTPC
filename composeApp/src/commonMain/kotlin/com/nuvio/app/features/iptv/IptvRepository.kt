@@ -42,6 +42,11 @@ data class IptvSettings(
     /** How far back live TV can be rewound, in minutes; 0 = mpv's own default (a few minutes). */
     val rewindMinutes: Int = 0,
     /**
+     * Settings > Live TV > Play channels directly: mpv opens an HLS channel's own URL rather than the
+     * local copy IptvHlsSubtitleServer serves (re-timed ad breaks, de-duplicated subtitles).
+     */
+    val directHls: Boolean = false,
+    /**
      * Settings > Live TV > Show in navigation. Null until the switch is first used: the tab then shows
      * while a playlist exists, as it always did, so turning the switch into a setting moves nobody's bar.
      */
@@ -678,6 +683,11 @@ object IptvRepository {
     fun setRewindMinutes(minutes: Int) {
         ensureLoaded()
         mutate { it.copy(rewindMinutes = minutes.takeIf { m -> m in IPTV_REWIND_OPTIONS } ?: 0) }
+    }
+
+    fun setDirectHls(enabled: Boolean) {
+        ensureLoaded()
+        mutate { it.copy(directHls = enabled) }
     }
 
     fun setTabEnabled(enabled: Boolean) {
