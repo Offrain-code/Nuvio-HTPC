@@ -3699,6 +3699,7 @@
   <string name="settings_home_display_mode_adaptive_description">Recorta o fundo de destaque para manter o ponto focal visível à medida que muda.</string>
   <string name="settings_home_display_mode_basic">Básico</string>
   <string name="settings_home_display_mode_basic_description">Fundo de destaque estático, sem efeitos adicionais.</string>
+  <string name="settings_home_display_mode_needs_hero">Requer a secção de Destaques: ative Mostrar secção de Destaques abaixo para alterar. Enquanto estiver desativada, o Modo TV é mostrado como Básico.</string>
   <string name="settings_home_display_mode_tv">Modo TV</string>
   <string name="settings_home_display_mode_tv_description">O belo e imersivo esquema linha a linha do Nuvio HTPC.</string>
   <string name="settings_home_hero_badge_count">Número de distintivos de destaque</string>

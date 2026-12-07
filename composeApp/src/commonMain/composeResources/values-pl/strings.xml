@@ -3709,6 +3709,7 @@
   <string name="settings_home_display_mode_adaptive_description">Przycina tło hero, aby punkt centralny pozostawał w kadrze podczas zmian.</string>
   <string name="settings_home_display_mode_basic">Podstawowy</string>
   <string name="settings_home_display_mode_basic_description">Statyczne tło hero bez dodatkowych efektów.</string>
+  <string name="settings_home_display_mode_needs_hero">Wymaga sekcji Hero: włącz Pokaż Hero poniżej, aby to zmienić. Dopóki jest wyłączona, Tryb TV jest wyświetlany jako Podstawowy.</string>
   <string name="settings_home_display_mode_tv">Tryb TV</string>
   <string name="settings_home_display_mode_tv_description">Piękny, immersyjny układ wiersz po wierszu z Nuvio HTPC.</string>
   <string name="settings_home_hero_badge_count">Liczba plakietek hero</string>

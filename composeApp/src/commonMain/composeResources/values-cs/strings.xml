@@ -3709,6 +3709,7 @@
   <string name="settings_home_display_mode_adaptive_description">Ořezává pozadí hlavního banneru tak, aby při změně zůstal v záběru hlavní motiv.</string>
   <string name="settings_home_display_mode_basic">Základní</string>
   <string name="settings_home_display_mode_basic_description">Statické pozadí hlavního banneru bez dalších efektů.</string>
+  <string name="settings_home_display_mode_needs_hero">Vyžaduje sekci Carousel (Hero): změníte ho zapnutím volby Zobrazit sekci Carousel (Hero) níže. Dokud je vypnutá, Režim TV se zobrazuje jako Základní.</string>
   <string name="settings_home_display_mode_tv">Režim TV</string>
   <string name="settings_home_display_mode_tv_description">Krásné, pohlcující rozvržení Nuvio HTPC po řadách.</string>
   <string name="settings_home_hero_badge_count">Počet odznaků banneru</string>

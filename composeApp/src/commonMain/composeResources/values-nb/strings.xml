@@ -3699,6 +3699,7 @@
   <string name="settings_home_display_mode_adaptive_description">Beskjærer hero-bakgrunnen for å holde brennpunktet i bildet når den endres.</string>
   <string name="settings_home_display_mode_basic">Enkel</string>
   <string name="settings_home_display_mode_basic_description">Statisk hero-bakgrunn uten ekstra effekter.</string>
+  <string name="settings_home_display_mode_needs_hero">Krever hero-seksjonen: slå på Vis hero-seksjon lenger ned for å endre den. Så lenge den er av, vises TV-modus som Enkel.</string>
   <string name="settings_home_display_mode_tv">TV-modus</string>
   <string name="settings_home_display_mode_tv_description">Nuvio HTPCs vakre, oppslukende rad-for-rad-oppsett.</string>
   <string name="settings_home_hero_badge_count">Antall hero-merker</string>

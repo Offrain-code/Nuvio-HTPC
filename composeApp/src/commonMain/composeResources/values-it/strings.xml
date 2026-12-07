@@ -3701,6 +3701,7 @@
   <string name="settings_home_display_mode_adaptive_description">Ritaglia lo sfondo hero per mantenere in vista il punto focale mentre cambia.</string>
   <string name="settings_home_display_mode_basic">Base</string>
   <string name="settings_home_display_mode_basic_description">Sfondo hero statico, senza effetti aggiuntivi.</string>
+  <string name="settings_home_display_mode_needs_hero">Richiede la sezione Hero: attiva Mostra Hero più in basso per cambiarla. Finché l’Hero è disattivato, la Modalità TV viene mostrata come Base.</string>
   <string name="settings_home_display_mode_tv">Modalità TV</string>
   <string name="settings_home_display_mode_tv_description">Il bellissimo layout immersivo a righe di Nuvio HTPC.</string>
   <string name="settings_home_hero_badge_count">Numero di badge hero</string>

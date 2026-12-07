@@ -3699,6 +3699,7 @@
   <string name="settings_home_display_mode_adaptive_description">Περικόπτει το backdrop του hero ώστε το σημείο εστίασης να παραμένει ορατό καθώς αλλάζει.</string>
   <string name="settings_home_display_mode_basic">Βασική</string>
   <string name="settings_home_display_mode_basic_description">Στατικό backdrop hero χωρίς επιπλέον εφέ.</string>
+  <string name="settings_home_display_mode_needs_hero">Χρειάζεται την ενότητα Hero: ενεργοποιήστε την Εμφάνιση Hero παρακάτω για να την αλλάξετε. Όσο το Hero είναι ανενεργό, η Λειτουργία TV εμφανίζεται ως Βασική.</string>
   <string name="settings_home_display_mode_tv">Λειτουργία TV</string>
   <string name="settings_home_display_mode_tv_description">Η όμορφη, καθηλωτική διάταξη γραμμή προς γραμμή του Nuvio HTPC.</string>
   <string name="settings_home_hero_badge_count">Πλήθος σημάτων hero</string>

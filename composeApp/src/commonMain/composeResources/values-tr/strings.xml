@@ -3698,6 +3698,7 @@
   <string name="settings_home_display_mode_adaptive_description">Hero arka planını değiştikçe odak noktası görünür kalacak şekilde kırpar.</string>
   <string name="settings_home_display_mode_basic">Temel</string>
   <string name="settings_home_display_mode_basic_description">Ekstra efekt olmadan sabit hero arka planı.</string>
+  <string name="settings_home_display_mode_needs_hero">Öne çıkanlar bölümü gerekir: değiştirmek için aşağıdan Öne çıkanları göster seçeneğini açın. Kapalıyken TV modu Temel olarak gösterilir.</string>
   <string name="settings_home_display_mode_tv">TV modu</string>
   <string name="settings_home_display_mode_tv_description">Nuvio HTPC'nin güzel, sürükleyici, satır satır düzeni.</string>
   <string name="settings_home_hero_badge_count">Hero rozet sayısı</string>

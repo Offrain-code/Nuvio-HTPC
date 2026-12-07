@@ -3703,6 +3703,7 @@
     <string name="settings_home_display_mode_adaptive_description">Recorta el fondo del destacado para mantener a la vista el punto focal a medida que cambia.</string>
     <string name="settings_home_display_mode_basic">Básico</string>
     <string name="settings_home_display_mode_basic_description">Fondo de destacado estático sin efectos adicionales.</string>
+    <string name="settings_home_display_mode_needs_hero">Necesita la sección Destacado: activa Mostrar Destacado más abajo para cambiarlo. Mientras esté desactivada, el Modo TV se muestra como Básico.</string>
     <string name="settings_home_display_mode_tv">Modo TV</string>
     <string name="settings_home_display_mode_tv_description">El diseño inmersivo y elegante, fila por fila, de Nuvio HTPC.</string>
     <string name="settings_home_hero_badge_count">Número de insignias del destacado</string>

@@ -3699,6 +3699,7 @@
     <string name="settings_home_display_mode_adaptive_description">Beschneidet das Hero-Hintergrundbild so, dass der Blickpunkt beim Wechsel im Bild bleibt.</string>
     <string name="settings_home_display_mode_basic">Einfach</string>
     <string name="settings_home_display_mode_basic_description">Statisches Hero-Hintergrundbild ohne zusätzliche Effekte.</string>
+    <string name="settings_home_display_mode_needs_hero">Braucht den Hero-Bereich: Schalte weiter unten Hero anzeigen ein, um ihn zu ändern. Solange der Hero aus ist, wird der TV-Modus als Einfach angezeigt.</string>
     <string name="settings_home_display_mode_tv">TV-Modus</string>
     <string name="settings_home_display_mode_tv_description">Das schöne, immersive Reihenlayout von Nuvio HTPC.</string>
     <string name="settings_home_hero_badge_count">Anzahl der Hero-Badges</string>

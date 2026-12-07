@@ -3812,6 +3812,7 @@
     <string name="settings_home_display_mode_adaptive_description">ヒーローの背景画像が切り替わっても、焦点が見えるように切り抜きます。</string>
     <string name="settings_home_display_mode_basic">ベーシック</string>
     <string name="settings_home_display_mode_basic_description">追加のエフェクトがない、固定のヒーロー背景画像。</string>
+    <string name="settings_home_display_mode_needs_hero">ヒーローセクションが必要です。変更するには、下の「ヒーローセクションを表示」をオンにしてください。オフの間、TVモードはベーシックとして表示されます。</string>
     <string name="settings_home_display_mode_tv">TVモード</string>
     <string name="settings_home_display_mode_tv_description">Nuvio HTPC の美しく没入感のある、1行ずつ表示するレイアウト。</string>
     <string name="settings_home_hero_badge_count">ヒーローのバッジ数</string>

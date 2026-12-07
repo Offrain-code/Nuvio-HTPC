@@ -3850,6 +3850,7 @@
     <string name="settings_home_display_mode_adaptive_description">Crops the hero backdrop to keep the focal point in view as it changes.</string>
     <string name="settings_home_display_mode_basic">Basic</string>
     <string name="settings_home_display_mode_basic_description">Static hero backdrop with no extra effects.</string>
+    <string name="settings_home_display_mode_needs_hero">Needs the hero section: turn on Show Hero Section below to change it. While the hero is off, TV Mode is shown as Basic.</string>
     <string name="settings_home_display_mode_tv">TV Mode</string>
     <string name="settings_home_display_mode_tv_description">Nuvio HTPC's beautiful, immersive, row-by-row layout.</string>
     <string name="settings_home_hero_badge_count">Hero badge count</string>

@@ -3832,6 +3832,7 @@
     <string name="settings_home_display_mode_adaptive_description">Обрезает фон шапки, сохраняя в кадре главный объект при смене изображения.</string>
     <string name="settings_home_display_mode_basic">Базовый</string>
     <string name="settings_home_display_mode_basic_description">Статичный фон шапки без дополнительных эффектов.</string>
+    <string name="settings_home_display_mode_needs_hero">Нужна витрина: чтобы изменить, включите «Показывать витрину» ниже. Пока витрина выключена, Режим ТВ показывается как Базовый.</string>
     <string name="settings_home_display_mode_tv">Режим ТВ</string>
     <string name="settings_home_display_mode_tv_description">Красивый, погружающий макет Nuvio HTPC с построчным просмотром.</string>
     <string name="settings_home_hero_badge_count">Число значков шапки</string>

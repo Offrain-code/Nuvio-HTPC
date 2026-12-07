@@ -3832,6 +3832,7 @@
     <string name="settings_home_display_mode_adaptive_description">Обрізає фон банера так, щоб головний об’єкт лишався в кадрі під час зміни.</string>
     <string name="settings_home_display_mode_basic">Базовий</string>
     <string name="settings_home_display_mode_basic_description">Статичний фон банера без додаткових ефектів.</string>
+    <string name="settings_home_display_mode_needs_hero">Потрібен головний банер: щоб змінити, увімкніть «Показувати головний банер» нижче. Поки банер вимкнено, Режим ТБ показується як Базовий.</string>
     <string name="settings_home_display_mode_tv">Режим ТБ</string>
     <string name="settings_home_display_mode_tv_description">Чудовий, імерсивний макет Nuvio HTPC по одному рядку.</string>
     <string name="settings_home_hero_badge_count">Кількість значків банера</string>

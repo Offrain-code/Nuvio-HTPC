@@ -3696,6 +3696,7 @@
   <string name="settings_home_display_mode_adaptive_description">Memotong latar belakang hero agar titik fokus tetap terlihat saat berganti.</string>
   <string name="settings_home_display_mode_basic">Dasar</string>
   <string name="settings_home_display_mode_basic_description">Latar belakang hero statis tanpa efek tambahan.</string>
+  <string name="settings_home_display_mode_needs_hero">Memerlukan bagian hero: aktifkan Tampilkan Bagian Hero di bawah untuk mengubahnya. Selama hero nonaktif, Mode TV ditampilkan sebagai Dasar.</string>
   <string name="settings_home_display_mode_tv">Mode TV</string>
   <string name="settings_home_display_mode_tv_description">Tata letak baris demi baris Nuvio HTPC yang indah dan imersif.</string>
   <string name="settings_home_hero_badge_count">Jumlah lencana hero</string>

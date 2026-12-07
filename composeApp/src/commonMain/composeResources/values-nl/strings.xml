@@ -3818,6 +3818,7 @@
     <string name="settings_home_display_mode_adaptive_description">Snijdt de hero-achtergrond bij zodat het brandpunt in beeld blijft als die wisselt.</string>
     <string name="settings_home_display_mode_basic">Basis</string>
     <string name="settings_home_display_mode_basic_description">Statische hero-achtergrond zonder extra effecten.</string>
+    <string name="settings_home_display_mode_needs_hero">Vereist de herosectie: zet Herosectie tonen hieronder aan om dit te wijzigen. Zolang die uit staat, wordt TV-modus als Basis getoond.</string>
     <string name="settings_home_display_mode_tv">TV-modus</string>
     <string name="settings_home_display_mode_tv_description">De mooie, meeslepende indeling van Nuvio HTPC, rij voor rij.</string>
     <string name="settings_home_hero_badge_count">Aantal hero-badges</string>
