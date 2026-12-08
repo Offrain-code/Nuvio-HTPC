@@ -62,6 +62,30 @@ class StreamDisplayFormatTest {
     }
 
     @Test
+    fun `an ordinary torrent result fills the AIOStreams fields`() {
+        val torrent = StreamItem(
+            name = "Torrentio\n1080p",
+            title = "The.Bear.S03E02.1080p.WEB.H264.DDP5.1.MULTI-GRP.mkv\n👤 128 💾 2.1 GB ⚙️ ThePirateBay",
+            infoHash = "abc123",
+            addonName = "Torrentio",
+            addonId = "torrentio",
+            behaviorHints = StreamBehaviorHints(filename = "The.Bear.S03E02.1080p.WEB.H264.DDP5.1.MULTI-GRP.mkv"),
+        )
+        val shown = com.nuvio.app.features.debrid.DebridStreamFormatter().formatAnyResult(
+            stream = torrent,
+            settings = DebridSettings(
+                streamNameTemplate = "{config.addonName} {stream.type::smallcaps}",
+                streamDescriptionTemplate = "{stream.title} {stream.seasonEpisode::join('')}\n" +
+                    "{stream.seeders::>0[\"👥 {stream.seeders}\"||\"\"]} {stream.container}\n" +
+                    "{metadata.title} ({metadata.type})",
+            ),
+            context = com.nuvio.app.features.debrid.DebridTemplateContext(title = "The Bear", isSeries = true),
+        )
+        assertEquals("Torrentio ᴘ2ᴘ", shown.name)
+        assertEquals("The Bear S03E02\n👥 128 mkv\nThe Bear (series)", shown.description)
+    }
+
+    @Test
     fun `custom mode with both templates at their defaults returns the stream as is`() {
         val formatted = com.nuvio.app.features.debrid.DebridStreamFormatter()
             .formatAnyResult(addonStream, DebridSettings())

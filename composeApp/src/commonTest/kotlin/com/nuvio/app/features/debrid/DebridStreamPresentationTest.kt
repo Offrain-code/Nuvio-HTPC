@@ -36,7 +36,8 @@ class DebridStreamPresentationTest {
         assertEquals("2160p TB Ready", formatted.name)
         val description = formatted.description.orEmpty()
         assertContains(description, "WEB-DL HEVC")
-        assertContains(description, "8 GB")
+        // ::bytes is decimal, as in AIOStreams: 8,589,934,592 bytes is 8.59 GB.
+        assertContains(description, "8.59 GB")
         assertContains(description, "Lost.S01E01.2160p.WEB-DL.H265.AAC-NAKSU.mkv")
     }
 

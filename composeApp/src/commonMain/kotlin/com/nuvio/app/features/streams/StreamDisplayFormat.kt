@@ -2,6 +2,7 @@ package com.nuvio.app.features.streams
 
 import com.nuvio.app.features.debrid.DebridSettings
 import com.nuvio.app.features.debrid.DebridStreamFormatter
+import com.nuvio.app.features.debrid.DebridTemplateContext
 import com.nuvio.app.features.usenet.UsenetStreamFormat
 
 /**
@@ -25,7 +26,15 @@ internal object StreamDisplayFormat {
                 subject = usenetSubject,
                 showReleaseName = showReleaseName,
             )
-            StreamFormatterMode.CUSTOM -> customFormatter.formatAnyResult(stream, debridSettings)
+            StreamFormatterMode.CUSTOM -> customFormatter.formatAnyResult(
+                stream = stream,
+                settings = debridSettings,
+                context = DebridTemplateContext(
+                    title = usenetSubject.title,
+                    year = usenetSubject.year,
+                    isSeries = usenetSubject.series,
+                ),
+            )
         }
         return UsenetStreamFormat.markDead(formatted)
     }

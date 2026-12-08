@@ -9,10 +9,18 @@ import com.nuvio.app.features.streams.StreamItem
 import com.nuvio.app.features.streams.isScorableStream
 import com.nuvio.app.features.usenet.BuiltInUsenet
 
+/** What the list is showing, for the `metadata.*` fields: the title being browsed or played. */
+data class DebridTemplateContext(
+    val title: String? = null,
+    val year: Int? = null,
+    val isSeries: Boolean? = null,
+    val season: Int? = null,
+    val episode: Int? = null,
+)
+
 class DebridStreamFormatter(
     private val engine: DebridStreamTemplateEngine = DebridStreamTemplateEngine(),
 ) {
-    private val whitespaceRegex = Regex("\\s+")
 
     fun format(
         stream: StreamItem,
@@ -27,13 +35,13 @@ class DebridStreamFormatter(
     ): StreamItem {
         if (!stream.isManagedDebridStream) return stream
         val matchedBadges = stream.badges
+        val preferences = DebridStreamMetadata.effectivePreferences(settings)
         val values = buildValues(
             stream = stream,
             matchedBadges = matchedBadges,
-            facts = facts ?: DebridStreamMetadata.facts(
-                stream = stream,
-                preferences = DebridStreamMetadata.effectivePreferences(settings),
-            ),
+            facts = facts ?: DebridStreamMetadata.facts(stream = stream, preferences = preferences),
+            preferences = preferences,
+            context = null,
         )
         val formattedName = renderName(settings.streamNameTemplate, values)
         val formattedDescription = renderDescription(settings.streamDescriptionTemplate, values)
@@ -56,19 +64,20 @@ class DebridStreamFormatter(
     fun formatAnyResult(
         stream: StreamItem,
         settings: DebridSettings,
+        context: DebridTemplateContext? = null,
     ): StreamItem {
         if (stream.addonId == BuiltInUsenet.GROUP_ID || stream.needsUsenetPreparation) return stream
         if (!stream.isScorableStream) return stream
         if (settings.canResolvePlayableLinks && stream.isManagedDebridStream) return stream
         val keepName = settings.streamNameTemplate.trim() == DebridStreamFormatterDefaults.NAME_TEMPLATE.trim()
         if (keepName && settings.streamDescriptionTemplate.isBlank()) return stream
+        val preferences = DebridStreamMetadata.effectivePreferences(settings)
         val values = buildValues(
             stream = stream,
             matchedBadges = stream.badges,
-            facts = DebridStreamMetadata.facts(
-                stream = stream,
-                preferences = DebridStreamMetadata.effectivePreferences(settings),
-            ),
+            facts = DebridStreamMetadata.facts(stream = stream, preferences = preferences),
+            preferences = preferences,
+            context = context,
         )
         val formattedName = if (keepName) "" else renderName(settings.streamNameTemplate, values)
         val formattedDescription = renderDescription(settings.streamDescriptionTemplate, values)
@@ -78,73 +87,138 @@ class DebridStreamFormatter(
         )
     }
 
+
     private fun renderName(template: String, values: Map<String, Any?>): String =
-        engine.render(template, values)
-            .lineSequence()
-            .joinToString(" ") { it.trim() }
-            .replace(whitespaceRegex, " ")
-            .trim()
+        engine.render(template, values).trim()
 
     private fun renderDescription(template: String, values: Map<String, Any?>): String =
-        engine.render(template, values)
-            .lineSequence()
-            .map { it.trim() }
-            .filter { it.isNotBlank() }
-            .joinToString("\n")
-            .trim()
+        engine.render(template, values).trim()
 
+    /**
+     * The fields of AIOStreams' formatter that this app can fill (formatters/engine/fields.ts,
+     * read 2026-12-08). Structured data from a debrid resolver (`clientResolve`) wins; otherwise the
+     * stream's traits and its file name. Fields only an AIOStreams server knows (SeaDex, regex and
+     * stream-expression scores, track lists, private/proxied) are left out, so templates treat them
+     * as absent.
+     */
     private fun buildValues(
         stream: StreamItem,
         matchedBadges: List<StreamBadge>,
         facts: DebridStreamFacts,
+        preferences: DebridStreamPreferences,
+        context: DebridTemplateContext?,
     ): Map<String, Any?> {
         val resolve = stream.clientResolve
         val raw = resolve?.stream?.raw
         val parsed = raw?.parsed
-        val seasons = parsed?.seasons.orEmpty()
-        val episodes = parsed?.episodes.orEmpty()
-        val season = resolve?.season ?: seasons.singleOrFirstOrNull()
-        val episode = resolve?.episode ?: episodes.singleOrFirstOrNull()
-        val visualTags = facts.visualTags.mapNotUnknown { it.label }
-        val audioTags = facts.audioTags.mapNotUnknown { it.label }
-        val audioChannels = facts.audioChannels.mapNotUnknown { it.label }
-        val edition = parsed?.edition ?: buildEdition(parsed)
+        val filename = raw?.filename
+            ?: resolve?.filename
+            ?: stream.behaviorHints.filename
+            ?: stream.debridCacheStatus?.cachedName
+        val releaseText = filename ?: stream.description?.lineSequence()?.firstOrNull { it.isNotBlank() }
+        val fileEpisode = releaseText?.let { SEASON_EPISODE.find(it) }
+        val seasons = parsed?.seasons.orEmpty().ifEmpty {
+            listOfNotNull(resolve?.season ?: fileEpisode?.groupValues?.get(1)?.toIntOrNull())
+        }
+        val episodes = parsed?.episodes.orEmpty().ifEmpty {
+            listOfNotNull(resolve?.episode ?: fileEpisode?.groupValues?.get(2)?.toIntOrNull())
+        }
+        val folderSeasons = parsed?.folderSeasons.orEmpty()
+        val folderEpisodes = parsed?.folderEpisodes.orEmpty()
+        val languages = languageNames(parsed, facts)
+        val userLanguages = preferences.preferredLanguages
+            .filterNot { it == DebridStreamLanguage.UNKNOWN }
+            .map { TemplateLanguages.name(it.label) }
+        val userLanguageKeys = userLanguages.map { it.lowercase() }.toSet()
+        val uLanguages = languages.filter { it.lowercase() in userLanguageKeys }
+        val editions = editions(parsed, releaseText)
+        val size = facts.size
+        val durationSeconds = facts.traits.durationSeconds
+        val extension = filename?.substringAfterLast('.', "")?.lowercase()
+            ?.takeIf { it.length in 2..4 && it.all(Char::isLetterOrDigit) }
+        val year = parsed?.year?.toString() ?: releaseText?.let { YEAR.find(it)?.value }
         val matchedBadgeNames = matchedBadges.map { it.name }
+        val flags = releaseText.orEmpty()
 
         return linkedMapOf(
-            "stream.title" to (parsed?.parsedTitle ?: resolve?.title ?: stream.title),
-            "stream.year" to parsed?.year,
-            "stream.season" to season,
-            "stream.episode" to episode,
-            "stream.seasons" to seasons,
-            "stream.episodes" to episodes,
-            "stream.seasonEpisode" to buildSeasonEpisodeList(season, episode, seasons, episodes),
-            "stream.formattedEpisodes" to formatEpisodes(episodes),
-            "stream.formattedSeasons" to formatSeasons(seasons),
-            "stream.resolution" to facts.resolution.labelUnlessUnknown(),
+            "config.addonName" to stream.addonName,
+            "stream.title" to (parsed?.parsedTitle ?: resolve?.title ?: releaseText?.let(::titleFromRelease) ?: stream.title),
+            "stream.year" to year,
+            "stream.filename" to filename,
+            "stream.folderName" to (raw?.torrentName ?: resolve?.torrentName ?: stream.resolvedTorrentName)
+                ?.takeIf { it != filename },
+            "stream.size" to size,
+            "stream.folderSize" to (raw?.folderSize ?: facts.traits.packSizeBytes),
+            "stream.bitrate" to if (size != null && durationSeconds != null && durationSeconds > 0) {
+                size * 8 / durationSeconds
+            } else {
+                null
+            },
+            "stream.duration" to durationSeconds?.let { it * 1000 },
             "stream.library" to false,
+            "stream.resolution" to facts.resolution.labelUnlessUnknown(),
             "stream.quality" to facts.quality.labelUnlessUnknown(),
-            "stream.visualTags" to visualTags,
-            "stream.audioTags" to audioTags,
-            "stream.audioChannels" to audioChannels,
-            "stream.languages" to languageValues(parsed, facts),
-            "stream.languageEmojis" to languageValues(parsed, facts).map { languageEmoji(it) },
-            "stream.size" to facts.size?.let(::DebridTemplateBytes),
-            "stream.folderSize" to raw?.folderSize?.let(::DebridTemplateBytes),
             "stream.encode" to facts.encode.labelUnlessUnknown(),
-            "stream.indexer" to (raw?.indexer ?: raw?.tracker ?: stream.sourceName),
-            "stream.network" to (parsed?.network ?: raw?.network),
+            "stream.visualTags" to facts.visualTags.mapNotUnknown { it.label },
+            "stream.audioTags" to facts.audioTags.mapNotUnknown { it.label },
+            "stream.audioChannels" to facts.audioChannels.mapNotUnknown { it.label },
             "stream.releaseGroup" to facts.releaseGroup.takeIf { it.isNotBlank() },
-            "stream.duration" to parsed?.duration,
-            "stream.edition" to edition,
-            "stream.filename" to (raw?.filename ?: resolve?.filename ?: stream.behaviorHints.filename ?: stream.debridCacheStatus?.cachedName),
-            "stream.regexMatched" to matchedBadgeNames,
-            "stream.rseMatched" to matchedBadgeNames,
+            "stream.languages" to languages,
+            "stream.uLanguages" to uLanguages,
+            "stream.languageEmojis" to emojis(languages),
+            "stream.uLanguageEmojis" to emojis(uLanguages),
+            "stream.wedontknowwhatakilometeris" to emojis(languages).map { if (it == "🇬🇧") "🇺🇸🦅" else it },
+            "stream.uWedontknowwhatakilometeris" to emojis(uLanguages).map { if (it == "🇬🇧") "🇺🇸🦅" else it },
+            "stream.languageCodes" to languages.map(TemplateLanguages::code).distinct(),
+            "stream.uLanguageCodes" to uLanguages.map(TemplateLanguages::code).distinct(),
+            "stream.smallLanguageCodes" to languages.map { smallCaps(TemplateLanguages.code(it)) }.distinct(),
+            "stream.uSmallLanguageCodes" to uLanguages.map { smallCaps(TemplateLanguages.code(it)) }.distinct(),
+            "stream.subtitles" to stream.externalSubtitles.map { TemplateLanguages.name(it.language) }.distinct(),
+            "stream.edition" to editions.firstOrNull(),
+            "stream.editions" to editions,
+            "stream.network" to (parsed?.network ?: raw?.network),
+            "stream.indexer" to (raw?.indexer ?: raw?.tracker ?: stream.sourceName),
+            "stream.site" to (raw?.tracker ?: raw?.indexer),
+            "stream.container" to extension,
+            "stream.extension" to extension,
+            "stream.season" to seasons.firstOrNull()?.toLong(),
+            "stream.episode" to episodes.firstOrNull()?.toLong(),
+            "stream.seasons" to seasons.map { it.toLong() },
+            "stream.episodes" to episodes.map { it.toLong() },
+            "stream.folderSeasons" to folderSeasons.map { it.toLong() },
+            "stream.folderEpisodes" to folderEpisodes.map { it.toLong() },
+            "stream.seasonEpisode" to listOfNotNull(formatRange("S", seasons), formatRange("E", episodes)),
+            "stream.formattedSeasons" to formatRange("S", seasons),
+            "stream.formattedEpisodes" to formatRange("E", episodes),
+            "stream.formattedFolderSeasons" to formatRange("S", folderSeasons),
+            "stream.formattedFolderEpisodes" to formatRange("E", folderEpisodes),
+            "stream.seasonPack" to (parsed?.seasonPack ?: facts.traits.isSeasonPack),
+            "stream.seeders" to seeders(stream),
+            "stream.infoHash" to (stream.infoHash ?: resolve?.infoHash),
             "stream.type" to streamType(stream, resolve),
+            "stream.repack" to Regex("\\bREPACK\\d?\\b", RegexOption.IGNORE_CASE).containsMatchIn(flags),
+            "stream.proper" to Regex("\\bPROPER\\b", RegexOption.IGNORE_CASE).containsMatchIn(flags),
+            "stream.unrated" to (parsed?.unrated == true || Regex("\\bUNRATED\\b", RegexOption.IGNORE_CASE).containsMatchIn(flags)),
+            "stream.uncensored" to Regex("\\bUNCENSORED\\b", RegexOption.IGNORE_CASE).containsMatchIn(flags),
+            "stream.upscaled" to facts.traits.isAiEnhanced,
+            "stream.regraded" to Regex("\\bREGRADED?\\b", RegexOption.IGNORE_CASE).containsMatchIn(flags),
+            "stream.dubbed" to Regex("\\bDUB(BED)?\\b", RegexOption.IGNORE_CASE).containsMatchIn(flags),
+            "stream.subbed" to Regex("\\bSUB(BED|S)?\\b", RegexOption.IGNORE_CASE).containsMatchIn(flags),
+            "stream.regexMatched" to matchedBadgeNames.firstOrNull(),
+            "stream.rankedRegexMatched" to matchedBadgeNames,
+            "stream.rseMatched" to matchedBadgeNames,
+            "service.id" to serviceId(stream),
             "service.cached" to serviceCached(stream, resolve),
             "service.shortName" to DebridProviders.shortName(serviceId(stream)),
             "service.name" to DebridProviders.displayName(serviceId(stream)),
             "addon.name" to stream.addonName,
+            "addon.presetId" to stream.addonId,
+            "metadata.title" to context?.title,
+            "metadata.year" to context?.year?.toLong(),
+            "metadata.type" to context?.isSeries?.let { if (it) "series" else "movie" },
+            "metadata.season" to (context?.season ?: seasons.firstOrNull().takeIf { context?.isSeries == true })?.toLong(),
+            "metadata.episode" to (context?.episode ?: episodes.firstOrNull().takeIf { context?.isSeries == true })?.toLong(),
+            "user.languages" to userLanguages,
         )
     }
 
@@ -164,65 +238,65 @@ class DebridStreamFormatter(
             null -> resolve?.isCached ?: stream.streamData?.serviceCached
         }
 
-    private fun streamType(stream: StreamItem, resolve: StreamClientResolve?): String =
+    /** AIOStreams' stream types: debrid, usenet, p2p, youtube, http. */
+    private fun streamType(stream: StreamItem, resolve: StreamClientResolve?): String? =
         when {
-            stream.debridCacheStatus != null -> "Debrid"
-            resolve?.type.equals("debrid", ignoreCase = true) -> "Debrid"
+            stream.debridCacheStatus != null -> "debrid"
+            resolve?.type.equals("debrid", ignoreCase = true) -> "debrid"
+            stream.needsUsenetPreparation || stream.nzbUrl != null -> "usenet"
             resolve?.type.equals("torrent", ignoreCase = true) -> "p2p"
-            else -> resolve?.type.orEmpty()
+            stream.infoHash != null -> "p2p"
+            stream.ytId != null -> "youtube"
+            stream.url != null -> "http"
+            else -> resolve?.type?.lowercase()
         }
 
-    private fun buildEdition(parsed: StreamClientResolveParsed?): String? {
-        if (parsed == null) return null
+    private fun editions(parsed: StreamClientResolveParsed?, releaseText: String?): List<String> {
+        parsed?.edition?.takeIf { it.isNotBlank() }?.let { return listOf(it) }
+        val text = releaseText.orEmpty()
         return buildList {
-            if (parsed.extended == true) add("extended")
-            if (parsed.theatrical == true) add("theatrical")
-            if (parsed.remastered == true) add("remastered")
-            if (parsed.unrated == true) add("unrated")
-        }.joinToString(" ").takeIf { it.isNotBlank() }
+            if (parsed?.extended == true || Regex("\\bEXTENDED\\b", RegexOption.IGNORE_CASE).containsMatchIn(text)) add("Extended")
+            if (parsed?.theatrical == true || Regex("\\bTHEATRICAL\\b", RegexOption.IGNORE_CASE).containsMatchIn(text)) add("Theatrical")
+            if (parsed?.remastered == true || Regex("\\bREMASTERED\\b", RegexOption.IGNORE_CASE).containsMatchIn(text)) add("Remastered")
+            if (parsed?.unrated == true || Regex("\\bUNRATED\\b", RegexOption.IGNORE_CASE).containsMatchIn(text)) add("Unrated")
+            if (Regex("\\bDIRECTOR'?S[ .]CUT\\b", RegexOption.IGNORE_CASE).containsMatchIn(text)) add("Director's Cut")
+            if (Regex("\\bIMAX\\b", RegexOption.IGNORE_CASE).containsMatchIn(text)) add("IMAX")
+        }
     }
 
-    private fun buildSeasonEpisodeList(
-        season: Int?,
-        episode: Int?,
-        seasons: List<Int>,
-        episodes: List<Int>,
-    ): List<String> {
-        if (season != null && episode != null) return listOf("S${season.twoDigits()}E${episode.twoDigits()}")
-        if (seasons.isEmpty() || episodes.isEmpty()) return emptyList()
-        return seasons.flatMap { s -> episodes.map { e -> "S${s.twoDigits()}E${e.twoDigits()}" } }
+    /** "S01", or "S01-05" for a run, as AIOStreams writes them; null when there are none. */
+    private fun formatRange(prefix: String, numbers: List<Int>): String? {
+        if (numbers.isEmpty()) return null
+        val first = numbers.first().twoDigits()
+        return if (numbers.size == 1) "$prefix$first" else "$prefix$first-${numbers.last().twoDigits()}"
     }
-
-    private fun formatEpisodes(episodes: List<Int>): String =
-        episodes.joinToString(" | ") { "E${it.twoDigits()}" }
-
-    private fun formatSeasons(seasons: List<Int>): String =
-        seasons.joinToString(" | ") { "S${it.twoDigits()}" }
-
-    private fun List<Int>.singleOrFirstOrNull(): Int? =
-        singleOrNull() ?: firstOrNull()
 
     private fun Int.twoDigits(): String = toString().padStart(2, '0')
 
-    private fun languageValues(parsed: StreamClientResolveParsed?, facts: DebridStreamFacts): List<String> =
-        parsed?.languages.orEmpty().ifEmpty { facts.languages.map { it.code } }
+    private fun languageNames(parsed: StreamClientResolveParsed?, facts: DebridStreamFacts): List<String> =
+        parsed?.languages.orEmpty()
+            .ifEmpty { facts.languages.filterNot { it == DebridStreamLanguage.UNKNOWN }.map { it.label } }
+            .map(TemplateLanguages::name)
+            .distinctBy { it.lowercase() }
 
-    private fun languageEmoji(language: String): String =
-        when (language.lowercase()) {
-            "en", "eng", "english" -> "GB"
-            "hi", "hin", "hindi" -> "IN"
-            "ml", "mal", "malayalam" -> "IN"
-            "ta", "tam", "tamil" -> "IN"
-            "te", "tel", "telugu" -> "IN"
-            "ja", "jpn", "japanese" -> "JP"
-            "ko", "kor", "korean" -> "KR"
-            "fr", "fre", "fra", "french" -> "FR"
-            "es", "spa", "spanish" -> "ES"
-            "de", "ger", "deu", "german" -> "DE"
-            "it", "ita", "italian" -> "IT"
-            "multi" -> "Multi"
-            else -> language
-        }
+    private fun emojis(languages: List<String>): List<String> =
+        languages.map { TemplateLanguages.emoji(it) ?: it }.distinct()
+
+    private fun smallCaps(text: String): String =
+        text.map { char -> SMALL_CAPS[char.uppercaseChar()] ?: char }.joinToString("")
+
+    /** Torrentio, Comet and AIOStreams put seeders in the text as "👤 42". */
+    private fun seeders(stream: StreamItem): Long? =
+        listOfNotNull(stream.name, stream.title, stream.description)
+            .firstNotNullOfOrNull { SEEDERS.find(it)?.groupValues?.get(1)?.toLongOrNull() }
+
+    /** The words of a release name before its year or episode: "The.Bear.S03E01..." gives "The Bear". */
+    private fun titleFromRelease(release: String): String? {
+        val name = release.substringAfterLast('/').substringAfterLast('\\')
+        val cut = listOfNotNull(SEASON_EPISODE.find(name)?.range?.first, YEAR.find(name)?.range?.first).minOrNull()
+            ?: return null
+        return name.substring(0, cut).replace('.', ' ').replace('_', ' ').trim(' ', '-', '(', '[').takeIf { it.isNotBlank() }
+    }
 
     private inline fun <T> List<T>.mapNotUnknown(label: (T) -> String): List<String> =
         map(label).filterNot { it.equals("Unknown", ignoreCase = true) }
@@ -235,4 +309,11 @@ class DebridStreamFormatter(
 
     private fun DebridStreamEncode.labelUnlessUnknown(): String? =
         label.takeUnless { this == DebridStreamEncode.UNKNOWN }
+
+    private companion object {
+        val SEASON_EPISODE = Regex("\\bS(\\d{1,2})[ ._-]?E(\\d{1,3})\\b", RegexOption.IGNORE_CASE)
+        val YEAR = Regex("\\b(19\\d{2}|20\\d{2})\\b")
+        val SEEDERS = Regex("👤\\s*(\\d+)")
+        val SMALL_CAPS: Map<Char, Char> = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".zip("ᴀʙᴄᴅᴇғɢʜɪᴊᴋʟᴍɴᴏᴘǫʀꜱᴛᴜᴠᴡxʏᴢ").toMap()
+    }
 }
