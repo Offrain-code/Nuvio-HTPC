@@ -1434,8 +1434,14 @@
     <string name="settings_stream_player_badges_same">與串流徽章相同</string>
     <string name="settings_stream_addon_logo_title">附加元件標誌</string>
     <string name="settings_stream_addon_logo_description">在串流來源旁顯示附加元件標誌與名稱。</string>
-    <string name="settings_stream_usenet_formatter_title">對所有結果使用 Usenet 格式</string>
-    <string name="settings_stream_usenet_formatter_description">以內建的 Usenet 版面（解析度、標題、HDR、發佈組與音訊）格式化附加元件與 debrid 串流。</string>
+    <string name="settings_stream_formatter_title">串流格式</string>
+    <string name="settings_stream_formatter_description">依外掛給出的名稱、HTPC 版面，或你自己的名稱與描述範本顯示結果。</string>
+    <string name="settings_stream_formatter_addon">外掛</string>
+    <string name="settings_stream_formatter_htpc">HTPC</string>
+    <string name="settings_stream_formatter_custom">自訂</string>
+    <string name="settings_stream_formatter_addon_description">依各外掛給出的名稱顯示結果。Debrid 連結使用下方範本。</string>
+    <string name="settings_stream_formatter_htpc_description">內建 HTPC 版面：解析度、標題、HDR、發行組與音訊。</string>
+    <string name="settings_stream_formatter_custom_description">所有結果都使用下方範本。名稱範本維持預設時保留外掛給出的名稱。</string>
     <string name="settings_stream_display_section">顯示</string>
     <string name="settings_stream_badge_position_title">徽章位置</string>
     <string name="settings_stream_badge_position_description">選擇 Fusion 與大小徽章顯示在串流卡片上方或下方。</string>

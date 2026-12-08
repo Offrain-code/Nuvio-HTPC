@@ -2054,8 +2054,14 @@
     <string name="settings_stream_player_badges_same">Igual que las insignias de streams</string>
     <string name="settings_stream_addon_logo_title">Logotipo del complemento</string>
     <string name="settings_stream_addon_logo_description">Muestra el logotipo y el nombre del complemento junto a las fuentes de streams.</string>
-    <string name="settings_stream_usenet_formatter_title">Usar el formato de Usenet en todos los resultados</string>
-    <string name="settings_stream_usenet_formatter_description">Muestra los streams de complementos y debrid con el diseño del Usenet integrado (resolución, título, HDR, grupo de lanzamiento y audio).</string>
+    <string name="settings_stream_formatter_title">Formato de streams</string>
+    <string name="settings_stream_formatter_description">Muestra los resultados como los nombra el complemento, con el diseño HTPC o con tus propias plantillas de nombre y descripción.</string>
+    <string name="settings_stream_formatter_addon">Complemento</string>
+    <string name="settings_stream_formatter_htpc">HTPC</string>
+    <string name="settings_stream_formatter_custom">Personalizado</string>
+    <string name="settings_stream_formatter_addon_description">Los resultados como los nombra cada complemento. Los enlaces debrid usan las plantillas de abajo.</string>
+    <string name="settings_stream_formatter_htpc_description">El diseño HTPC integrado: resolución, título, HDR, grupo de publicación y audio.</string>
+    <string name="settings_stream_formatter_custom_description">Cada resultado usa las plantillas de abajo. Si la plantilla de nombre queda por defecto, se mantiene el nombre del complemento.</string>
     <string name="settings_stream_display_section">Visualización</string>
     <string name="settings_stream_badge_position_title">Posición de las insignias</string>
     <string name="settings_stream_badge_position_description">Elige si las insignias Fusion y de tamaño aparecen encima o debajo de las tarjetas de streams.</string>

@@ -2451,8 +2451,14 @@
     <string name="settings_stream_player_badges_same">Identique aux badges de stream</string>
     <string name="settings_stream_addon_logo_title">Logo de l’addon</string>
     <string name="settings_stream_addon_logo_description">Affiche le logo et le nom de l’addon à côté des sources de stream.</string>
-    <string name="settings_stream_usenet_formatter_title">Format Usenet pour tous les résultats</string>
-    <string name="settings_stream_usenet_formatter_description">Affiche les streams des addons et du debrid avec la mise en page de l’Usenet intégré (résolution, titre, HDR, groupe de release et audio).</string>
+    <string name="settings_stream_formatter_title">Format des flux</string>
+    <string name="settings_stream_formatter_description">Afficher les résultats tels que l'addon les nomme, avec la mise en page HTPC ou avec vos propres modèles de nom et de description.</string>
+    <string name="settings_stream_formatter_addon">Addon</string>
+    <string name="settings_stream_formatter_htpc">HTPC</string>
+    <string name="settings_stream_formatter_custom">Personnalisé</string>
+    <string name="settings_stream_formatter_addon_description">Les résultats tels que chaque addon les nomme. Les liens debrid utilisent les modèles ci-dessous.</string>
+    <string name="settings_stream_formatter_htpc_description">La mise en page HTPC intégrée : résolution, titre, HDR, groupe de release et audio.</string>
+    <string name="settings_stream_formatter_custom_description">Chaque résultat utilise les modèles ci-dessous. Un modèle de nom laissé par défaut garde le nom de l'addon.</string>
     <string name="settings_stream_display_section">Affichage</string>
     <string name="settings_stream_badge_position_title">Position des badges</string>
     <string name="settings_stream_badge_position_description">Choisissez si les badges Fusion et de taille apparaissent au-dessus ou au-dessous des cartes de stream.</string>

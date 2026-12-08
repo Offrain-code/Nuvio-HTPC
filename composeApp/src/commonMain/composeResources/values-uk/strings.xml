@@ -1434,8 +1434,14 @@
     <string name="settings_stream_player_badges_same">Ті самі, що й для потоків</string>
     <string name="settings_stream_addon_logo_title">Логотип аддона</string>
     <string name="settings_stream_addon_logo_description">Показувати логотип і назву аддона біля джерел потоку.</string>
-    <string name="settings_stream_usenet_formatter_title">Використовувати форматувальник Usenet для всіх результатів</string>
-    <string name="settings_stream_usenet_formatter_description">Форматувати потоки аддонів і debrid за вбудованою розкладкою Usenet (роздільна здатність, назва, HDR, релізна група й аудіо).</string>
+    <string name="settings_stream_formatter_title">Формат потоків</string>
+    <string name="settings_stream_formatter_description">Показувати результати так, як їх називає доповнення, у розкладці HTPC або за власними шаблонами назви й опису.</string>
+    <string name="settings_stream_formatter_addon">Доповнення</string>
+    <string name="settings_stream_formatter_htpc">HTPC</string>
+    <string name="settings_stream_formatter_custom">Власний</string>
+    <string name="settings_stream_formatter_addon_description">Результати так, як їх називає кожне доповнення. Посилання debrid використовують шаблони нижче.</string>
+    <string name="settings_stream_formatter_htpc_description">Вбудована розкладка HTPC: роздільність, назва, HDR, реліз-група та звук.</string>
+    <string name="settings_stream_formatter_custom_description">Кожен результат використовує шаблони нижче. Шаблон назви за замовчуванням залишає назву з доповнення.</string>
     <string name="settings_stream_display_section">Відображення</string>
     <string name="settings_stream_badge_position_title">Розташування значків</string>
     <string name="settings_stream_badge_position_description">Виберіть, де показувати значки Fusion і розміру: над чи під картками потоків.</string>

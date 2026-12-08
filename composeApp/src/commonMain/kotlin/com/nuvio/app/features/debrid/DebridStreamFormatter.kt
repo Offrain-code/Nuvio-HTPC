@@ -6,6 +6,8 @@ import com.nuvio.app.features.streams.StreamClientResolveParsed
 import com.nuvio.app.features.streams.StreamDebridCacheState
 import com.nuvio.app.features.streams.StreamBadge
 import com.nuvio.app.features.streams.StreamItem
+import com.nuvio.app.features.streams.isScorableStream
+import com.nuvio.app.features.usenet.BuiltInUsenet
 
 class DebridStreamFormatter(
     private val engine: DebridStreamTemplateEngine = DebridStreamTemplateEngine(),
@@ -33,17 +35,8 @@ class DebridStreamFormatter(
                 preferences = DebridStreamMetadata.effectivePreferences(settings),
             ),
         )
-        val formattedName = engine.render(settings.streamNameTemplate, values)
-            .lineSequence()
-            .joinToString(" ") { it.trim() }
-            .replace(whitespaceRegex, " ")
-            .trim()
-        val formattedDescription = engine.render(settings.streamDescriptionTemplate, values)
-            .lineSequence()
-            .map { it.trim() }
-            .filter { it.isNotBlank() }
-            .joinToString("\n")
-            .trim()
+        val formattedName = renderName(settings.streamNameTemplate, values)
+        val formattedDescription = renderDescription(settings.streamDescriptionTemplate, values)
 
         return stream.copy(
             name = formattedName.ifBlank { stream.name ?: DebridProviders.displayName(serviceId(stream)) },
@@ -51,6 +44,54 @@ class DebridStreamFormatter(
             badges = stream.badges,
         )
     }
+
+    /**
+     * The templates applied to any result, for Settings > Streams > Stream formatter: Custom.
+     *
+     * Debrid links shown by [DebridStreamPresentation] were formatted with these templates when they
+     * loaded, so they come back unchanged rather than formatted twice. A name template left at its
+     * default keeps the addon's own name: that default ("2160p RD Instant") describes a debrid link.
+     * Built-in Usenet rows and notice rows (no release in them) are left alone too.
+     */
+    fun formatAnyResult(
+        stream: StreamItem,
+        settings: DebridSettings,
+    ): StreamItem {
+        if (stream.addonId == BuiltInUsenet.GROUP_ID || stream.needsUsenetPreparation) return stream
+        if (!stream.isScorableStream) return stream
+        if (settings.canResolvePlayableLinks && stream.isManagedDebridStream) return stream
+        val keepName = settings.streamNameTemplate.trim() == DebridStreamFormatterDefaults.NAME_TEMPLATE.trim()
+        if (keepName && settings.streamDescriptionTemplate.isBlank()) return stream
+        val values = buildValues(
+            stream = stream,
+            matchedBadges = stream.badges,
+            facts = DebridStreamMetadata.facts(
+                stream = stream,
+                preferences = DebridStreamMetadata.effectivePreferences(settings),
+            ),
+        )
+        val formattedName = if (keepName) "" else renderName(settings.streamNameTemplate, values)
+        val formattedDescription = renderDescription(settings.streamDescriptionTemplate, values)
+        return stream.copy(
+            name = formattedName.ifBlank { stream.name },
+            description = formattedDescription.ifBlank { stream.description },
+        )
+    }
+
+    private fun renderName(template: String, values: Map<String, Any?>): String =
+        engine.render(template, values)
+            .lineSequence()
+            .joinToString(" ") { it.trim() }
+            .replace(whitespaceRegex, " ")
+            .trim()
+
+    private fun renderDescription(template: String, values: Map<String, Any?>): String =
+        engine.render(template, values)
+            .lineSequence()
+            .map { it.trim() }
+            .filter { it.isNotBlank() }
+            .joinToString("\n")
+            .trim()
 
     private fun buildValues(
         stream: StreamItem,

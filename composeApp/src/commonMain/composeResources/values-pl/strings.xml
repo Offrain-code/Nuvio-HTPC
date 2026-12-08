@@ -1353,8 +1353,14 @@
   <string name="settings_stream_player_badges_same">Taki sam jak plakietki źródeł</string>
   <string name="settings_stream_addon_logo_title">Logo dodatku</string>
   <string name="settings_stream_addon_logo_description">Pokazuj logo i nazwę dodatku obok źródeł.</string>
-  <string name="settings_stream_usenet_formatter_title">Format Usenetu dla wszystkich wyników</string>
-  <string name="settings_stream_usenet_formatter_description">Formatuj streamy z dodatków i debridu według układu wbudowanego Usenetu (rozdzielczość, tytuł, HDR, grupa wydania i dźwięk).</string>
+  <string name="settings_stream_formatter_title">Format strumieni</string>
+  <string name="settings_stream_formatter_description">Pokazuj wyniki tak, jak nazywa je dodatek, w układzie HTPC lub według własnych szablonów nazwy i opisu.</string>
+  <string name="settings_stream_formatter_addon">Dodatek</string>
+  <string name="settings_stream_formatter_htpc">HTPC</string>
+  <string name="settings_stream_formatter_custom">Własny</string>
+  <string name="settings_stream_formatter_addon_description">Wyniki tak, jak nazywa je każdy dodatek. Linki debrid używają szablonów poniżej.</string>
+  <string name="settings_stream_formatter_htpc_description">Wbudowany układ HTPC: rozdzielczość, tytuł, HDR, grupa wydania i dźwięk.</string>
+  <string name="settings_stream_formatter_custom_description">Każdy wynik używa szablonów poniżej. Domyślny szablon nazwy zostawia nazwę z dodatku.</string>
   <string name="settings_stream_display_section">Wyświetlanie</string>
   <string name="settings_stream_badge_position_title">Pozycja plakietek</string>
   <string name="settings_stream_badge_position_description">Wybierz, czy plakietki Fusion i rozmiaru mają się pojawiać nad kartami źródeł, czy pod nimi.</string>

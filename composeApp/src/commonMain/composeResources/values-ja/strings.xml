@@ -1434,8 +1434,14 @@
     <string name="settings_stream_player_badges_same">ストリームのバッジと同じ</string>
     <string name="settings_stream_addon_logo_title">アドオンロゴ</string>
     <string name="settings_stream_addon_logo_description">ストリームソースの横にアドオンのロゴと名前を表示します。</string>
-    <string name="settings_stream_usenet_formatter_title">すべての結果に Usenet フォーマッターを使用</string>
-    <string name="settings_stream_usenet_formatter_description">アドオンと連携サービスのストリームを、内蔵の Usenet レイアウト（解像度、タイトル、HDR、リリースグループ、音声）で整形します。</string>
+    <string name="settings_stream_formatter_title">ストリームの表示形式</string>
+    <string name="settings_stream_formatter_description">アドオンが付けた名前のまま、HTPC レイアウト、または独自の名前・説明テンプレートで結果を表示します。</string>
+    <string name="settings_stream_formatter_addon">アドオン</string>
+    <string name="settings_stream_formatter_htpc">HTPC</string>
+    <string name="settings_stream_formatter_custom">カスタム</string>
+    <string name="settings_stream_formatter_addon_description">各アドオンが付けた名前のまま表示します。Debrid リンクは下のテンプレートを使います。</string>
+    <string name="settings_stream_formatter_htpc_description">内蔵の HTPC レイアウト: 解像度、タイトル、HDR、リリースグループ、音声。</string>
+    <string name="settings_stream_formatter_custom_description">すべての結果に下のテンプレートを使います。名前テンプレートが既定のままならアドオンの名前を残します。</string>
     <string name="settings_stream_display_section">表示</string>
     <string name="settings_stream_badge_position_title">バッジの位置</string>
     <string name="settings_stream_badge_position_description">Fusionバッジとサイズバッジをストリームカードの上下どちらに表示するかを選択します。</string>

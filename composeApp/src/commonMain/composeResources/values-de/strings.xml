@@ -2057,8 +2057,14 @@
     <string name="settings_stream_player_badges_same">Wie Stream-Badges</string>
     <string name="settings_stream_addon_logo_title">Addon-Logo</string>
     <string name="settings_stream_addon_logo_description">Addon-Logo und -Namen neben Stream-Quellen anzeigen.</string>
-    <string name="settings_stream_usenet_formatter_title">Usenet-Format für alle Ergebnisse</string>
-    <string name="settings_stream_usenet_formatter_description">Addon- und Debrid-Streams im Layout des integrierten Usenet anzeigen (Auflösung, Titel, HDR, Release-Gruppe und Audio).</string>
+    <string name="settings_stream_formatter_title">Stream-Formatierung</string>
+    <string name="settings_stream_formatter_description">Ergebnisse so zeigen, wie das Addon sie benennt, im HTPC-Layout oder mit eigenen Vorlagen für Name und Beschreibung.</string>
+    <string name="settings_stream_formatter_addon">Addon</string>
+    <string name="settings_stream_formatter_htpc">HTPC</string>
+    <string name="settings_stream_formatter_custom">Eigene</string>
+    <string name="settings_stream_formatter_addon_description">Ergebnisse so, wie jedes Addon sie benennt. Debrid-Links nutzen die Vorlagen unten.</string>
+    <string name="settings_stream_formatter_htpc_description">Das eingebaute HTPC-Layout: Auflösung, Titel, HDR, Release-Gruppe und Audio.</string>
+    <string name="settings_stream_formatter_custom_description">Jedes Ergebnis nutzt die Vorlagen unten. Bleibt die Namensvorlage auf Standard, bleibt der Name des Addons.</string>
     <string name="settings_stream_display_section">Anzeige</string>
     <string name="settings_stream_badge_position_title">Badge-Position</string>
     <string name="settings_stream_badge_position_description">Wähle, ob Fusion- und Größen-Badges über oder unter den Stream-Karten erscheinen.</string>

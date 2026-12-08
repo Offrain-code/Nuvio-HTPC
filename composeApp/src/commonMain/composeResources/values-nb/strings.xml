@@ -1353,8 +1353,14 @@
   <string name="settings_stream_player_badges_same">Samme som strømmemerker</string>
   <string name="settings_stream_addon_logo_title">Tilleggslogo</string>
   <string name="settings_stream_addon_logo_description">Vis tilleggets logo og navn ved siden av strømmekilder.</string>
-  <string name="settings_stream_usenet_formatter_title">Bruk Usenet-formatet for alle resultater</string>
-  <string name="settings_stream_usenet_formatter_description">Formater strømmer fra tillegg og debrid med oppsettet til innebygd Usenet (oppløsning, tittel, HDR, utgivelsesgruppe og lyd).</string>
+  <string name="settings_stream_formatter_title">Strømformat</string>
+  <string name="settings_stream_formatter_description">Vis resultatene slik tillegget navngir dem, med HTPC-oppsettet eller med egne maler for navn og beskrivelse.</string>
+  <string name="settings_stream_formatter_addon">Tillegg</string>
+  <string name="settings_stream_formatter_htpc">HTPC</string>
+  <string name="settings_stream_formatter_custom">Egendefinert</string>
+  <string name="settings_stream_formatter_addon_description">Resultatene slik hvert tillegg navngir dem. Debrid-lenker bruker malene nedenfor.</string>
+  <string name="settings_stream_formatter_htpc_description">Det innebygde HTPC-oppsettet: oppløsning, tittel, HDR, utgivelsesgruppe og lyd.</string>
+  <string name="settings_stream_formatter_custom_description">Hvert resultat bruker malene nedenfor. En navnemal som står på standard beholder tilleggets navn.</string>
   <string name="settings_stream_display_section">Visning</string>
   <string name="settings_stream_badge_position_title">Merkeposisjon</string>
   <string name="settings_stream_badge_position_description">Velg om Fusion- og størrelsesmerker vises over eller under strømmekortene.</string>

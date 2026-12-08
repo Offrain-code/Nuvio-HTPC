@@ -1353,8 +1353,14 @@
   <string name="settings_stream_player_badges_same">Stejný jako odznaky streamů</string>
   <string name="settings_stream_addon_logo_title">Logo doplňku</string>
   <string name="settings_stream_addon_logo_description">Zobrazit logo a název doplňku vedle zdrojů streamů.</string>
-  <string name="settings_stream_usenet_formatter_title">Použít formát Usenetu pro všechny výsledky</string>
-  <string name="settings_stream_usenet_formatter_description">Formátovat streamy z doplňků a debridu podle vestavěného rozvržení Usenetu (rozlišení, název, HDR, skupina vydání a zvuk).</string>
+  <string name="settings_stream_formatter_title">Formát streamů</string>
+  <string name="settings_stream_formatter_description">Zobrazit výsledky tak, jak je pojmenuje doplněk, v rozvržení HTPC, nebo podle vlastních šablon názvu a popisu.</string>
+  <string name="settings_stream_formatter_addon">Doplněk</string>
+  <string name="settings_stream_formatter_htpc">HTPC</string>
+  <string name="settings_stream_formatter_custom">Vlastní</string>
+  <string name="settings_stream_formatter_addon_description">Výsledky tak, jak je pojmenuje každý doplněk. Odkazy debrid používají šablony níže.</string>
+  <string name="settings_stream_formatter_htpc_description">Vestavěné rozvržení HTPC: rozlišení, název, HDR, skupina vydání a zvuk.</string>
+  <string name="settings_stream_formatter_custom_description">Každý výsledek používá šablony níže. Výchozí šablona názvu ponechá název od doplňku.</string>
   <string name="settings_stream_display_section">Zobrazení</string>
   <string name="settings_stream_badge_position_title">Poloha odznaků</string>
   <string name="settings_stream_badge_position_description">Vyberte, zda se odznaky Fusion a velikosti zobrazí nad kartami streamů, nebo pod nimi.</string>

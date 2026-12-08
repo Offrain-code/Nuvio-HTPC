@@ -1583,9 +1583,27 @@ private fun settingsSearchEntries(
     )
     addRow(
         page = SettingsPage.Streams,
-        key = "stream-usenet-formatter",
-        title = resolve(Res.string.settings_stream_usenet_formatter_title),
-        description = resolve(Res.string.settings_stream_usenet_formatter_description),
+        key = "stream-formatter",
+        title = resolve(Res.string.settings_stream_formatter_title),
+        description = resolve(Res.string.settings_stream_formatter_description),
+        pageLabel = streamsPage,
+        section = resolve(Res.string.settings_stream_display_section),
+        icon = Icons.Rounded.Style,
+    )
+    addRow(
+        page = SettingsPage.Streams,
+        key = "debrid-template-name",
+        title = resolve(Res.string.settings_debrid_name_template),
+        description = resolve(Res.string.settings_debrid_name_template_description),
+        pageLabel = streamsPage,
+        section = resolve(Res.string.settings_stream_display_section),
+        icon = Icons.Rounded.Style,
+    )
+    addRow(
+        page = SettingsPage.Streams,
+        key = "debrid-template-description",
+        title = resolve(Res.string.settings_debrid_description_template),
+        description = resolve(Res.string.settings_debrid_description_template_description),
         pageLabel = streamsPage,
         section = resolve(Res.string.settings_stream_display_section),
         icon = Icons.Rounded.Style,
@@ -2596,8 +2614,6 @@ private fun settingsSearchEntries(
         PlaybackSearchRow("debrid-result-limit", resolve(Res.string.settings_debrid_max_results), resolve(Res.string.settings_debrid_max_results_desc), resolve(Res.string.settings_debrid_section_result_management)),
         PlaybackSearchRow("debrid-sort", resolve(Res.string.settings_debrid_sort_results), resolve(Res.string.settings_debrid_sort_results_desc), resolve(Res.string.settings_debrid_section_result_management)),
         PlaybackSearchRow("debrid-size", resolve(Res.string.settings_debrid_size_range), resolve(Res.string.settings_debrid_size_range_desc), resolve(Res.string.settings_debrid_section_result_management)),
-        PlaybackSearchRow("debrid-template-name", resolve(Res.string.settings_debrid_name_template), resolve(Res.string.settings_debrid_name_template_description), resolve(Res.string.settings_debrid_section_formatting)),
-        PlaybackSearchRow("debrid-template-description", resolve(Res.string.settings_debrid_description_template), resolve(Res.string.settings_debrid_description_template_description), resolve(Res.string.settings_debrid_section_formatting)),
     ).forEach { row ->
         addRow(
             page = SettingsPage.Debrid,

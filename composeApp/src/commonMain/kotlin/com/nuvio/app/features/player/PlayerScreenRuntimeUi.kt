@@ -2149,7 +2149,8 @@ private fun PlayerScreenRuntime.buildPlayerControlSourceItems(
     val isEpisode = activeEpisodeNumber != null
     val metaId = parentMetaId
     val metaType = contentType ?: parentMetaType
-    val useUsenetFormatter = StreamBadgeSettingsRepository.uiState.value.useUsenetFormatterForAll
+    val streamFormatter = StreamBadgeSettingsRepository.uiState.value.streamFormatter
+    val formatterDebridSettings = DebridSettingsRepository.uiState.value
     val showUsenetReleaseName = com.nuvio.app.features.usenet.UsenetSettingsRepository.uiState.value.sources.showReleaseNames
     val mediaTitle = title
     val failedUsenetVersion by com.nuvio.app.features.usenet.UsenetFailedReleases.version.collectAsState()
@@ -2165,7 +2166,8 @@ private fun PlayerScreenRuntime.buildPlayerControlSourceItems(
         metaType,
         sortOrder,
         cachedFirst,
-        useUsenetFormatter,
+        streamFormatter,
+        formatterDebridSettings,
         showUsenetReleaseName,
         mediaTitle,
     ) {
@@ -2206,7 +2208,7 @@ private fun PlayerScreenRuntime.buildPlayerControlSourceItems(
     }
     // The dead-release marks change while failover checks releases (a dozen times in a few seconds). They
     // only rename rows, so they redo the rows here rather than the scoring and sorting above.
-    return remember(rows, failedUsenetVersion, canResolveDebrid, scoreProfile, useUsenetFormatter, showUsenetReleaseName, mediaTitle, isEpisode) {
+    return remember(rows, failedUsenetVersion, canResolveDebrid, scoreProfile, streamFormatter, formatterDebridSettings, showUsenetReleaseName, mediaTitle, isEpisode) {
         val usenetSubject = com.nuvio.app.features.usenet.UsenetStreamFormat.Subject(
             title = mediaTitle,
             year = null,
@@ -2215,16 +2217,12 @@ private fun PlayerScreenRuntime.buildPlayerControlSourceItems(
         rows.map { (entry, isCurrent, score) ->
             val (originalIndex, item) = entry
             val (filterId, stream) = item
-            val displayStream = com.nuvio.app.features.usenet.UsenetStreamFormat.markDead(
-                if (useUsenetFormatter) {
-                    com.nuvio.app.features.usenet.UsenetStreamFormat.formatForAllResults(
-                        stream = stream,
-                        subject = usenetSubject,
-                        showReleaseName = showUsenetReleaseName,
-                    )
-                } else {
-                    stream
-                },
+            val displayStream = com.nuvio.app.features.streams.StreamDisplayFormat.apply(
+                stream = stream,
+                mode = streamFormatter,
+                usenetSubject = usenetSubject,
+                showReleaseName = showUsenetReleaseName,
+                debridSettings = formatterDebridSettings,
             )
             playerControlSourceItem(
                 originalIndex = originalIndex,
@@ -2249,7 +2247,8 @@ private fun PlayerScreenRuntime.buildPlayerControlEpisodeStreamItems(): List<Pla
     val groups = episodeStreamsRepoState.groups
     val metaId = parentMetaId
     val metaType = contentType ?: parentMetaType
-    val useUsenetFormatter = StreamBadgeSettingsRepository.uiState.value.useUsenetFormatterForAll
+    val streamFormatter = StreamBadgeSettingsRepository.uiState.value.streamFormatter
+    val formatterDebridSettings = DebridSettingsRepository.uiState.value
     val showUsenetReleaseName = com.nuvio.app.features.usenet.UsenetSettingsRepository.uiState.value.sources.showReleaseNames
     val mediaTitle = title
     val failedUsenetVersion by com.nuvio.app.features.usenet.UsenetFailedReleases.version.collectAsState()
@@ -2272,7 +2271,7 @@ private fun PlayerScreenRuntime.buildPlayerControlEpisodeStreamItems(): List<Pla
         indexedStreams.map { entry -> entry to scores[entry.index] }
     }
     // As for the source list: a dead-release mark only renames rows.
-    return remember(rows, failedUsenetVersion, canResolveDebrid, scoreProfile, useUsenetFormatter, showUsenetReleaseName, mediaTitle) {
+    return remember(rows, failedUsenetVersion, canResolveDebrid, scoreProfile, streamFormatter, formatterDebridSettings, showUsenetReleaseName, mediaTitle) {
         val usenetSubject = com.nuvio.app.features.usenet.UsenetStreamFormat.Subject(
             title = mediaTitle,
             year = null,
@@ -2281,16 +2280,12 @@ private fun PlayerScreenRuntime.buildPlayerControlEpisodeStreamItems(): List<Pla
         rows.map { (entry, score) ->
             val (index, item) = entry
             val (filterId, stream) = item
-            val displayStream = com.nuvio.app.features.usenet.UsenetStreamFormat.markDead(
-                if (useUsenetFormatter) {
-                    com.nuvio.app.features.usenet.UsenetStreamFormat.formatForAllResults(
-                        stream = stream,
-                        subject = usenetSubject,
-                        showReleaseName = showUsenetReleaseName,
-                    )
-                } else {
-                    stream
-                },
+            val displayStream = com.nuvio.app.features.streams.StreamDisplayFormat.apply(
+                stream = stream,
+                mode = streamFormatter,
+                usenetSubject = usenetSubject,
+                showReleaseName = showUsenetReleaseName,
+                debridSettings = formatterDebridSettings,
             )
             playerControlSourceItem(
                 originalIndex = index,

@@ -1434,8 +1434,14 @@
     <string name="settings_stream_player_badges_same">Mesmos emblemas de stream</string>
     <string name="settings_stream_addon_logo_title">Logo do addon</string>
     <string name="settings_stream_addon_logo_description">Mostra o logo e o nome do addon ao lado das fontes de stream.</string>
-    <string name="settings_stream_usenet_formatter_title">Usar o formatador Usenet em todos os resultados</string>
-    <string name="settings_stream_usenet_formatter_description">Formata streams de addons e debrid usando o layout Usenet integrado (resolução, título, HDR, grupo de lançamento e áudio).</string>
+    <string name="settings_stream_formatter_title">Formato das streams</string>
+    <string name="settings_stream_formatter_description">Mostrar os resultados como o addon os nomeia, no layout HTPC ou com seus próprios modelos de nome e descrição.</string>
+    <string name="settings_stream_formatter_addon">Addon</string>
+    <string name="settings_stream_formatter_htpc">HTPC</string>
+    <string name="settings_stream_formatter_custom">Personalizado</string>
+    <string name="settings_stream_formatter_addon_description">Os resultados como cada addon os nomeia. Os links debrid usam os modelos abaixo.</string>
+    <string name="settings_stream_formatter_htpc_description">O layout HTPC embutido: resolução, título, HDR, grupo de lançamento e áudio.</string>
+    <string name="settings_stream_formatter_custom_description">Cada resultado usa os modelos abaixo. Um modelo de nome deixado no padrão mantém o nome do addon.</string>
     <string name="settings_stream_display_section">Exibição</string>
     <string name="settings_stream_badge_position_title">Posição dos emblemas</string>
     <string name="settings_stream_badge_position_description">Escolha se os emblemas Fusion e de tamanho aparecem acima ou abaixo dos cards de stream.</string>

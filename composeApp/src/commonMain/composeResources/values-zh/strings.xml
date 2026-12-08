@@ -1434,8 +1434,14 @@
     <string name="settings_stream_player_badges_same">与播放源徽章相同</string>
     <string name="settings_stream_addon_logo_title">扩展标志</string>
     <string name="settings_stream_addon_logo_description">在流来源旁显示扩展标志和名称。</string>
-    <string name="settings_stream_usenet_formatter_title">对所有结果使用 Usenet 格式化器</string>
-    <string name="settings_stream_usenet_formatter_description">使用内置的 Usenet 布局（分辨率、标题、HDR、发布组和音频）格式化扩展和 debrid 来源。</string>
+    <string name="settings_stream_formatter_title">串流格式</string>
+    <string name="settings_stream_formatter_description">按插件给出的名称、HTPC 布局，或你自己的名称和描述模板显示结果。</string>
+    <string name="settings_stream_formatter_addon">插件</string>
+    <string name="settings_stream_formatter_htpc">HTPC</string>
+    <string name="settings_stream_formatter_custom">自定义</string>
+    <string name="settings_stream_formatter_addon_description">按各插件给出的名称显示结果。Debrid 链接使用下方模板。</string>
+    <string name="settings_stream_formatter_htpc_description">内置 HTPC 布局：分辨率、标题、HDR、发布组和音频。</string>
+    <string name="settings_stream_formatter_custom_description">所有结果都使用下方模板。名称模板保持默认时保留插件给出的名称。</string>
     <string name="settings_stream_display_section">显示</string>
     <string name="settings_stream_badge_position_title">徽章位置</string>
     <string name="settings_stream_badge_position_description">选择 Fusion 和大小徽章显示在流卡片的上方或下方。</string>

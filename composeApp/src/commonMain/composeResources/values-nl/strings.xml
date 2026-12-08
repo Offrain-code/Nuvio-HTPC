@@ -1434,8 +1434,14 @@
     <string name="settings_stream_player_badges_same">Hetzelfde als voor streambadges</string>
     <string name="settings_stream_addon_logo_title">Add-on-logo</string>
     <string name="settings_stream_addon_logo_description">Toon add-on-logo en -naam naast streambronnen.</string>
-    <string name="settings_stream_usenet_formatter_title">Usenet-opmaak voor alle resultaten gebruiken</string>
-    <string name="settings_stream_usenet_formatter_description">Maak add-on- en debrid-streams op met de ingebouwde Usenet-indeling (resolutie, titel, HDR, releasegroep en audio).</string>
+    <string name="settings_stream_formatter_title">Streamopmaak</string>
+    <string name="settings_stream_formatter_description">Toon resultaten zoals de add-on ze noemt, in de HTPC-indeling of met je eigen sjablonen voor naam en beschrijving.</string>
+    <string name="settings_stream_formatter_addon">Add-on</string>
+    <string name="settings_stream_formatter_htpc">HTPC</string>
+    <string name="settings_stream_formatter_custom">Aangepast</string>
+    <string name="settings_stream_formatter_addon_description">Resultaten zoals elke add-on ze noemt. Debrid-links gebruiken de sjablonen hieronder.</string>
+    <string name="settings_stream_formatter_htpc_description">De ingebouwde HTPC-indeling: resolutie, titel, HDR, releasegroep en audio.</string>
+    <string name="settings_stream_formatter_custom_description">Elk resultaat gebruikt de sjablonen hieronder. Een naamsjabloon op de standaardwaarde houdt de naam van de add-on.</string>
     <string name="settings_stream_display_section">Weergave</string>
     <string name="settings_stream_badge_position_title">Badgepositie</string>
     <string name="settings_stream_badge_position_description">Kies of Fusion- en groottebadges boven of onder streamkaarten verschijnen.</string>
