@@ -378,6 +378,24 @@ internal fun SimklAllItemsResponse.toWatchedItems(): List<WatchedItem> = buildLi
         }
     }
 
+    // An anime film is watched as a film: as "series" rows its TMDB movie id names an unrelated show.
+    fun addAnimeMovie(entry: SimklAllItemsEntry) {
+        if (entry.isRewatch) return
+        val media = entry.showMedia ?: entry.movie?.let { SimklShowMedia(it.title, it.year, it.poster, it.ids) } ?: return
+        val watchedAt = entry.lastWatchedAt ?: return
+        val id = media.ids.toBestAnimeMovieContentId() ?: return
+        add(
+            WatchedItem(
+                id = id,
+                type = "movie",
+                name = media.title ?: id,
+                poster = media.poster?.takeIf(String::isNotBlank)?.simklPosterUrl(),
+                releaseInfo = media.year?.toString(),
+                markedAtEpochMs = parseSimklTimestamp(watchedAt) ?: 0L,
+            ),
+        )
+    }
+
     shows.forEach { addEpisodes(it, anime = false) }
-    anime.forEach { addEpisodes(it, anime = true) }
+    anime.forEach { if (it.isAnimeMovie) addAnimeMovie(it) else addEpisodes(it, anime = true) }
 }

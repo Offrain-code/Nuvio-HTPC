@@ -80,6 +80,41 @@ class SimklAnimeNodeKeyTest {
         assertTrue(watched.all { it.id.isNotBlank() })
     }
 
+    private val animeMoviePayload = """
+        {
+          "anime": [
+            {
+              "last_watched_at": "2026-09-09T22:16:13Z",
+              "status": "completed",
+              "show": {
+                "title": "Perfect Blue",
+                "year": 1998,
+                "ids": { "simkl": 39183, "mal": "437", "tmdb": "10494" }
+              },
+              "anime_type": "movie",
+              "seasons": [ { "number": 1, "episodes": [ { "number": 1, "watched_at": "2026-09-09T22:16:13Z" } ] } ]
+            }
+          ]
+        }
+    """.trimIndent()
+
+    @Test
+    fun `an anime film is told apart from a series by anime_type`() {
+        val parsed = json.decodeFromString<SimklAllItemsResponse>(animeMoviePayload)
+        assertTrue(parsed.anime.single().isAnimeMovie)
+        assertEquals(false, json.decodeFromString<SimklAllItemsResponse>(liveAnimePayload).anime.single().isAnimeMovie)
+    }
+
+    @Test
+    fun `an anime film imports as one watched movie, not series episodes`() {
+        val watched = json.decodeFromString<SimklAllItemsResponse>(animeMoviePayload).toWatchedItems()
+
+        val item = watched.single()
+        assertEquals("movie", item.type)
+        assertEquals(null, item.episode)
+        assertEquals("Perfect Blue", item.name)
+    }
+
     @Test
     fun `a season-less anime entry is still offered for episode backfill`() {
         // The shape SIMKL sends once a show leaves "watching": a bare count and no seasons at all.
