@@ -746,6 +746,8 @@ object IptvRepository {
                 // A sports add-on's matches come and go through the day: they are left out until shortly before
                 // kick-off, so a playlist holding them is read again every 15 minutes whatever the setting says.
                 || (cached != null && IptvAddonEvents.hasEvents(cached) && now - cached.fetchedAt >= IptvAddonEvents.REFRESH_MS)
+                // A guide written in the channels' descriptions holds only now and next, and is only as new as the list.
+                || (cached != null && IptvAddonUrls.isInlineEpgUrl(cached.guideUrl) && now - cached.fetchedAt >= IptvAddonInlineGuide.REFRESH_MS)
             val backingOff = !force && cached != null &&
                 (lastFailureAt[playlistId]?.let { now - it < IptvRefreshPolicy.RETRY_MS } == true)
             if (!due || backingOff) return
