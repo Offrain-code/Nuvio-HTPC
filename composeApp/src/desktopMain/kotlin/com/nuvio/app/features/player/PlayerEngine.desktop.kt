@@ -928,12 +928,15 @@ private fun NativePlayerSurface(
                         if (tryHopAtOpen(message.orEmpty())) return
                     }
                 }
-                if (tryOtherUserAgent(message)) return
                 val current = redirectResolutions[sourceUrl]
                 val refreshable = message != null &&
                     current?.pinned == true &&
                     !pinnedLinkRefreshUsed &&
                     looksLikeExpiredPinnedLink(message)
+                // A 403 can mean either. A link resolved just now has not expired, so there the User-Agent
+                // goes first; an older one (warmed, or kept from an earlier open) is resolved again first.
+                val refreshFirst = refreshable && current!!.ageMs() > PINNED_LINK_FRESH_MS
+                if (!refreshFirst && tryOtherUserAgent(message)) return
                 if (!refreshable) {
                     latestOnError.value(message)
                     return
@@ -943,8 +946,9 @@ private fun NativePlayerSurface(
                 surfaceScope.launch {
                     val fresh = PlaybackRedirectResolver.resolve(sourceUrl, playbackHeaders)
                     if (attachedAttemptId.value != playbackAttemptId) return@launch
-                    if (!fresh.pinned || fresh.playbackUrl == current.playbackUrl) {
-                        latestOnError.value(message)
+                    if (!fresh.pinned || fresh.playbackUrl == current!!.playbackUrl) {
+                        // The same link again: it had not expired.
+                        if (!refreshFirst || !retryErrorHandler.tryOtherUserAgent(message)) latestOnError.value(message)
                         return@launch
                     }
                     redirectResolutions[sourceUrl] = fresh
@@ -2374,6 +2378,9 @@ private val EXPIRED_PINNED_LINK_STATUS =
 
 private fun looksLikeExpiredPinnedLink(message: String): Boolean =
     EXPIRED_PINNED_LINK_STATUS.containsMatchIn(message)
+
+/** A pinned link resolved within this long has not expired, whatever its host answers. */
+private const val PINNED_LINK_FRESH_MS = 60_000L
 
 private const val PLAYER_BADGES_POLL_MS = 2_000L
 /** How long the play/pause key is held before it means 2x rather than pause. */
