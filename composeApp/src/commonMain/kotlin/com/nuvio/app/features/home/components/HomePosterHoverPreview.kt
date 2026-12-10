@@ -465,6 +465,14 @@ internal fun HomePosterHoverPreview(
                                         muted = hoverTrailerMuted,
                                         volume = hoverTrailerVolume,
                                         modifier = Modifier.fillMaxSize().coverAsWidePicture(),
+                                        onRefused = { refused ->
+                                            HeroTrailerMetadataService.replaceRefused(
+                                                item.type,
+                                                item.id,
+                                                refused,
+                                                maxShortSide = HeroTrailerMetadataService.HOVER_CARD_TRAILER_MAX_SHORT_SIDE,
+                                            )
+                                        },
                                         onFinished = { failed ->
                                             trailerFinished = true
                                             // Its googlevideo URLs may be dead: the next opening resolves afresh.
