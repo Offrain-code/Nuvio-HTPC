@@ -201,4 +201,48 @@ class DebridStreamTemplateEngineTest {
         assertFalse('{' in rendered || '}' in rendered || '"' in rendered)
         assertTrue(TEMPLATE_REMOVE_LINE !in rendered)
     }
+
+    @Test
+    fun `slice and truncate take any index`() {
+        fun list(modifier: String) = engine.render("{a.b::$modifier::join('')}", mapOf("a.b" to listOf("a", "b", "c", "d")))
+        assertEquals("d", list("slice(-1)"))
+        assertEquals("bc", list("slice(-3,-1)"))
+        assertEquals("abc", list("slice(0,-1)"))
+        assertEquals("bc", list("slice(1,3)"))
+        assertEquals("abcd", list("slice(-9,9)"))
+        assertEquals("", list("slice(9)"))
+        assertEquals("", list("slice(3,1)"))
+        assertEquals("{invalid_expression(truncate)}", render("{addon.name::truncate(-1)}"))
+        assertEquals("Torr…", render("{addon.name::truncate(4)}"))
+    }
+
+    @Test
+    fun `numbers with decimals print as JavaScript does`() {
+        fun comma(value: Any) = engine.render("{a.b::comma}", mapOf("a.b" to value))
+        assertEquals("1,234.56", comma(1234.56))
+        assertEquals("1,234.1", comma(1234.1))
+        assertEquals("1,234.001", comma(1234.001))
+        assertEquals("1,235", comma(1234.9996))
+        assertEquals("-1,234.5", comma(-1234.5))
+        assertEquals("1,234,567", comma(1_234_567L))
+        assertEquals("NaN", comma(Double.NaN))
+        listOf("bytes", "rbytes2", "sbytes").forEach {
+            assertEquals("0 B", engine.render("{a.b::$it}", mapOf("a.b" to Double.NaN)))
+        }
+    }
+
+    @Test
+    fun `removing a field the stream lacks changes nothing`() {
+        assertEquals("Torrentio", render("{addon.name::remove({stream.message})}"))
+        assertEquals("DV,HDR10", render("{stream.visualTags::remove({stream.message})}"))
+        assertEquals("{unknown_string_modifier(remove)}", render("{addon.name::remove()}"))
+    }
+
+    @Test
+    fun `an apostrophe inside a compared word is not a quote`() {
+        fun edition(template: String) = engine.render(template, mapOf("stream.edition" to "Director's Cut"))
+        assertEquals("DC", edition("{stream.edition::=Director's Cut[\"DC\"||\"\"]}"))
+        assertEquals("[DC]", edition("{stream.edition::exists[\"[{stream.edition::=Director's Cut['DC'||'']}]\"||\"\"]}"))
+        assertEquals("It's a Director's Cut", edition("It's a {stream.edition}"))
+    }
 }

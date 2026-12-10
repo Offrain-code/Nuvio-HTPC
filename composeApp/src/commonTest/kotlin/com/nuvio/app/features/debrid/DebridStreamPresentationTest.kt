@@ -346,4 +346,44 @@ class DebridStreamPresentationTest {
                 ),
             ),
         )
+
+    @Test
+    fun `a debrid row is formatted again with the title, episode and edited templates`() {
+        val loaded = DebridSettings(
+            enabled = true,
+            providerApiKeys = mapOf(DebridProviders.TORBOX_ID to "key"),
+            streamNameTemplate = "{stream.resolution} {metadata.title}",
+            streamDescriptionTemplate = "",
+        )
+        val row = DebridStreamPresentation.apply(
+            groups = listOf(
+                AddonStreamGroup(
+                    addonName = "Addon",
+                    addonId = "addon:test",
+                    streams = listOf(localTorboxStream(name = "Addon's own", filename = "Show.1080p.WEB-DL.HEVC-GRP.mkv", size = 3_000_000_000)),
+                ),
+            ),
+            settings = loaded,
+        ).single().streams.single()
+        assertEquals("1080p", row.name)
+
+        fun shown(settings: DebridSettings, mode: com.nuvio.app.features.streams.StreamFormatterMode) =
+            com.nuvio.app.features.streams.StreamDisplayFormat.apply(
+                stream = row,
+                mode = mode,
+                usenetSubject = com.nuvio.app.features.usenet.UsenetStreamFormat.Subject("The Bear", 2022, true, 30, season = 3, episode = 2),
+                showReleaseName = false,
+                debridSettings = settings,
+            ).name
+        val edited = loaded.copy(streamNameTemplate = "{metadata.title} {metadata.season}x{metadata.episode} {stream.bitrate::rbitrate}")
+        listOf(
+            com.nuvio.app.features.streams.StreamFormatterMode.ADDON,
+            com.nuvio.app.features.streams.StreamFormatterMode.CUSTOM,
+        ).forEach { mode ->
+            assertEquals("1080p The Bear", shown(loaded, mode))
+            assertEquals("The Bear 3x2 13 Mbps", shown(edited, mode))
+        }
+        // A template that gives nothing falls back to the addon's own name, not the last rendering.
+        assertEquals("Addon's own", shown(loaded.copy(streamNameTemplate = "{stream.message}"), com.nuvio.app.features.streams.StreamFormatterMode.CUSTOM))
+    }
 }

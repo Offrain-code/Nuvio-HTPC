@@ -177,7 +177,8 @@ object StreamTraitDetector {
                 }.map { it.first }
                 // A Usenet indexer's own report of the audio goes before the name; MULTi in the name still counts.
                 val reported = if (stream.nzbUrl == null) emptyList() else stream.audioLanguages.mapNotNull(::reportedLanguage)
-                if (reported.isEmpty()) named
+                // "Multi" alone names no language, so the name's own stay beside it.
+                if (reported.all { it == DebridStreamLanguage.MULTI }) (named + reported).distinct()
                 else (reported + named.filter { it == DebridStreamLanguage.MULTI }).distinct()
             },
             releaseGroup = group,

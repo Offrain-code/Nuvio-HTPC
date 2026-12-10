@@ -32,8 +32,10 @@ internal object UsenetStreamFormat {
         val title: String? = null,
         val year: Int? = null,
         val series: Boolean = false,
-        /** Only for the custom templates' bitrate. */
+        /** Only for the custom templates: the bitrate, and the metadata fields. */
         val runtimeMinutes: Int? = null,
+        val season: Int? = null,
+        val episode: Int? = null,
     )
 
     /** Fills [stream]'s name and description; [stream] must already carry the filename and size. */

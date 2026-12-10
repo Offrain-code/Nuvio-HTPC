@@ -16,6 +16,8 @@ internal data class TemplateService(val id: String, val cached: Boolean?) {
                 "|(?<![A-Za-z0-9-])(?:$codes)\\s?[+⚡⬇⏳]",
         )
         val named = Regex("(?<![a-z0-9])(?:$names)(?![a-z0-9])", RegexOption.IGNORE_CASE)
+        /** "RD+": the service's own code, since "DD+" and "HDR+" describe the file. */
+        val plus = Regex("(?<![A-Za-z0-9])(?:$codes)\\s?\\+")
         val closing = Regex("(?<![A-Za-z0-9])(?:$codes)$")
     }
 
@@ -33,7 +35,7 @@ internal data class TemplateService(val id: String, val cached: Boolean?) {
         )
         private val WEB_DL = Regex("web[ ._-]?dl", RegexOption.IGNORE_CASE)
         private val UNCACHED = Regex("[⏳⬇☁]|download|uncached", RegexOption.IGNORE_CASE)
-        private val CACHED = Regex("⚡|🚀|🌩|📫|cached|(?<![A-Za-z0-9])[A-Z]{2,3}\\s?\\+")
+        private val CACHED = Regex("⚡|🚀|🌩|📫|cached")
 
         fun find(stream: StreamItem): TemplateService? {
             if (stream.nzbUrl != null || stream.serverTarget != null) return null
@@ -49,7 +51,7 @@ internal data class TemplateService(val id: String, val cached: Boolean?) {
                 ?: return null
             val cached = when {
                 UNCACHED.containsMatchIn(name) -> false
-                CACHED.containsMatchIn(name) -> true
+                CACHED.containsMatchIn(name) || known.plus.containsMatchIn(name) -> true
                 // "[RD]" with no mark is how these addons write a link still to be downloaded. AIOStreams'
                 // names are the user's own template, where a missing mark says nothing.
                 marked != null && !stream.addonName.contains("aiostreams", ignoreCase = true) -> false

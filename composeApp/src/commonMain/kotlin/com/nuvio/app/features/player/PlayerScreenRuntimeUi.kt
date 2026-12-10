@@ -2153,11 +2153,12 @@ private fun PlayerScreenRuntime.buildPlayerControlSourceItems(
     val formatterDebridSettings = DebridSettingsRepository.uiState.value
     val showUsenetReleaseName = com.nuvio.app.features.usenet.UsenetSettingsRepository.uiState.value.sources.showReleaseNames
     val mediaTitle = title
+    val seasonNumber = activeSeasonNumber
+    val episodeNumber = activeEpisodeNumber
     val failedUsenetVersion by com.nuvio.app.features.usenet.UsenetFailedReleases.version.collectAsState()
     val rows = remember(
         groups,
         scoreProfile,
-        canResolveDebrid,
         identityKey,
         sourceUrl,
         torrentInfoHash,
@@ -2166,10 +2167,6 @@ private fun PlayerScreenRuntime.buildPlayerControlSourceItems(
         metaType,
         sortOrder,
         cachedFirst,
-        streamFormatter,
-        formatterDebridSettings,
-        showUsenetReleaseName,
-        mediaTitle,
     ) {
         val scoreContext = StreamScoreContexts.forPlayback(
             isEpisode = isEpisode,
@@ -2208,14 +2205,16 @@ private fun PlayerScreenRuntime.buildPlayerControlSourceItems(
     }
     // The dead-release marks change while failover checks releases (a dozen times in a few seconds). They
     // only rename rows, so they redo the rows here rather than the scoring and sorting above.
-    return remember(rows, failedUsenetVersion, canResolveDebrid, scoreProfile, streamFormatter, formatterDebridSettings, showUsenetReleaseName, mediaTitle, isEpisode) {
+    return remember(rows, failedUsenetVersion, canResolveDebrid, scoreProfile, streamFormatter, formatterDebridSettings, showUsenetReleaseName, mediaTitle, metaId, metaType, seasonNumber, episodeNumber) {
         val usenetSubject = com.nuvio.app.features.usenet.UsenetStreamFormat.Subject(
             title = mediaTitle,
             year = null,
             series = isEpisode,
             runtimeMinutes = com.nuvio.app.features.details.MetaDetailsRepository.runtimeMinutesOf(
-                metaType, metaId, activeSeasonNumber, activeEpisodeNumber,
+                metaType, metaId, seasonNumber, episodeNumber,
             ),
+            season = seasonNumber.takeIf { isEpisode },
+            episode = episodeNumber,
         )
         val scoring = com.nuvio.app.features.streams.StreamScoring(
             scoreProfile,
@@ -2259,11 +2258,11 @@ private fun PlayerScreenRuntime.buildPlayerControlEpisodeStreamItems(): List<Pla
     val formatterDebridSettings = DebridSettingsRepository.uiState.value
     val showUsenetReleaseName = com.nuvio.app.features.usenet.UsenetSettingsRepository.uiState.value.sources.showReleaseNames
     val mediaTitle = title
+    val selectedEpisode = episodeStreamsPanelState.selectedEpisode
     val failedUsenetVersion by com.nuvio.app.features.usenet.UsenetFailedReleases.version.collectAsState()
     val rows = remember(
         groups,
         scoreProfile,
-        canResolveDebrid,
         metaId,
         metaType,
     ) {
@@ -2279,16 +2278,18 @@ private fun PlayerScreenRuntime.buildPlayerControlEpisodeStreamItems(): List<Pla
         indexedStreams.map { entry -> entry to scores[entry.index] }
     }
     // As for the source list: a dead-release mark only renames rows.
-    return remember(rows, failedUsenetVersion, canResolveDebrid, scoreProfile, streamFormatter, formatterDebridSettings, showUsenetReleaseName, mediaTitle) {
+    return remember(rows, failedUsenetVersion, canResolveDebrid, scoreProfile, streamFormatter, formatterDebridSettings, showUsenetReleaseName, mediaTitle, metaId, metaType, selectedEpisode) {
         val usenetSubject = com.nuvio.app.features.usenet.UsenetStreamFormat.Subject(
             title = mediaTitle,
             year = null,
             series = true,
-            runtimeMinutes = episodeStreamsPanelState.selectedEpisode?.let { selected ->
+            runtimeMinutes = selectedEpisode?.let { selected ->
                 com.nuvio.app.features.details.MetaDetailsRepository.runtimeMinutesOf(
                     metaType, metaId, selected.season, selected.episode,
                 )
             },
+            season = selectedEpisode?.season,
+            episode = selectedEpisode?.episode,
         )
         val scoring = com.nuvio.app.features.streams.StreamScoring(
             scoreProfile,

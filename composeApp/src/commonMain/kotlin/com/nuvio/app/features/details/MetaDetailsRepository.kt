@@ -565,8 +565,13 @@ object MetaDetailsRepository {
     /** The title's length, or the episode's, when a loaded record gives it. */
     fun runtimeMinutesOf(type: String, id: String, season: Int? = null, episode: Int? = null): Int? {
         val meta = peekAny(type, id) ?: return null
+        return runtimeMinutesOf(meta, season, episode)
+    }
+
+    /** An episode given as 0 minutes has no known length of its own, so the title's stands in. */
+    internal fun runtimeMinutesOf(meta: MetaDetails, season: Int?, episode: Int?): Int? {
         val ofEpisode = if (episode == null) null else meta.videos.firstOrNull { it.season == season && it.episode == episode }?.runtime
-        return (ofEpisode ?: meta.runtime?.let(::parseRuntimeMinutes))?.takeIf { it > 0 }
+        return ofEpisode?.takeIf { it > 0 } ?: meta.runtime?.let(::parseRuntimeMinutes)?.takeIf { it > 0 }
     }
 
     /** Episode titles keyed by the displayed franchise coordinates. Stream addons sometimes

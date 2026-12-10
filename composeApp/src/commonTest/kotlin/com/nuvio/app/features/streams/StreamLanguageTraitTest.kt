@@ -133,4 +133,14 @@ class StreamLanguageTraitTest {
         assertTrue(traits("Show S01 1x01-1x10 1080p").isSeasonPack)
         assertFalse(traits("Show 1x04 - 720p").isSeasonPack)
     }
+
+    @Test
+    fun `an indexer reporting only Multi keeps the languages the name gives`() {
+        fun languages(name: String, vararg reported: String) = StreamTraitDetector.detect(
+            StreamItem(title = name, addonName = "Usenet", addonId = "usenet", nzbUrl = "https://indexer.test/get", audioLanguages = reported.toList()),
+        ).languages
+        assertEquals(listOf(DebridStreamLanguage.DE, DebridStreamLanguage.MULTI), languages("Film.2024.GERMAN.1080p", "multi"))
+        assertEquals(listOf(DebridStreamLanguage.MULTI), languages("Film.2024.1080p", "multi"))
+        assertEquals(listOf(DebridStreamLanguage.MULTI, DebridStreamLanguage.JA), languages("Film.2024.GERMAN.1080p", "multi", "ja"))
+    }
 }

@@ -9,6 +9,7 @@ import com.nuvio.app.features.streams.StreamItem
 import com.nuvio.app.features.streams.StreamScorer
 import com.nuvio.app.features.streams.StreamScoring
 import com.nuvio.app.features.streams.StreamTraitDetector
+import com.nuvio.app.features.streams.StreamUnformattedText
 import com.nuvio.app.features.streams.isScorableStream
 import com.nuvio.app.features.usenet.UsenetStreamFormat
 import kotlin.math.abs
@@ -41,7 +42,7 @@ class DebridStreamFormatter(
         stream: StreamItem,
         settings: DebridSettings,
         facts: DebridStreamFacts?,
-        scoring: StreamScoring? = null,
+        context: DebridTemplateContext? = null,
     ): StreamItem {
         if (!stream.isManagedDebridStream) return stream
         val matchedBadges = stream.badges
@@ -51,7 +52,8 @@ class DebridStreamFormatter(
             matchedBadges = matchedBadges,
             facts = facts ?: DebridStreamMetadata.facts(stream = stream, preferences = preferences),
             preferences = preferences,
-            context = scoring?.let { DebridTemplateContext(isSeries = it.context.isEpisode, scoring = it) },
+            context = context,
+            withScore = settings.templatesUseScore(),
         )
         val formattedName = renderName(settings.streamNameTemplate, values)
         val formattedDescription = renderDescription(settings.streamDescriptionTemplate, values)
@@ -60,15 +62,27 @@ class DebridStreamFormatter(
             name = formattedName.ifBlank { stream.name ?: DebridProviders.displayName(serviceId(stream)) },
             description = formattedDescription.ifBlank { stream.description ?: stream.title },
             badges = stream.badges,
+            unformattedText = stream.unformattedText ?: StreamUnformattedText(stream.name, stream.description),
         )
+    }
+
+    /**
+     * A debrid link [DebridStreamPresentation] formatted when it loaded, formatted again from the
+     * addon's own text: the list knows the title, episode and score, and the templates may have been
+     * edited since. Any other stream comes back unchanged.
+     */
+    fun reformat(stream: StreamItem, settings: DebridSettings, context: DebridTemplateContext?): StreamItem {
+        val text = stream.unformattedText ?: return stream
+        if (!settings.canResolvePlayableLinks) return stream
+        val original = stream.copy(name = text.name, description = text.description, unformattedText = null)
+        return if (original.isManagedDebridStream) format(original, settings, facts = null, context = context) else stream
     }
 
     /**
      * The templates applied to any result, for Settings > Streams > Stream formatter: Custom.
      *
-     * Debrid links shown by [DebridStreamPresentation] were formatted with these templates when they
-     * loaded, so they come back unchanged rather than formatted twice. A name template left at its
-     * default keeps the row's own name: that default ("2160p RD Instant") describes a debrid link.
+     * Debrid links shown by [DebridStreamPresentation] always use these templates; see [reformat]. A
+     * name template left at its default keeps the row's own name: that default ("2160p RD Instant") describes a debrid link.
      * Built-in Usenet rows are formatted like any other, and keep the HTPC layout they come with while
      * no template is set. Notice rows (no release in them) are left alone.
      */
@@ -78,7 +92,7 @@ class DebridStreamFormatter(
         context: DebridTemplateContext? = null,
     ): StreamItem {
         if (!stream.isScorableStream) return stream
-        if (settings.canResolvePlayableLinks && stream.isManagedDebridStream) return stream
+        if (settings.canResolvePlayableLinks && stream.isManagedDebridStream) return reformat(stream, settings, context)
         val keepName = settings.streamNameTemplate.trim() == DebridStreamFormatterDefaults.NAME_TEMPLATE.trim()
         if (keepName && settings.streamDescriptionTemplate.isBlank()) return stream
         val preferences = DebridStreamMetadata.effectivePreferences(settings)
@@ -88,6 +102,7 @@ class DebridStreamFormatter(
             facts = DebridStreamMetadata.facts(stream = stream, preferences = preferences),
             preferences = preferences,
             context = context,
+            withScore = settings.templatesUseScore(),
         )
         val formattedName = if (keepName) "" else renderName(settings.streamNameTemplate, values)
         val formattedDescription = renderDescription(settings.streamDescriptionTemplate, values)
@@ -97,6 +112,11 @@ class DebridStreamFormatter(
         )
     }
 
+    /** Scoring every row costs far more than rendering it, so only for a template that prints the score. */
+    private fun DebridSettings.templatesUseScore(): Boolean =
+        listOf(streamNameTemplate, streamDescriptionTemplate).any {
+            it.contains("seScore", ignoreCase = true) || it.contains("debug.", ignoreCase = true)
+        }
 
     // Not trimmed at the start: templates indent their lines with spaces, the first one included.
     private fun renderName(template: String, values: Map<String, Any?>): String =
@@ -119,6 +139,7 @@ class DebridStreamFormatter(
         facts: DebridStreamFacts,
         preferences: DebridStreamPreferences,
         context: DebridTemplateContext?,
+        withScore: Boolean,
     ): Map<String, Any?> {
         val resolve = stream.clientResolve
         val raw = resolve?.stream?.raw
@@ -158,7 +179,7 @@ class DebridStreamFormatter(
         val serviceId = serviceId(stream) ?: service?.id
         val type = streamType(stream, resolve, service)
         val isUsenet = type == "usenet"
-        val score = context?.scoring?.takeIf { it.profile.enabled }?.let { StreamScorer.score(stream, it.profile, it.context).total }
+        val score = context?.scoring?.takeIf { withScore && it.profile.enabled }?.let { StreamScorer.score(stream, it.profile, it.context).total }
         val bestScore = context?.scoring?.profile?.let(StreamScorer::topScore)?.takeIf { it > 0 }
         val ageHours = stream.usenetPublishedAt?.takeIf { it > 0 }
             ?.let { (System.currentTimeMillis() - it).coerceAtLeast(0) / 3_600_000L }
@@ -238,14 +259,14 @@ class DebridStreamFormatter(
             "stream.seeders" to seeders(stream),
             "stream.infoHash" to (stream.infoHash ?: resolve?.infoHash),
             "stream.type" to type,
-            "stream.repack" to Regex("\\bREPACK\\d?\\b", RegexOption.IGNORE_CASE).containsMatchIn(flags),
-            "stream.proper" to Regex("\\bPROPER\\b", RegexOption.IGNORE_CASE).containsMatchIn(flags),
-            "stream.unrated" to (parsed?.unrated == true || Regex("\\bUNRATED\\b", RegexOption.IGNORE_CASE).containsMatchIn(flags)),
-            "stream.uncensored" to Regex("\\bUNCENSORED\\b", RegexOption.IGNORE_CASE).containsMatchIn(flags),
+            "stream.repack" to REPACK.containsMatchIn(flags),
+            "stream.proper" to PROPER.containsMatchIn(flags),
+            "stream.unrated" to (parsed?.unrated == true || UNRATED.containsMatchIn(flags)),
+            "stream.uncensored" to UNCENSORED.containsMatchIn(flags),
             "stream.upscaled" to facts.traits.isAiEnhanced,
-            "stream.regraded" to Regex("\\bREGRADED?\\b", RegexOption.IGNORE_CASE).containsMatchIn(flags),
-            "stream.dubbed" to Regex("\\bDUB(BED)?\\b", RegexOption.IGNORE_CASE).containsMatchIn(flags),
-            "stream.subbed" to Regex("\\bSUB(BED|S)?\\b", RegexOption.IGNORE_CASE).containsMatchIn(flags),
+            "stream.regraded" to REGRADED.containsMatchIn(flags),
+            "stream.dubbed" to DUBBED.containsMatchIn(flags),
+            "stream.subbed" to SUBBED.containsMatchIn(flags),
             "stream.regexMatched" to matchedBadgeNames.firstOrNull(),
             "stream.rankedRegexMatched" to matchedBadgeNames,
             // Not the badges: they are drawn on the row, and templates print this list as text.
@@ -302,12 +323,12 @@ class DebridStreamFormatter(
         parsed?.edition?.takeIf { it.isNotBlank() }?.let { return listOf(it) }
         val text = releaseText.orEmpty()
         return buildList {
-            if (parsed?.extended == true || Regex("\\bEXTENDED\\b", RegexOption.IGNORE_CASE).containsMatchIn(text)) add("Extended")
-            if (parsed?.theatrical == true || Regex("\\bTHEATRICAL\\b", RegexOption.IGNORE_CASE).containsMatchIn(text)) add("Theatrical")
-            if (parsed?.remastered == true || Regex("\\bREMASTERED\\b", RegexOption.IGNORE_CASE).containsMatchIn(text)) add("Remastered")
-            if (parsed?.unrated == true || Regex("\\bUNRATED\\b", RegexOption.IGNORE_CASE).containsMatchIn(text)) add("Unrated")
-            if (Regex("\\bDIRECTOR'?S[ .]CUT\\b", RegexOption.IGNORE_CASE).containsMatchIn(text)) add("Director's Cut")
-            if (Regex("\\bIMAX\\b", RegexOption.IGNORE_CASE).containsMatchIn(text)) add("IMAX")
+            if (parsed?.extended == true || EXTENDED.containsMatchIn(text)) add("Extended")
+            if (parsed?.theatrical == true || THEATRICAL.containsMatchIn(text)) add("Theatrical")
+            if (parsed?.remastered == true || REMASTERED.containsMatchIn(text)) add("Remastered")
+            if (parsed?.unrated == true || UNRATED.containsMatchIn(text)) add("Unrated")
+            if (DIRECTORS_CUT.containsMatchIn(text)) add("Director's Cut")
+            if (IMAX.containsMatchIn(text)) add("IMAX")
         }
     }
 
@@ -388,6 +409,18 @@ class DebridStreamFormatter(
         val YEAR = Regex("\\b(19\\d{2}|20\\d{2})\\b")
         val SEEDERS = Regex("(?:👤|👥)\\s*(\\d+)")
         val INDEXER = Regex("(?:⚙\\uFE0F?|🔎|🔍)\\s*([\\p{L}\\p{N}][\\p{L}\\p{N} ._+'-]*)")
+        val REPACK = Regex("\\bREPACK\\d?\\b", RegexOption.IGNORE_CASE)
+        val PROPER = Regex("\\bPROPER\\b", RegexOption.IGNORE_CASE)
+        val UNCENSORED = Regex("\\bUNCENSORED\\b", RegexOption.IGNORE_CASE)
+        val REGRADED = Regex("\\bREGRADED?\\b", RegexOption.IGNORE_CASE)
+        val DUBBED = Regex("\\bDUB(BED)?\\b", RegexOption.IGNORE_CASE)
+        val SUBBED = Regex("\\bSUB(BED|S)?\\b", RegexOption.IGNORE_CASE)
+        val EXTENDED = Regex("\\bEXTENDED\\b", RegexOption.IGNORE_CASE)
+        val THEATRICAL = Regex("\\bTHEATRICAL\\b", RegexOption.IGNORE_CASE)
+        val REMASTERED = Regex("\\bREMASTERED\\b", RegexOption.IGNORE_CASE)
+        val UNRATED = Regex("\\bUNRATED\\b", RegexOption.IGNORE_CASE)
+        val DIRECTORS_CUT = Regex("\\bDIRECTOR'?S[ .]CUT\\b", RegexOption.IGNORE_CASE)
+        val IMAX = Regex("\\bIMAX\\b", RegexOption.IGNORE_CASE)
         /** A site's or fansub group's tag before the title: "【www.example.com】", "[Group] ". */
         val SITE_TAG = Regex("^(?:\\s*(?:【[^】]*】|\\[[^\\]]*\\]))+[ ._-]*")
         val SMALL_CAPS: Map<Char, Char> = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".zip("ᴀʙᴄᴅᴇғɢʜɪᴊᴋʟᴍɴᴏᴘǫʀꜱᴛᴜᴠᴡxʏᴢ").toMap()

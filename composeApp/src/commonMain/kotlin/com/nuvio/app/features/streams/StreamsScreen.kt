@@ -1153,6 +1153,8 @@ fun StreamsScreen(
                     season = seasonNumber,
                     episode = episodeNumber,
                 ),
+                season = seasonNumber.takeIf { isEpisode },
+                episode = episodeNumber.takeIf { isEpisode },
             )
         }
         CompositionLocalProvider(

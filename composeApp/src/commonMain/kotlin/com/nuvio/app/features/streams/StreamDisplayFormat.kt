@@ -21,8 +21,18 @@ internal object StreamDisplayFormat {
         debridSettings: DebridSettings,
         scoring: StreamScoring? = null,
     ): StreamItem {
+        val templateContext = DebridTemplateContext(
+            title = usenetSubject.title,
+            year = usenetSubject.year,
+            isSeries = usenetSubject.series,
+            season = usenetSubject.season,
+            episode = usenetSubject.episode,
+            scoring = scoring,
+            runtimeMinutes = usenetSubject.runtimeMinutes,
+        )
         val formatted = when (mode) {
-            StreamFormatterMode.ADDON -> stream
+            // The debrid links the app resolves itself use the templates in this mode too.
+            StreamFormatterMode.ADDON -> customFormatter.reformat(stream, debridSettings, templateContext)
             StreamFormatterMode.HTPC -> UsenetStreamFormat.formatForAllResults(
                 stream = stream,
                 subject = usenetSubject,
@@ -31,13 +41,7 @@ internal object StreamDisplayFormat {
             StreamFormatterMode.CUSTOM -> customFormatter.formatAnyResult(
                 stream = stream,
                 settings = debridSettings,
-                context = DebridTemplateContext(
-                    title = usenetSubject.title,
-                    year = usenetSubject.year,
-                    isSeries = usenetSubject.series,
-                    scoring = scoring,
-                    runtimeMinutes = usenetSubject.runtimeMinutes,
-                ),
+                context = templateContext,
             )
         }
         return UsenetStreamFormat.markDead(formatted)

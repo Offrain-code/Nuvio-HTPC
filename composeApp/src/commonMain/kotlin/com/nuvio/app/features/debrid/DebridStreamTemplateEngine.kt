@@ -302,12 +302,12 @@ private class TemplateRun(raw: Map<String, Any?>) {
             "languageemoji" -> TemplateLanguages.emoji(text).orEmpty()
             "replace" -> replaceInText(text, modifier)
             "remove" -> {
-                val targets = argTexts(modifier).filter { it.isNotEmpty() }
-                if (targets.isEmpty()) throw TemplateError("{unknown_${typeName}_modifier(remove)}")
-                targets.fold(text) { acc, target -> acc.replace(target, "") }
+                if (modifier.args.isNullOrEmpty()) throw TemplateError("{unknown_${typeName}_modifier(remove)}")
+                // A field this stream lacks leaves nothing to remove.
+                argTexts(modifier).filter { it.isNotEmpty() }.fold(text) { acc, target -> acc.replace(target, "") }
             }
             "truncate" -> {
-                val limit = textArg(modifier, 0)?.toIntOrNull()
+                val limit = textArg(modifier, 0)?.toIntOrNull()?.takeIf { it >= 0 }
                     ?: throw TemplateError("{invalid_expression(truncate)}")
                 val points = TemplateValues.codePoints(text)
                 if (points.size <= limit) text else points.take(limit).joinToString("").trimEnd() + "…"
@@ -350,8 +350,10 @@ private class TemplateRun(raw: Map<String, Any?>) {
             "languageemoji" -> list.mapNotNull { TemplateLanguages.emoji(TemplateValues.toText(it)) }
             "slice" -> {
                 val start = textArg(modifier, 0)?.toIntOrNull() ?: throw TemplateError("{invalid_expression(slice)}")
-                val end = (textArg(modifier, 1)?.toIntOrNull() ?: list.size).coerceAtMost(list.size)
-                if (start >= end) emptyList<Any?>() else list.subList(start, end)
+                val end = textArg(modifier, 1)?.toIntOrNull() ?: list.size
+                // JavaScript's slice: a negative index counts from the end.
+                fun position(index: Int) = (if (index < 0) list.size + index else index).coerceIn(0, list.size)
+                if (position(start) >= position(end)) emptyList<Any?>() else list.subList(position(start), position(end))
             }
             "replace" -> {
                 val args = modifier.args.orEmpty()
@@ -465,7 +467,10 @@ private object TemplateScan {
         while (index < text.length) {
             when (text[index]) {
                 '\\' -> index += 2
-                '"', '\'' -> {
+                '"', '\'' -> if (text[index - 1].isLetterOrDigit()) {
+                    // Inside a word it is an apostrophe ("::=Director's Cut"): nothing quoted starts there.
+                    index++
+                } else {
                     val end = quotedEnd(text, index)
                     if (end < 0) return -1
                     index = end + 1
@@ -714,6 +719,8 @@ private object TemplateParser {
 }
 
 internal object TemplateValues {
+    private val DIGIT_RUNS = Regex("\\d+|\\D+")
+
     fun exists(value: Any?): Boolean =
         when (value) {
             null -> false
@@ -758,9 +765,8 @@ internal object TemplateValues {
 
     /** Case-insensitive, with runs of digits compared as numbers ("E2" before "E10"). */
     fun naturalCompare(left: String, right: String): Int {
-        val chunk = Regex("\\d+|\\D+")
-        val leftParts = chunk.findAll(left.lowercase()).map { it.value }.toList()
-        val rightParts = chunk.findAll(right.lowercase()).map { it.value }.toList()
+        val leftParts = DIGIT_RUNS.findAll(left.lowercase()).map { it.value }.toList()
+        val rightParts = DIGIT_RUNS.findAll(right.lowercase()).map { it.value }.toList()
         for (index in 0 until minOf(leftParts.size, rightParts.size)) {
             val a = leftParts[index]
             val b = rightParts[index]
@@ -834,7 +840,7 @@ internal object TemplateNumbers {
         floor(ln(value) / ln(base)).toInt().coerceIn(0, max)
 
     fun bytes(value: Double, base: Double, round: Boolean): String {
-        if (value <= 0.0) return "0 B"
+        if (value.isNaN() || value.isInfinite() || value <= 0.0) return "0 B"
         val units = if (base == 1024.0) BYTE_UNITS_2 else BYTE_UNITS_10
         val index = unitIndex(value, base, units.lastIndex)
         val scaled = value / base.pow(index)
@@ -843,7 +849,7 @@ internal object TemplateNumbers {
     }
 
     fun smartBytes(value: Double, base: Double): String {
-        if (value <= 0.0) return "0 B"
+        if (value.isNaN() || value.isInfinite() || value <= 0.0) return "0 B"
         val units = if (base == 1024.0) BYTE_UNITS_2 else BYTE_UNITS_10
         val index = unitIndex(value, base, units.lastIndex)
         return "${plain(smart(value / base.pow(index)))} ${units[index]}"
@@ -872,11 +878,15 @@ internal object TemplateNumbers {
 
     /** `toLocaleString()` in en-US: thousands grouped with commas, up to three decimals. */
     fun comma(value: Double): String {
-        val rounded = roundTo(abs(value), 3)
-        val whole = floor(rounded).toLong()
-        val fraction = plain(rounded - whole).removePrefix("0").let { if (it.startsWith(".")) it.take(4) else "" }
+        if (value.isNaN() || value.isInfinite()) return plain(value)
+        val size = abs(value)
+        // In whole thousandths: subtracting the whole part as a double turned 1234.56 into 1,234.559.
+        // Past 1e15 a double has no three decimals left to show.
+        val thousandths = if (size < 1e15) (size * 1000).roundToLong() else 0L
+        val whole = if (size < 1e15) thousandths / 1000 else size.toLong()
+        val fraction = (thousandths % 1000).toString().padStart(3, '0').trimEnd('0')
         val grouped = whole.toString().reversed().chunked(3).joinToString(",").reversed()
-        return (if (value < 0) "-" else "") + grouped + fraction
+        return (if (value < 0) "-" else "") + grouped + if (fraction.isEmpty()) "" else ".$fraction"
     }
 
     /** `::time` with no pattern: under 1000 is minutes, otherwise milliseconds. */
@@ -911,6 +921,7 @@ internal object TemplatePatterns {
         "January", "February", "March", "April", "May", "June",
         "July", "August", "September", "October", "November", "December",
     )
+    private val ISO_DATE = Regex("^(\\d{4})-(\\d{1,2})-(\\d{1,2})")
     private val WEEKDAYS = listOf("Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday")
 
     fun duration(value: Double, pattern: String): String {
@@ -939,7 +950,7 @@ internal object TemplatePatterns {
     }
 
     fun date(value: String, pattern: String): String {
-        val match = Regex("^(\\d{4})-(\\d{1,2})-(\\d{1,2})").find(value) ?: return value
+        val match = ISO_DATE.find(value) ?: return value
         val year = match.groupValues[1].toInt()
         val month = match.groupValues[2].toInt()
         val day = match.groupValues[3].toInt()

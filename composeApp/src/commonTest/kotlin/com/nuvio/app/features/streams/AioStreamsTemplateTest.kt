@@ -106,6 +106,10 @@ class AioStreamsTemplateTest {
         assertEquals("debrid RD no", fields("[RD download] Torrentio\n4K"))
         assertEquals("debrid PM no", fields("[PM⬇️] Comet 2160p"))
         assertEquals("debrid RD no", fields("[RD]\nMediaFusion"))
+        // The plus of a format is not the service's.
+        assertEquals("debrid RD no", fields("[RD] Comet\n1080p DD+"))
+        assertEquals("debrid RD no", fields("[RD] Comet\n2160p HDR+"))
+        assertEquals("debrid RD yes", fields("RD+ Comet\n1080p DD+"))
         assertEquals("debrid AD yes", fields("4K AllDebrid ⚡"))
         assertEquals("debrid TB unknown", fields("4K", url = "https://host.test/play/torbox/1"))
         assertEquals("debrid TB unknown", fields("4K", addon = "Debridio - Scraper TB"))
