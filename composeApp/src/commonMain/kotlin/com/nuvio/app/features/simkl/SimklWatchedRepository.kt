@@ -53,6 +53,17 @@ internal object SimklWatchedRepository {
         persist(profileId)
     }
 
+    /**
+     * Whether the saved state predates [SIMKL_WATCHED_SYNC_FORMAT]: what it imported may be wrong in a way a delta
+     * never corrects, so the importer has to read everything and drop the rows SIMKL no longer reports. Stays true
+     * until a full read succeeds.
+     */
+    fun needsFullRead(): Boolean {
+        if (!SimklAuthRepository.hasUsableToken()) return false
+        ensureLoaded(ProfileRepository.activeProfileId)
+        return state.format < SIMKL_WATCHED_SYNC_FORMAT
+    }
+
     /** Forgets everything stored for the active profile. Called on disconnect. */
     fun clearLocalState() {
         val profileId = ProfileRepository.activeProfileId
@@ -133,6 +144,7 @@ internal object SimklWatchedRepository {
             stamp = stamp,
             dateFrom = nextDateFrom,
             aliasGroups = nextAliasGroups.map { it.sorted() },
+            format = if (dateFrom == null) SIMKL_WATCHED_SYNC_FORMAT else state.format,
         )
         persist(profileId)
         pendingResets = payload.toHistoryResets()
@@ -217,6 +229,9 @@ internal object SimklWatchedRepository {
     private const val BACKFILL_CONCURRENCY = 6
 }
 
+/** 1: anime films are imported as films; before it, as episodes of a series. */
+private const val SIMKL_WATCHED_SYNC_FORMAT = 1
+
 @Serializable
 private data class StoredWatchedSyncState(
     /** [simklWatchedHistoryActivitiesStamp] at the last successful read; equal means skip. */
@@ -225,6 +240,8 @@ private data class StoredWatchedSyncState(
     val dateFrom: String? = null,
     /** Every IMDb/TMDB pair seen so far; see [toContentIdAliasGroups]. */
     val aliasGroups: List<List<String>> = emptyList(),
+    /** [SIMKL_WATCHED_SYNC_FORMAT] at the last full read. */
+    val format: Int = 0,
 )
 
 /**

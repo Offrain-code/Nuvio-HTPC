@@ -147,4 +147,15 @@ class SimklAnimeNodeKeyTest {
         assertEquals(2838478, targets.single().simklId)
         assertTrue(targets.single().isAnime)
     }
+
+    @Test
+    fun `a season-less anime film is not offered for episode backfill`() {
+        val film = """
+            {"anime":[{"last_watched_at":"2026-09-09T22:16:13Z","status":"completed","watched_episodes_count":1,
+            "show":{"title":"Perfect Blue","year":1998,"ids":{"simkl":39183,"mal":"437","tmdb":"10494"}},"anime_type":"movie"}]}
+        """.trimIndent()
+        val parsed = json.decodeFromString<SimklAllItemsResponse>(film)
+        assertTrue(parsed.episodeBackfillTargets().isEmpty())
+        assertEquals(listOf("movie"), parsed.toWatchedItems().map { it.type })
+    }
 }
