@@ -364,6 +364,8 @@ internal fun PlayerScreenRuntime.handleIptvPlaybackError(message: String, playba
     if (tryNextIptvFormat(message)) return
     if (IptvPlaybackSession.hasPendingAlternateSources()) {
         val failedUrl = activeSourceUrl
+        val failedAttemptId = playbackAttemptId
+        val failed = IptvPlaybackSession.active.value
         iptvLinkJob?.cancel()
         IptvPlaybackSession.setOpening(null)
         iptvLinkJob = scope.launch {
@@ -372,6 +374,9 @@ internal fun PlayerScreenRuntime.handleIptvPlaybackError(message: String, playba
                 playbackSourceFailureActive = false
                 iptvReconnectTimesMs.clear()
                 reopenIptvSource(next.url)
+            } else if (playbackAttemptId != failedAttemptId || !IptvPlaybackSession.isPlaying(failed)) {
+                // No copy because another channel was asked for meanwhile (a reminder's): that one plays, so stay.
+                IptvPlaybackLog.i { "alternate copy search dropped: the channel changed" }
             } else {
                 IptvPlaybackLog.w { "no alternate copy of this channel played: ${redactIptvCredentials(message)}" }
                 exitAfterPlaybackFailure(message, playbackFailedToast)
@@ -410,6 +415,34 @@ private fun PlayerScreenRuntime.tryAnotherIptvCopy(reason: String) {
             playbackSourceFailureActive = false
             reopenIptvSource(next.url)
         }
+    }
+}
+
+/**
+ * Nothing played within the startup allowance: the channel's next format, or else its next copy. The copy may have to
+ * be looked for, so the slow source stays open meanwhile and keeps playing if it starts first, or if there is no copy.
+ */
+internal suspend fun PlayerScreenRuntime.handleIptvStartupTimeout(reason: String) {
+    // Already on the way to another channel or copy, which a search from here would cancel.
+    if (iptvLinkJob?.isActive == true) return
+    if (tryNextIptvFormat(reason) || !IptvPlaybackSession.hasPendingAlternateSources()) return
+    val slowUrl = activeSourceUrl
+    val slowAttemptId = playbackAttemptId
+    IptvPlaybackLog.i { "nothing played in time (${redactIptvCredentials(reason)}); looking for another copy" }
+    val search = scope.launch {
+        val next = IptvPlaybackSession.nextAlternateSource(slowUrl) ?: return@launch
+        playbackSourceFailureActive = false
+        iptvReconnectTimesMs.clear()
+        reopenIptvSource(next.url)
+    }
+    iptvLinkJob = search
+    while (search.isActive) {
+        if (playerStartedSourceUrl == slowUrl && playerStartedAttemptId == slowAttemptId) {
+            search.cancel()
+            IptvPlaybackSession.markActiveSourceHealthy()
+            return
+        }
+        delay(250L)
     }
 }
 

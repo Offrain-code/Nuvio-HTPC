@@ -214,4 +214,32 @@ class IptvCrossPlaylistFailoverTest {
         assertFalse(IptvPlaybackSession.hasPendingAlternateSources())
         assertFalse(IptvPlaybackSession.hasSourceChoices())
     }
+
+    @Test
+    fun `a copy search that outlives its channel leaves the new channel alone`() = runBlocking {
+        // The same uid in another playlist is another channel.
+        val sameUid = chA.copy(key = "other")
+        IptvPlaybackSession.launchFor(
+            playlist = addonA,
+            channel = chA,
+            candidates = listOf(IptvStreamCandidate("http://a.test/live.m3u8", IptvStreamFormat.HLS)),
+            alternateSources = listOf(IptvChannelSource(addonA, chA), IptvChannelSource(addonC, chC)),
+        )
+        val before = assertNotNull(IptvPlaybackSession.active.value)
+        assertTrue(IptvPlaybackSession.isPlaying(before))
+        val next = IptvPlaybackSession.nextAlternateSource("http://a.test/live.m3u8") { _, _, _ ->
+            IptvPlaybackSession.launchFor(
+                playlist = addonB,
+                channel = sameUid,
+                candidates = listOf(IptvStreamCandidate("http://b.test/live.m3u8", IptvStreamFormat.HLS)),
+            )
+            listOf(IptvStreamCandidate("http://c.test/live.m3u8", IptvStreamFormat.HLS))
+        }
+        assertNull(next)
+        assertFalse(IptvPlaybackSession.isPlaying(before))
+        val playing = assertNotNull(IptvPlaybackSession.active.value)
+        assertEquals("addon-b", playing.playlist.id)
+        assertEquals("http://b.test/live.m3u8", playing.candidates.single().url)
+        assertEquals(setOf(IptvChannelSource(addonB, sameUid).sourceKey), playing.triedSourceKeys)
+    }
 }

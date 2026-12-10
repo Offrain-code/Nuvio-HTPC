@@ -662,9 +662,13 @@ private fun NativePlayerSurface(
                 PlayerShortcutAction.ToggleSpeed -> controller.dispatchKeyboardShortcut("keyboardSpeedToggle", 1.0)
                 PlayerShortcutAction.NextSubtitle -> controller.dispatchKeyboardShortcut("keyboardNextSubtitle", 1.0)
                 PlayerShortcutAction.NextAudio -> controller.dispatchKeyboardShortcut("keyboardNextAudio", 1.0)
-                // Live TV has no sources or episodes panel: these keys (and the pad's RB/LB) open the
-                // channel switcher, which the D-pad then drives like the episodes panel.
-                PlayerShortcutAction.OpenSources -> if (com.nuvio.app.features.iptv.IptvPlaybackSession.active.value != null) {
+                // Live TV has no episodes panel, and Sources only for a channel with streams or copies to
+                // choose from: otherwise these keys (and the pad's RB/LB) open the channel switcher, which
+                // the D-pad then drives like the episodes panel.
+                PlayerShortcutAction.OpenSources -> if (
+                    com.nuvio.app.features.iptv.IptvPlaybackSession.active.value != null &&
+                    !com.nuvio.app.features.iptv.IptvPlaybackSession.hasSourceChoices()
+                ) {
                     controller.openKeyboardPanel("iptvChannels")
                 } else {
                     controller.openKeyboardPanel("sources")

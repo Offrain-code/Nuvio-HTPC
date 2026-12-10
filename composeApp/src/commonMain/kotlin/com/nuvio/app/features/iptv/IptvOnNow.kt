@@ -75,8 +75,8 @@ object IptvOnNow {
     private val sportPlace = Regex("""\b(sports?|esportes?|deportes?|espn|dazn|eurosport|bein|racing|golf|cricket|nba|wnba|nfl|nhl|mlb|ufc|wwe|f1|tennis|tenis|football|futebol|futbol|rugby|sportv|combate|bandsports|band sports|caze ?tv|xsports|nsports|sportynet|lutas|jogos)\b""")
     /** Brazil's football channels ("Premiere 2", "BR: Premiere Clubes"); "Sky Cinema Premiere" is a film channel. */
     private val premiereChannel = Regex("""^(?:\W*[a-z]{2}\W+)?premiere\b""")
-    private val filmLead = Regex("""^\s*(film|movie|filme|pelicula)\s*[:\-]\s*""", RegexOption.IGNORE_CASE)
-    private val titleLead = Regex("""^\s*(new|live|ao vivo|en vivo|film|movie|filme|premiere|estreia)\s*[:\-]\s*""", RegexOption.IGNORE_CASE)
+    private val filmLead = Regex("""^\s*(film|movie|filme|pel[ií]cula)\s*[:\-]\s*""", RegexOption.IGNORE_CASE)
+    private val titleLead = Regex("""^\s*(new|live|ao vivo|en vivo|film|movie|filme|pel[ií]cula|premiere|estreia)\s*[:\-]\s*""", RegexOption.IGNORE_CASE)
     private val titleYear = Regex("""\s*[(\[]\s*((?:19|20)\d{2})\s*[)\]]\s*$""")
     // "Flamengo x Palmeiras", but not "The X Factor" or "American History X".
     private val versus = Regex("""\b(v|vs|versus)\b|(?<!\bthe)\sx\s+\S""")
@@ -93,7 +93,7 @@ object IptvOnNow {
         val minutes = (entry.endMs - entry.startMs) / MINUTE
         if (entry.kind == IptvProgrammeKind.FILM) return minutes >= 45
         if (entry.kind != null) return false
-        if (filmLead.containsMatchIn(entry.title)) return true
+        if (filmLead.containsMatchIn(Normalizer.normalize(entry.title, Normalizer.Form.NFC))) return true
         return minutes in 70..240 && filmPlace.containsMatchIn(place(on))
     }
 
@@ -118,7 +118,7 @@ object IptvOnNow {
 
     /** A guide title as something to look up: "New: Heat (1995)" is "Heat", 1995. */
     fun filmQuery(title: String): Pair<String, Int?> {
-        var text = title.trim()
+        var text = Normalizer.normalize(title.trim(), Normalizer.Form.NFC)
         while (true) {
             val stripped = titleLead.replace(text, "")
             if (stripped == text) break

@@ -1083,7 +1083,7 @@ internal object IptvAddonInlineGuide {
     ): List<IptvEpgEntry> {
         if (description.isBlank()) return emptyList()
         val entries = ArrayList<IptvEpgEntry>(2)
-        var currentEnd: Long? = null
+        var current: IptvEpgEntry? = null
         for (rawLine in description.lines()) {
             val line = rawLine.trim()
             if (line.isEmpty()) continue
@@ -1098,8 +1098,9 @@ internal object IptvAddonInlineGuide {
                 var endMs = Instant.ofEpochMilli(startMs).atZone(zone).toLocalDate()
                     .atTime(LocalTime.of(eh, em)).atZone(zone).toInstant().toEpochMilli()
                 if (endMs <= startMs) endMs += DAY_MS
-                currentEnd = endMs
-                entries += IptvEpgEntry(title = title, startMs = startMs, endMs = endMs, kind = kind)
+                val entry = IptvEpgEntry(title = title, startMs = startMs, endMs = endMs, kind = kind)
+                current = entry
+                entries += entry
                 return@let
             }
             NEXT_AT.matchEntire(line)?.let { m ->
@@ -1107,9 +1108,9 @@ internal object IptvAddonInlineGuide {
                 val sh = m.groupValues[2].toIntOrNull() ?: return@let
                 val sm = m.groupValues[3].toIntOrNull() ?: return@let
                 if (title.isEmpty() || sh !in 0..23 || sm !in 0..59) return@let
-                val anchor = currentEnd ?: now
-                var startMs = IptvAddonEvents.resolveLocalClockMs(sh, sm, anchor, zone)
-                if (currentEnd != null && startMs < currentEnd!!) startMs += DAY_MS
+                val playing = current
+                var startMs = IptvAddonEvents.resolveLocalClockMs(sh, sm, playing?.endMs ?: now, zone)
+                if (playing != null && startMs <= playing.startMs) startMs += DAY_MS
                 val eh = m.groupValues[4].toIntOrNull()
                 val em = m.groupValues[5].toIntOrNull()
                 val endMs = if (eh != null && em != null && eh in 0..23 && em in 0..59) {
@@ -1120,7 +1121,9 @@ internal object IptvAddonInlineGuide {
                 } else {
                     startMs + DEFAULT_DURATION_MS
                 }
-                entries += IptvEpgEntry(title = title, startMs = startMs, endMs = endMs, kind = kind)
+                // Guides often overlap by a few minutes ("until 22:05", next at 22:00): the next one starts when this ends.
+                if (playing != null && startMs < playing.endMs) startMs = playing.endMs
+                if (endMs > startMs) entries += IptvEpgEntry(title = title, startMs = startMs, endMs = endMs, kind = kind)
             }
         }
         return entries.sortedBy { it.startMs }.withoutOverlaps()

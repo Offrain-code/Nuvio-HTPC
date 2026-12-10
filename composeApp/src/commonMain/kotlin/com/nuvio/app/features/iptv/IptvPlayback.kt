@@ -280,6 +280,10 @@ object IptvPlaybackSession {
         return null
     }
 
+    /** Whether [session]'s channel is still the active one; uids repeat between playlists, so both are compared. */
+    fun isPlaying(session: Active?): Boolean =
+        _active.value.let { it?.channel?.uid == session?.channel?.uid && it?.playlist?.id == session?.playlist?.id }
+
     /** Clears cooldown for the active source once playback is confirmed healthy. */
     fun markActiveSourceHealthy() {
         _active.value?.currentSource?.let(IptvSourceCooldown::markHealthy)
@@ -319,9 +323,7 @@ object IptvPlaybackSession {
                 continue
             }
             val latest = _active.value
-            if (latest == null || latest.channel.uid != current.channel.uid || latest.playlist.id != current.playlist.id) {
-                return null
-            }
+            if (latest == null || !isPlaying(current)) return null
             _active.value = latest.copy(
                 candidates = resolved,
                 index = 0,
@@ -333,7 +335,11 @@ object IptvPlaybackSession {
             return resolved.first()
         }
         _active.update { latest ->
-            if (latest?.channel?.uid == current.channel.uid) latest.copy(triedSourceKeys = tried) else latest
+            if (latest != null && latest.channel.uid == current.channel.uid && latest.playlist.id == current.playlist.id) {
+                latest.copy(triedSourceKeys = tried)
+            } else {
+                latest
+            }
         }
         return null
     }

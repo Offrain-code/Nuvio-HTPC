@@ -27,11 +27,10 @@ class IptvAddonDetectionTest {
     fun start() {
         IptvAddonClient.clearCache()
         val now = System.currentTimeMillis()
-        val clock = DateTimeFormatter.ofPattern("HH:mm", Locale.ROOT).withZone(ZoneOffset.UTC)
+        val clock = DateTimeFormatter.ofPattern("HH:mm", Locale.ROOT).withZone(java.time.ZoneId.systemDefault())
         val startStr = clock.format(Instant.ofEpochMilli(now - 20 * 60_000L))
         val endStr = clock.format(Instant.ofEpochMilli(now + 100 * 60_000L))
-        val liveClock = DateTimeFormatter.ofPattern("HH:mm", Locale.ROOT).withZone(java.time.ZoneId.systemDefault())
-            .format(Instant.ofEpochMilli(now - 10 * 60_000L))
+        val liveClock = clock.format(Instant.ofEpochMilli(now - 10 * 60_000L))
 
         server = MockWebServer()
         server.dispatcher = object : Dispatcher() {
@@ -86,6 +85,7 @@ class IptvAddonDetectionTest {
     @AfterTest
     fun stop() {
         IptvAddonClient.clearCache()
+        IptvEpgRepository.clear()
         server.shutdown()
     }
 
@@ -194,5 +194,27 @@ class IptvAddonDetectionTest {
         assertTrue(IptvOnNow.isSport(sportEntry, IptvChannelNow(sportCh, listOf(sportEntry), categoryName = "Esportes")))
         assertTrue(IptvOnNow.looksLikeEvent("Alpha x Beta"))
         assertTrue(IptvOnNow.looksLikeEvent("Ao Vivo: Final"))
+    }
+
+    @Test
+    fun inlineGuideStartsAnOverlappingNextWhenNowEnds() {
+        fun guide(text: String) = IptvAddonInlineGuide.parseDescription(
+            text,
+            now = Instant.parse("2026-12-10T21:00:00Z").toEpochMilli(),
+            zone = ZoneOffset.UTC,
+        ).map { Triple(it.title, Instant.ofEpochMilli(it.startMs).toString(), Instant.ofEpochMilli(it.endMs).toString()) }
+        val heat = Triple("Heat", "2026-12-10T20:00:00Z", "2026-12-10T22:05:00Z")
+        assertEquals(
+            listOf(heat, Triple("Ronin", "2026-12-10T22:05:00Z", "2026-12-10T23:30:00Z")),
+            guide("Now: Heat (20:00-22:05)\nNext: Ronin (22:00-23:30)"),
+        )
+        assertEquals(
+            listOf(heat, Triple("Ronin", "2026-12-10T22:05:00Z", "2026-12-10T23:00:00Z")),
+            guide("Now: Heat (20:00-22:05)\nNext: Ronin (22:00)"),
+        )
+        assertEquals(
+            listOf(heat, Triple("Breakfast", "2026-12-11T06:00:00Z", "2026-12-11T07:00:00Z")),
+            guide("Now: Heat (20:00-22:05)\nNext: Breakfast (06:00)"),
+        )
     }
 }
