@@ -59,6 +59,7 @@ import com.nuvio.app.features.screensaver.DesktopScreensaver
 import com.nuvio.app.features.player.desktop.NativePlayerHost
 import com.nuvio.app.features.player.desktop.PlaybackRedirectResolution
 import com.nuvio.app.features.player.desktop.PlaybackRedirectResolver
+import com.nuvio.app.features.player.desktop.PlaybackUserAgentFallback
 import com.nuvio.app.features.player.desktop.SeekRateLimitRecovery
 import com.nuvio.app.features.player.desktop.SeekThumbnailRateLimitGate
 import com.nuvio.app.features.player.desktop.TorBoxNodeHop
@@ -819,20 +820,25 @@ private fun NativePlayerSurface(
                     }",
             )
         }
+        // What mpv was last given to open, and with which headers (see tryOtherUserAgent).
+        var lastOpened: Pair<String, Map<String, String>>? = null
         fun attachWith(
             playbackUrl: String,
             positionMs: Long,
             progressFraction: Float,
             tracePlaybackStart: Boolean,
+            headers: Map<String, String>? = null,
             onError: (String?) -> Unit,
         ) {
             // The subtitle-timeline index reads the same file; it follows this link, not the resolver.
             PlaybackRedirectResolver.noteOpened(sourceUrl, playbackUrl)
+            val sentHeaders = headers ?: PlaybackUserAgentFallback.headersFor(playbackUrl, playbackHeaders)
+            lastOpened = playbackUrl to sentHeaders
             controller.attach(
                 tracePlaybackStart = tracePlaybackStart,
                 sourceUrl = playbackUrl,
                 sourceAudioUrl = sourceAudioUrl,
-                sourceHeaders = playbackHeaders,
+                sourceHeaders = sentHeaders,
                 mediaTitle = preferredMpvMediaTitle(
                     streamTitle = playerControlsState.streamTitle,
                     streamFilename = playerControlsState.streamFilename,
@@ -887,6 +893,8 @@ private fun NativePlayerSurface(
         // The one delayed reopen spent on a 429 at open from a host that had just answered the
         // redirect probe (see tryRetryAtOpen).
         var openRetryUsed = false
+        // The link opened again with another User-Agent (see tryOtherUserAgent), once per source.
+        var userAgentRetryUrl: String? = null
         val onSurfaceError = object : (String?) -> Unit {
             override fun invoke(message: String?) {
                 if (SeekRateLimitRecovery.isRateLimited(message)) {
@@ -916,6 +924,7 @@ private fun NativePlayerSurface(
                         if (tryHopAtOpen(message.orEmpty())) return
                     }
                 }
+                if (tryOtherUserAgent(message)) return
                 val current = redirectResolutions[sourceUrl]
                 val refreshable = message != null &&
                     current?.pinned == true &&
@@ -948,6 +957,40 @@ private fun NativePlayerSurface(
                         onError = retryErrorHandler,
                     )
                 }
+            }
+
+            /**
+             * A host that refuses the open itself with 403 or 428 may only be refusing a browser's
+             * User-Agent ([PlaybackUserAgentFallback]): the same link is opened once more with the
+             * other one. Not after the first frame, which that User-Agent was served.
+             */
+            fun tryOtherUserAgent(message: String?): Boolean {
+                if (startedAttemptId.value == playbackAttemptId) return false
+                userAgentRetryUrl?.let { retried ->
+                    PlaybackUserAgentFallback.forget(retried)
+                    return false
+                }
+                if (!PlaybackUserAgentFallback.isRejection(message)) return false
+                val (url, sent) = lastOpened ?: return false
+                val retryHeaders = PlaybackUserAgentFallback.retryHeaders(url, sent, playbackHeaders) ?: return false
+                userAgentRetryUrl = url
+                val handler = this
+                surfaceScope.launch {
+                    if (attachedAttemptId.value != playbackAttemptId) return@launch
+                    BingeAdvanceLog.i {
+                        "desktop reopening with another User-Agent attemptId=$playbackAttemptId" +
+                            " host=${PlaybackRedirectResolver.hostOf(url)} after: $message"
+                    }
+                    attachWith(
+                        playbackUrl = url,
+                        positionMs = initialPositionMs,
+                        progressFraction = initialProgressFraction ?: 0f,
+                        tracePlaybackStart = false,
+                        headers = retryHeaders,
+                        onError = handler,
+                    )
+                }
+                return true
             }
 
             /**
