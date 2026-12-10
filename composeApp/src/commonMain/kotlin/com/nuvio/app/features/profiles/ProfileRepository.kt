@@ -317,6 +317,10 @@ object ProfileRepository {
         EpisodeReleaseNotificationsRepository.onProfileChanged()
         TmdbSettingsRepository.onProfileChanged()
         MdbListSettingsRepository.onProfileChanged()
+        // Profile-scoped keys too: left out, the next profile showed the previous one's debrid and
+        // TVDB keys (or none), and a key typed in was saved to the new profile but never shown.
+        com.nuvio.app.features.debrid.DebridSettingsRepository.onProfileChanged()
+        com.nuvio.app.features.tvdb.TvdbSettingsRepository.onProfileChanged()
         com.nuvio.app.features.posterservice.CustomPosterSettingsRepository.onProfileChanged()
         DiscoverAiSettingsRepository.onProfileChanged()
         CalendarSourceRepository.onProfileChanged()
