@@ -171,7 +171,11 @@ object StreamTraitDetector {
             encode = streamEncode(parsed?.codec, searchText),
             languages = parsed?.languages.orEmpty().mapNotNull { languageFor(it) }.ifEmpty {
                 val languageText = languageSearchText(stream)
-                LANGUAGE_REGEXES.filter { (_, regex) -> regex.containsMatchIn(languageText) }.map { it.first }
+                val named = LANGUAGE_REGEXES.filter { (_, regex) -> regex.containsMatchIn(languageText) }.map { it.first }
+                // A Usenet indexer's own report of the audio goes before the name; MULTi in the name still counts.
+                val reported = if (stream.nzbUrl == null) emptyList() else stream.audioLanguages.mapNotNull(::reportedLanguage)
+                if (reported.isEmpty()) named
+                else (reported + named.filter { it == DebridStreamLanguage.MULTI }).distinct()
             },
             releaseGroup = group,
             size = streamSize(stream),
@@ -767,6 +771,10 @@ object StreamTraitDetector {
             else -> DebridStreamEncode.UNKNOWN
         }
     }
+
+    /** The language of a code such as "pt-br"; Latin American Spanish is its own choice, Latino. */
+    private fun reportedLanguage(code: String): DebridStreamLanguage? =
+        if (code.equals("es-419", ignoreCase = true)) DebridStreamLanguage.LA else languageFor(code.substringBefore('-'))
 
     private fun languageFor(value: String): DebridStreamLanguage? {
         val normalized = value.trim().lowercase()

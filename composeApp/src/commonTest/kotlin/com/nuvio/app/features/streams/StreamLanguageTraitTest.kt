@@ -47,4 +47,18 @@ class StreamLanguageTraitTest {
             languagesOf("French.2020.FRENCH.1080p.WEB-DL.x264-GRP.mkv", title = "French"),
         )
     }
+
+    @Test
+    fun `a usenet indexer's reported audio goes before the release name`() {
+        fun languages(name: String, vararg reported: String, nzb: String? = "https://indexer.test/get") =
+            StreamTraitDetector.detect(
+                StreamItem(title = name, addonName = "Usenet", addonId = "usenet", nzbUrl = nzb, audioLanguages = reported.toList()),
+            ).languages
+        assertEquals(listOf(DebridStreamLanguage.JA, DebridStreamLanguage.PT), languages("Film.2024.1080p.GERMAN", "ja", "pt-br"))
+        assertEquals(listOf(DebridStreamLanguage.LA), languages("Film.2024.1080p", "es-419"))
+        assertEquals(listOf(DebridStreamLanguage.EN, DebridStreamLanguage.MULTI), languages("Film.2024.MULTi.1080p", "en"))
+        assertEquals(listOf(DebridStreamLanguage.DE), languages("Film.2024.1080p.GERMAN"))
+        // Other sources are read as before.
+        assertEquals(listOf(DebridStreamLanguage.DE), languages("Film.2024.1080p.GERMAN", "ja", nzb = null))
+    }
 }
