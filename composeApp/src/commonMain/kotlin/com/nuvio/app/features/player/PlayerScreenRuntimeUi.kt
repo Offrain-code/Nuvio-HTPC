@@ -2213,6 +2213,13 @@ private fun PlayerScreenRuntime.buildPlayerControlSourceItems(
             title = mediaTitle,
             year = null,
             series = isEpisode,
+            runtimeMinutes = com.nuvio.app.features.details.MetaDetailsRepository.runtimeMinutesOf(
+                metaType, metaId, activeSeasonNumber, activeEpisodeNumber,
+            ),
+        )
+        val scoring = com.nuvio.app.features.streams.StreamScoring(
+            scoreProfile,
+            StreamScoreContexts.forPlayback(isEpisode = isEpisode, contentId = metaId, contentType = metaType),
         )
         rows.map { (entry, isCurrent, score) ->
             val (originalIndex, item) = entry
@@ -2223,6 +2230,7 @@ private fun PlayerScreenRuntime.buildPlayerControlSourceItems(
                 usenetSubject = usenetSubject,
                 showReleaseName = showUsenetReleaseName,
                 debridSettings = formatterDebridSettings,
+                scoring = scoring,
             )
             playerControlSourceItem(
                 originalIndex = originalIndex,
@@ -2276,6 +2284,15 @@ private fun PlayerScreenRuntime.buildPlayerControlEpisodeStreamItems(): List<Pla
             title = mediaTitle,
             year = null,
             series = true,
+            runtimeMinutes = episodeStreamsPanelState.selectedEpisode?.let { selected ->
+                com.nuvio.app.features.details.MetaDetailsRepository.runtimeMinutesOf(
+                    metaType, metaId, selected.season, selected.episode,
+                )
+            },
+        )
+        val scoring = com.nuvio.app.features.streams.StreamScoring(
+            scoreProfile,
+            StreamScoreContexts.forPlayback(isEpisode = true, contentId = metaId, contentType = metaType),
         )
         rows.map { (entry, score) ->
             val (index, item) = entry
@@ -2286,6 +2303,7 @@ private fun PlayerScreenRuntime.buildPlayerControlEpisodeStreamItems(): List<Pla
                 usenetSubject = usenetSubject,
                 showReleaseName = showUsenetReleaseName,
                 debridSettings = formatterDebridSettings,
+                scoring = scoring,
             )
             playerControlSourceItem(
                 originalIndex = index,

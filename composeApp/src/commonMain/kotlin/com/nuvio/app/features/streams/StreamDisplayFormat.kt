@@ -8,6 +8,7 @@ import com.nuvio.app.features.usenet.UsenetStreamFormat
 /**
  * A result as the stream list draws it, under Settings > Streams > Stream formatter. One place for the
  * source picker's cards and the player's source and episode lists, so they always read alike.
+ * Built-in Usenet rows arrive in the HTPC layout, which Addon and HTPC keep and Custom replaces.
  */
 internal object StreamDisplayFormat {
     private val customFormatter = DebridStreamFormatter()
@@ -18,6 +19,7 @@ internal object StreamDisplayFormat {
         usenetSubject: UsenetStreamFormat.Subject,
         showReleaseName: Boolean,
         debridSettings: DebridSettings,
+        scoring: StreamScoring? = null,
     ): StreamItem {
         val formatted = when (mode) {
             StreamFormatterMode.ADDON -> stream
@@ -33,6 +35,8 @@ internal object StreamDisplayFormat {
                     title = usenetSubject.title,
                     year = usenetSubject.year,
                     isSeries = usenetSubject.series,
+                    scoring = scoring,
+                    runtimeMinutes = usenetSubject.runtimeMinutes,
                 ),
             )
         }

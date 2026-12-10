@@ -850,7 +850,11 @@ object StreamTraitDetector {
      */
     private val CHANNEL_TOKEN_REGEX: Map<String, Regex> =
         listOf("7.1", "6.1", "5.1", "2.0").associateWith { token ->
-            Regex("(^|[^a-z0-9]|$GLUED_AUDIO_CODEC)${Regex.escape(token)}(?!$MEASUREMENT_UNIT)([^a-z0-9]|\$)")
+            Regex(
+                "(^|[^a-z0-9]|$GLUED_AUDIO_CODEC)${Regex.escape(token)}(?!$MEASUREMENT_UNIT)([^a-z0-9]|\$)" +
+                    // Names whose dots became spaces: "TrueHD Atmos 7 1", "DDP5 1".
+                    "|$GLUED_AUDIO_CODEC[ ._-]?${token.replace(".", "[ _]")}(?!$MEASUREMENT_UNIT)([^a-z0-9]|\$)",
+            )
         }
 
     private const val GLUED_AUDIO_CODEC =

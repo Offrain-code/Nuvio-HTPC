@@ -82,7 +82,7 @@ class DebridStreamPresentationTest {
             settings = DebridSettings(
                 enabled = true,
                 providerApiKeys = mapOf(DebridProviders.TORBOX_ID to "key"),
-                streamNameTemplate = "{stream.rseMatched::join(' | ')}",
+                streamNameTemplate = "{stream.rankedRegexMatched::join(' | ')}",
                 streamDescriptionTemplate = "{stream.regexMatched::~TRUEHD[\"has-truehd\"||\"missing-truehd\"]}",
             ),
         )

@@ -6,16 +6,25 @@ import com.nuvio.app.features.streams.StreamClientResolveParsed
 import com.nuvio.app.features.streams.StreamDebridCacheState
 import com.nuvio.app.features.streams.StreamBadge
 import com.nuvio.app.features.streams.StreamItem
+import com.nuvio.app.features.streams.StreamScorer
+import com.nuvio.app.features.streams.StreamScoring
+import com.nuvio.app.features.streams.StreamTraitDetector
 import com.nuvio.app.features.streams.isScorableStream
-import com.nuvio.app.features.usenet.BuiltInUsenet
+import com.nuvio.app.features.usenet.UsenetStreamFormat
+import kotlin.math.abs
 
-/** What the list is showing, for the `metadata.*` fields: the title being browsed or played. */
+/**
+ * What the list is showing, for the `metadata.*` fields: the title being browsed or played. [scoring]
+ * fills the score fields and [runtimeMinutes] the bitrate, when the stream gives no length of its own.
+ */
 data class DebridTemplateContext(
     val title: String? = null,
     val year: Int? = null,
     val isSeries: Boolean? = null,
     val season: Int? = null,
     val episode: Int? = null,
+    val scoring: StreamScoring? = null,
+    val runtimeMinutes: Int? = null,
 )
 
 class DebridStreamFormatter(
@@ -32,6 +41,7 @@ class DebridStreamFormatter(
         stream: StreamItem,
         settings: DebridSettings,
         facts: DebridStreamFacts?,
+        scoring: StreamScoring? = null,
     ): StreamItem {
         if (!stream.isManagedDebridStream) return stream
         val matchedBadges = stream.badges
@@ -41,7 +51,7 @@ class DebridStreamFormatter(
             matchedBadges = matchedBadges,
             facts = facts ?: DebridStreamMetadata.facts(stream = stream, preferences = preferences),
             preferences = preferences,
-            context = null,
+            context = scoring?.let { DebridTemplateContext(isSeries = it.context.isEpisode, scoring = it) },
         )
         val formattedName = renderName(settings.streamNameTemplate, values)
         val formattedDescription = renderDescription(settings.streamDescriptionTemplate, values)
@@ -58,15 +68,15 @@ class DebridStreamFormatter(
      *
      * Debrid links shown by [DebridStreamPresentation] were formatted with these templates when they
      * loaded, so they come back unchanged rather than formatted twice. A name template left at its
-     * default keeps the addon's own name: that default ("2160p RD Instant") describes a debrid link.
-     * Built-in Usenet rows and notice rows (no release in them) are left alone too.
+     * default keeps the row's own name: that default ("2160p RD Instant") describes a debrid link.
+     * Built-in Usenet rows are formatted like any other, and keep the HTPC layout they come with while
+     * no template is set. Notice rows (no release in them) are left alone.
      */
     fun formatAnyResult(
         stream: StreamItem,
         settings: DebridSettings,
         context: DebridTemplateContext? = null,
     ): StreamItem {
-        if (stream.addonId == BuiltInUsenet.GROUP_ID || stream.needsUsenetPreparation) return stream
         if (!stream.isScorableStream) return stream
         if (settings.canResolvePlayableLinks && stream.isManagedDebridStream) return stream
         val keepName = settings.streamNameTemplate.trim() == DebridStreamFormatterDefaults.NAME_TEMPLATE.trim()
@@ -88,18 +98,20 @@ class DebridStreamFormatter(
     }
 
 
+    // Not trimmed at the start: templates indent their lines with spaces, the first one included.
     private fun renderName(template: String, values: Map<String, Any?>): String =
-        engine.render(template, values).trim()
+        engine.render(template, values).trimEnd()
 
     private fun renderDescription(template: String, values: Map<String, Any?>): String =
-        engine.render(template, values).trim()
+        engine.render(template, values).trimEnd()
 
     /**
      * The fields of AIOStreams' formatter that this app can fill (formatters/engine/fields.ts,
      * read 2026-12-08). Structured data from a debrid resolver (`clientResolve`) wins; otherwise the
-     * stream's traits and its file name. Fields only an AIOStreams server knows (SeaDex, regex and
-     * stream-expression scores, track lists, private/proxied) are left out, so templates treat them
-     * as absent.
+     * stream's traits, its file name and the addon's text. The score fields carry the app's own score
+     * (Settings > Stream scoring), which plays the part of AIOStreams' stream expressions. What only an
+     * AIOStreams server knows (SeaDex, matched expressions, track lists) is absent, or false where
+     * AIOStreams always says yes or no.
      */
     private fun buildValues(
         stream: StreamItem,
@@ -132,8 +144,24 @@ class DebridStreamFormatter(
         val userLanguageKeys = userLanguages.map { it.lowercase() }.toSet()
         val uLanguages = languages.filter { it.lowercase() in userLanguageKeys }
         val editions = editions(parsed, releaseText)
-        val size = facts.size
+        val isPack = context?.isSeries != false && (parsed?.seasonPack ?: facts.traits.isSeasonPack)
+        val wholeSize = raw?.folderSize ?: facts.traits.packSizeBytes
+        // Many addons give the size only in their text. A film's torrent size stands in for its file.
+        val size = facts.size?.takeIf { it > 0 }
+            ?: StreamTraitDetector.listSortSizeBytes(stream)
+            ?: wholeSize?.takeIf { context?.isSeries == false }
+        // As AIOStreams: a folder about as big as its file is that file.
+        val folderSize = wholeSize?.takeUnless { size != null && abs(size - it) < size * 0.05 }
         val durationSeconds = facts.traits.durationSeconds
+            ?: context?.runtimeMinutes?.takeIf { it > 0 && !isPack }?.let { it * 60L }
+        val service = if (serviceId(stream) == null) TemplateService.find(stream) else null
+        val serviceId = serviceId(stream) ?: service?.id
+        val type = streamType(stream, resolve, service)
+        val isUsenet = type == "usenet"
+        val score = context?.scoring?.takeIf { it.profile.enabled }?.let { StreamScorer.score(stream, it.profile, it.context).total }
+        val bestScore = context?.scoring?.profile?.let(StreamScorer::topScore)?.takeIf { it > 0 }
+        val ageHours = stream.usenetPublishedAt?.takeIf { it > 0 }
+            ?.let { (System.currentTimeMillis() - it).coerceAtLeast(0) / 3_600_000L }
         val extension = filename?.substringAfterLast('.', "")?.lowercase()
             ?.takeIf { it.length in 2..4 && it.all(Char::isLetterOrDigit) }
         val year = parsed?.year?.toString() ?: releaseText?.let { YEAR.find(it)?.value }
@@ -148,21 +176,35 @@ class DebridStreamFormatter(
             "stream.folderName" to (raw?.torrentName ?: resolve?.torrentName ?: stream.resolvedTorrentName)
                 ?.takeIf { it != filename },
             "stream.size" to size,
-            "stream.folderSize" to (raw?.folderSize ?: facts.traits.packSizeBytes),
+            "stream.folderSize" to folderSize,
             "stream.bitrate" to if (size != null && durationSeconds != null && durationSeconds > 0) {
                 size * 8 / durationSeconds
             } else {
                 null
             },
             "stream.duration" to durationSeconds?.let { it * 1000 },
-            "stream.library" to false,
+            // A Usenet release whose NZB is already kept reads 📖 in the HTPC layout.
+            "stream.library" to (stream.nzbUrl != null && stream.description?.startsWith(UsenetStreamFormat.KEPT) == true),
+            "stream.proxied" to false,
+            "stream.private" to false,
+            "stream.preloading" to false,
+            "stream.seadex" to false,
+            "stream.seadexBest" to false,
+            "stream.age" to ageHours?.let { if (it < 24) "${it}h" else "${it / 24}d" },
+            "stream.ageHours" to ageHours,
+            "stream.seScore" to score?.toLong(),
+            "stream.nSeScore" to if (score != null && bestScore != null) {
+                (score * 100L / bestScore).coerceIn(0L, 100L)
+            } else {
+                null
+            },
             "stream.resolution" to facts.resolution.labelUnlessUnknown(),
             "stream.quality" to facts.quality.labelUnlessUnknown(),
             "stream.encode" to facts.encode.labelUnlessUnknown(),
-            "stream.visualTags" to facts.visualTags.mapNotUnknown { it.label },
-            "stream.audioTags" to facts.audioTags.mapNotUnknown { it.label },
+            "stream.visualTags" to visualTags(facts.visualTags),
+            "stream.audioTags" to UsenetStreamFormat.bestAudio(facts.audioTags),
             "stream.audioChannels" to facts.audioChannels.mapNotUnknown { it.label },
-            "stream.releaseGroup" to facts.releaseGroup.takeIf { it.isNotBlank() },
+            "stream.releaseGroup" to facts.releaseGroup.takeIf { it.isNotBlank() }?.let { asWritten(it, releaseText) },
             "stream.languages" to languages,
             "stream.uLanguages" to uLanguages,
             "stream.languageEmojis" to emojis(languages),
@@ -177,7 +219,7 @@ class DebridStreamFormatter(
             "stream.edition" to editions.firstOrNull(),
             "stream.editions" to editions,
             "stream.network" to (parsed?.network ?: raw?.network),
-            "stream.indexer" to (raw?.indexer ?: raw?.tracker ?: stream.sourceName),
+            "stream.indexer" to (raw?.indexer ?: raw?.tracker ?: stream.usenetIndexer ?: indexer(stream) ?: stream.sourceName),
             "stream.site" to (raw?.tracker ?: raw?.indexer),
             "stream.container" to extension,
             "stream.extension" to extension,
@@ -192,10 +234,10 @@ class DebridStreamFormatter(
             "stream.formattedEpisodes" to formatRange("E", episodes),
             "stream.formattedFolderSeasons" to formatRange("S", folderSeasons),
             "stream.formattedFolderEpisodes" to formatRange("E", folderEpisodes),
-            "stream.seasonPack" to (parsed?.seasonPack ?: facts.traits.isSeasonPack),
+            "stream.seasonPack" to isPack,
             "stream.seeders" to seeders(stream),
             "stream.infoHash" to (stream.infoHash ?: resolve?.infoHash),
-            "stream.type" to streamType(stream, resolve),
+            "stream.type" to type,
             "stream.repack" to Regex("\\bREPACK\\d?\\b", RegexOption.IGNORE_CASE).containsMatchIn(flags),
             "stream.proper" to Regex("\\bPROPER\\b", RegexOption.IGNORE_CASE).containsMatchIn(flags),
             "stream.unrated" to (parsed?.unrated == true || Regex("\\bUNRATED\\b", RegexOption.IGNORE_CASE).containsMatchIn(flags)),
@@ -206,16 +248,19 @@ class DebridStreamFormatter(
             "stream.subbed" to Regex("\\bSUB(BED|S)?\\b", RegexOption.IGNORE_CASE).containsMatchIn(flags),
             "stream.regexMatched" to matchedBadgeNames.firstOrNull(),
             "stream.rankedRegexMatched" to matchedBadgeNames,
-            "stream.rseMatched" to matchedBadgeNames,
-            "service.id" to serviceId(stream),
-            "service.cached" to serviceCached(stream, resolve),
-            "service.shortName" to DebridProviders.shortName(serviceId(stream)),
-            "service.name" to DebridProviders.displayName(serviceId(stream)),
+            // Not the badges: they are drawn on the row, and templates print this list as text.
+            "stream.rseMatched" to emptyList<String>(),
+            "service.id" to serviceId,
+            // Usenet plays at once, so it counts as cached, as it does for scoring.
+            "service.cached" to (serviceCached(stream, resolve) ?: service?.cached ?: true.takeIf { isUsenet }),
+            "service.shortName" to TemplateService.shortName(serviceId),
+            "service.name" to TemplateService.displayName(serviceId),
             "addon.name" to stream.addonName,
             "addon.presetId" to stream.addonId,
             "metadata.title" to context?.title,
             "metadata.year" to context?.year?.toLong(),
             "metadata.type" to context?.isSeries?.let { if (it) "series" else "movie" },
+            "metadata.queryType" to context?.isSeries?.let { if (it) "series" else "movie" },
             "metadata.season" to (context?.season ?: seasons.firstOrNull().takeIf { context?.isSeries == true })?.toLong(),
             "metadata.episode" to (context?.episode ?: episodes.firstOrNull().takeIf { context?.isSeries == true })?.toLong(),
             "user.languages" to userLanguages,
@@ -239,11 +284,13 @@ class DebridStreamFormatter(
         }
 
     /** AIOStreams' stream types: debrid, usenet, p2p, youtube, http. */
-    private fun streamType(stream: StreamItem, resolve: StreamClientResolve?): String? =
+    private fun streamType(stream: StreamItem, resolve: StreamClientResolve?, service: TemplateService?): String? =
         when {
             stream.debridCacheStatus != null -> "debrid"
+            !stream.streamData?.type.isNullOrBlank() -> stream.streamData?.type?.lowercase()
             resolve?.type.equals("debrid", ignoreCase = true) -> "debrid"
-            stream.needsUsenetPreparation || stream.nzbUrl != null -> "usenet"
+            stream.nzbUrl != null -> "usenet"
+            service != null -> "debrid"
             resolve?.type.equals("torrent", ignoreCase = true) -> "p2p"
             stream.infoHash != null -> "p2p"
             stream.ytId != null -> "youtube"
@@ -285,6 +332,32 @@ class DebridStreamFormatter(
     private fun smallCaps(text: String): String =
         text.map { char -> SMALL_CAPS[char.uppercaseChar()] ?: char }.joinToString("")
 
+    /**
+     * The tags as AIOStreams lists them: one per format. "HDR+DV", "DV Only" and "HDR Only" exist for
+     * filtering, and HDR10+ is not also HDR10 and HDR.
+     */
+    private fun visualTags(tags: List<DebridStreamVisualTag>): List<String> {
+        val implied = buildSet {
+            add(DebridStreamVisualTag.HDR_DV)
+            add(DebridStreamVisualTag.DV_ONLY)
+            add(DebridStreamVisualTag.HDR_ONLY)
+            if (DebridStreamVisualTag.HDR10_PLUS in tags) add(DebridStreamVisualTag.HDR10)
+            if (DebridStreamVisualTag.HDR10_PLUS in tags || DebridStreamVisualTag.HDR10 in tags) add(DebridStreamVisualTag.HDR)
+        }
+        return tags.filterNot { it in implied }.mapNotUnknown { it.label }
+    }
+
+    /** [group] with the capitals the release name gives it; the trait parser works in lower case. */
+    private fun asWritten(group: String, releaseText: String?): String {
+        val start = releaseText?.lastIndexOf(group, ignoreCase = true) ?: -1
+        return if (start < 0) group else releaseText!!.substring(start, start + group.length)
+    }
+
+    /** Torrentio and others name the tracker after an emoji: "⚙️ ThePirateBay". */
+    private fun indexer(stream: StreamItem): String? =
+        listOfNotNull(stream.title, stream.description)
+            .firstNotNullOfOrNull { INDEXER.find(it)?.groupValues?.get(1)?.trim()?.takeIf(String::isNotEmpty) }
+
     /** Torrentio, Comet and AIOStreams put seeders in the text as "👤 42". */
     private fun seeders(stream: StreamItem): Long? =
         listOfNotNull(stream.name, stream.title, stream.description)
@@ -292,7 +365,7 @@ class DebridStreamFormatter(
 
     /** The words of a release name before its year or episode: "The.Bear.S03E01..." gives "The Bear". */
     private fun titleFromRelease(release: String): String? {
-        val name = release.substringAfterLast('/').substringAfterLast('\\')
+        val name = release.substringAfterLast('/').substringAfterLast('\\').replace(SITE_TAG, "")
         val cut = listOfNotNull(SEASON_EPISODE.find(name)?.range?.first, YEAR.find(name)?.range?.first).minOrNull()
             ?: return null
         return name.substring(0, cut).replace('.', ' ').replace('_', ' ').trim(' ', '-', '(', '[').takeIf { it.isNotBlank() }
@@ -313,7 +386,10 @@ class DebridStreamFormatter(
     private companion object {
         val SEASON_EPISODE = Regex("\\bS(\\d{1,2})[ ._-]?E(\\d{1,3})\\b", RegexOption.IGNORE_CASE)
         val YEAR = Regex("\\b(19\\d{2}|20\\d{2})\\b")
-        val SEEDERS = Regex("👤\\s*(\\d+)")
+        val SEEDERS = Regex("(?:👤|👥)\\s*(\\d+)")
+        val INDEXER = Regex("(?:⚙\\uFE0F?|🔎|🔍)\\s*([\\p{L}\\p{N}][\\p{L}\\p{N} ._+'-]*)")
+        /** A site's or fansub group's tag before the title: "【www.example.com】", "[Group] ". */
+        val SITE_TAG = Regex("^(?:\\s*(?:【[^】]*】|\\[[^\\]]*\\]))+[ ._-]*")
         val SMALL_CAPS: Map<Char, Char> = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".zip("ᴀʙᴄᴅᴇғɢʜɪᴊᴋʟᴍɴᴏᴘǫʀꜱᴛᴜᴠᴡxʏᴢ").toMap()
     }
 }

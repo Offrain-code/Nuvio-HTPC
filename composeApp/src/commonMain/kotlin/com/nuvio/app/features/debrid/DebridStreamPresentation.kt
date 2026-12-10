@@ -35,7 +35,7 @@ object DebridStreamPresentation {
             val presentedDebridStreams = applyPreferencesWithFacts(debridStreams, settings, scoring)
                 .map { (stream, facts) ->
                     if (shouldFormatStreams) {
-                        formatter.format(stream, settings, facts)
+                        formatter.format(stream, settings, facts, scoring)
                     } else {
                         stream
                     }

@@ -624,6 +624,8 @@ object BuiltInUsenet {
             usenetPassword = password,
             usenetSeason = searched?.first,
             usenetEpisode = searched?.second,
+            usenetIndexer = indexerName.takeIf { it.isNotBlank() },
+            usenetPublishedAt = publishedAt.takeIf { it > 0 },
         )
         return UsenetStreamFormat.format(
             raw,

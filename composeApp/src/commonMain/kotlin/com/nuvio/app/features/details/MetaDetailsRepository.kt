@@ -562,6 +562,13 @@ object MetaDetailsRepository {
             .firstNotNullOfOrNull { key -> lightweightMetaCache[key] }
     }
 
+    /** The title's length, or the episode's, when a loaded record gives it. */
+    fun runtimeMinutesOf(type: String, id: String, season: Int? = null, episode: Int? = null): Int? {
+        val meta = peekAny(type, id) ?: return null
+        val ofEpisode = if (episode == null) null else meta.videos.firstOrNull { it.season == season && it.episode == episode }?.runtime
+        return (ofEpisode ?: meta.runtime?.let(::parseRuntimeMinutes))?.takeIf { it > 0 }
+    }
+
     /** Episode titles keyed by the displayed franchise coordinates. Stream addons sometimes
      * return a file whose numeric tag claims the requested episode while its title identifies a
      * different episode; this lets the picker reject that contradiction without show-specific data. */

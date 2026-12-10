@@ -61,6 +61,23 @@ object StreamScorer {
     }
 
     /**
+     * What an excellent release scores under [profile]: its best quality, HDR, audio and channel rows.
+     * A row's stars are measured against this rather than the best one listed, so they don't change
+     * while more results come in.
+     */
+    fun topScore(profile: StreamScoreProfile): Int =
+        TOP_SCORE_GROUPS.sumOf { group ->
+            StreamScoreTrait.entries.filter { it.group == group }.maxOf(profile::pointsFor).coerceAtLeast(0)
+        }
+
+    private val TOP_SCORE_GROUPS = listOf(
+        StreamScoreTraitGroup.QUALITY,
+        StreamScoreTraitGroup.HDR,
+        StreamScoreTraitGroup.AUDIO,
+        StreamScoreTraitGroup.CHANNELS,
+    )
+
+    /**
      * Highest score first, dropping anything below the profile's minimum. Ties keep their incoming
      * order, so an empty or disabled profile returns the list untouched and every consumer's
      * existing behaviour is preserved exactly.

@@ -286,6 +286,8 @@ internal fun StreamCard(
                 usenetSettings.sources.showReleaseNames,
                 debridSettings,
                 failedUsenetVersion,
+                scoreProfile,
+                scoreContext,
             ) {
                 StreamDisplayFormat.apply(
                     stream = stream,
@@ -293,6 +295,7 @@ internal fun StreamCard(
                     usenetSubject = usenetSubject ?: com.nuvio.app.features.usenet.UsenetStreamFormat.Subject(),
                     showReleaseName = usenetSettings.sources.showReleaseNames,
                     debridSettings = debridSettings,
+                    scoring = StreamScoring(scoreProfile, scoreContext),
                 )
             }
 

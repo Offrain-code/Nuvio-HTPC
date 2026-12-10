@@ -101,6 +101,9 @@ data class StreamItem(
      */
     val usenetSeason: Int? = null,
     val usenetEpisode: Int? = null,
+    /** The indexer a built-in Usenet release was found on and when it was posted, for templates. */
+    val usenetIndexer: String? = null,
+    val usenetPublishedAt: Long? = null,
 ) {
     val streamLabel: String
         // Read from composition for every row of a stream list, so it must not block: the resource
