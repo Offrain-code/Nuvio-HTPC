@@ -4129,6 +4129,8 @@
     <string name="iptv_tab_empty_filter">Kein Sender passt zu diesem Namen.</string>
     <string name="iptv_settings_rewind">Zurückspul-Puffer</string>
     <string name="iptv_settings_rewind_description">Wie weit du einen Live-Sender zurückspulen kannst. Längere Puffer werden auf der Festplatte gespeichert, etwa 90 MB pro Minute, und beim Beenden der Wiedergabe gelöscht.</string>
+    <string name="iptv_settings_other_playlists">Andere Playlists versuchen</string>
+    <string name="iptv_settings_other_playlists_description">Fällt ein Sender aus, geht es mit demselben Sender aus einer anderen deiner Playlists weiter, und diese Kopien stehen im Player unter Quellen. Dabei kannst du bei einem anderen Anbieter landen, und alle Playlists bleiben beim Ansehen im Speicher.</string>
     <string name="iptv_settings_direct_hls">Sender direkt abspielen</string>
     <string name="iptv_settings_direct_hls_description">Spielt HLS-Sender direkt von der Adresse des Anbieters ab, wie beim Einfügen des Links, statt über Nuvios lokale Kopie. Probiere es, wenn ein Sender in Nuvio ruckelt oder springt, anderswo aber flüssig läuft. Werbepausen auf zusammengesetzten Sendern wie Pluto TV können dann springen, und wiederholte Untertitel werden nicht mehr entfernt.</string>
     <string name="iptv_settings_rewind_standard">Einige Minuten</string>

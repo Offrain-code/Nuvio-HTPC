@@ -4242,6 +4242,8 @@
     <string name="iptv_tab_empty_filter">没有名称匹配的频道。</string>
     <string name="iptv_settings_rewind">回看缓冲</string>
     <string name="iptv_settings_rewind_description">直播频道可回看多久。较长的缓冲会保存在磁盘上，每分钟约 90 MB，播放停止后清除。</string>
+    <string name="iptv_settings_other_playlists">尝试其他播放列表</string>
+    <string name="iptv_settings_other_playlists_description">频道播放失败时，改用其他播放列表中的同一频道继续播放，并在播放器的“来源”中列出这些副本。这可能会切换到其他提供商，并在观看时将所有播放列表保留在内存中。</string>
     <string name="iptv_settings_direct_hls">直接播放频道</string>
     <string name="iptv_settings_direct_hls_description">以粘贴链接相同的方式，直接从提供商的地址播放 HLS 频道，而不经过 Nuvio 的本地副本。如果某个频道在 Nuvio 中卡住或跳跃，在其他地方却播放流畅，可以试试。Pluto TV 等拼接频道的广告插播处可能会跳跃，重复的字幕也不再去除。</string>
     <string name="iptv_settings_rewind_standard">几分钟</string>

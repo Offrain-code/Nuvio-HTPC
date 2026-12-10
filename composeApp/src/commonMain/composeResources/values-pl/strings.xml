@@ -4139,6 +4139,8 @@
   <string name="iptv_tab_empty_filter">Żaden kanał nie pasuje do tej nazwy.</string>
   <string name="iptv_settings_rewind">Bufor przewijania</string>
   <string name="iptv_settings_rewind_description">Jak daleko można cofnąć kanał na żywo. Dłuższe bufory są przechowywane na dysku (około 90 MB na minutę) i czyszczone po zatrzymaniu odtwarzania.</string>
+  <string name="iptv_settings_other_playlists">Próbuj innych playlist</string>
+  <string name="iptv_settings_other_playlists_description">Gdy kanał zawiedzie, odtwarza ten sam kanał z innej Twojej playlisty i pokazuje te kopie w odtwarzaczu w sekcji Źródła. Może to przełączyć Cię do innego dostawcy i podczas oglądania trzyma wszystkie playlisty w pamięci.</string>
   <string name="iptv_settings_direct_hls">Odtwarzaj kanały bezpośrednio</string>
   <string name="iptv_settings_direct_hls_description">Odtwarza kanały HLS prosto z adresu dostawcy, jak po wklejeniu linku, zamiast przez lokalną kopię Nuvio. Wypróbuj, jeśli kanał zacina się lub przeskakuje w Nuvio, a gdzie indziej działa płynnie. Przerwy reklamowe na składanych kanałach, takich jak Pluto TV, mogą wtedy przeskakiwać, a powtarzane napisy nie są już usuwane.</string>
   <string name="iptv_settings_rewind_standard">Kilka minut</string>

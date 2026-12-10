@@ -4129,6 +4129,8 @@
   <string name="iptv_tab_empty_filter">Ingen kanaler samsvarer med det navnet.</string>
   <string name="iptv_settings_rewind">Tilbakespolingsbuffer</string>
   <string name="iptv_settings_rewind_description">Hvor langt tilbake du kan spole en direktekanal. Lengre buffere lagres på disk, omtrent 90 MB per minutt, og tømmes når avspillingen stopper.</string>
+  <string name="iptv_settings_other_playlists">Prøv andre spillelister</string>
+  <string name="iptv_settings_other_playlists_description">Når en kanal svikter, fortsetter avspillingen med samme kanal fra en annen av spillelistene dine, og kopiene vises under Kilder i spilleren. Dette kan bytte deg til en annen leverandør og holder alle spillelistene i minnet mens du ser på.</string>
   <string name="iptv_settings_direct_hls">Spill av kanaler direkte</string>
   <string name="iptv_settings_direct_hls_description">Spiller av HLS-kanaler direkte fra leverandørens adresse, som når du limer inn lenken, i stedet for gjennom Nuvios lokale kopi. Prøv det hvis en kanal fryser eller hopper i Nuvio, men spiller jevnt andre steder. Reklamepauser på sammensatte kanaler som Pluto TV kan da hoppe, og gjentatte undertekster fjernes ikke lenger.</string>
   <string name="iptv_settings_rewind_standard">Noen minutter</string>

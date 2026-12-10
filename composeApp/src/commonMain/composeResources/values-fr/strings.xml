@@ -4133,6 +4133,8 @@
     <string name="iptv_tab_empty_filter">Aucune chaîne ne correspond à ce nom.</string>
     <string name="iptv_settings_rewind">Tampon de retour en arrière</string>
     <string name="iptv_settings_rewind_description">Jusqu’où tu peux revenir en arrière sur une chaîne en direct. Les tampons plus longs sont conservés sur le disque, environ 90 Mo par minute, et effacés à l’arrêt de la lecture.</string>
+    <string name="iptv_settings_other_playlists">Essayer les autres playlists</string>
+    <string name="iptv_settings_other_playlists_description">Quand une chaîne échoue, continue avec la même chaîne depuis une autre de tes playlists et affiche ces copies sous Sources dans le lecteur. Cela peut te faire passer chez un autre fournisseur et garde toutes tes playlists en mémoire pendant la lecture.</string>
     <string name="iptv_settings_direct_hls">Lire les chaînes directement</string>
     <string name="iptv_settings_direct_hls_description">Lit les chaînes HLS depuis l’adresse du fournisseur, comme en collant le lien, au lieu de passer par la copie locale de Nuvio. Essaie-le si une chaîne se fige ou saute dans Nuvio mais passe sans souci ailleurs. Les coupures pub des chaînes assemblées comme Pluto TV peuvent alors sauter, et les sous-titres répétés ne sont plus retirés.</string>
     <string name="iptv_settings_rewind_standard">Quelques minutes</string>

@@ -4128,6 +4128,8 @@
   <string name="iptv_tab_empty_filter">Bu ada uyan kanal yok.</string>
   <string name="iptv_settings_rewind">Geri sarma arabelleği</string>
   <string name="iptv_settings_rewind_description">Canlı bir kanalı ne kadar geriye sarabileceğin. Daha uzun arabellekler diskte tutulur, dakika başına yaklaşık 90 MB, ve oynatma durunca temizlenir.</string>
+  <string name="iptv_settings_other_playlists">Diğer listeleri dene</string>
+  <string name="iptv_settings_other_playlists_description">Bir kanal açılmadığında aynı kanalla başka bir listenizden devam eder ve bu kopyaları oynatıcıda Kaynaklar altında gösterir. Sizi başka bir sağlayıcıya geçirebilir ve izlerken tüm listelerinizi bellekte tutar.</string>
   <string name="iptv_settings_direct_hls">Kanalları doğrudan oynat</string>
   <string name="iptv_settings_direct_hls_description">HLS kanallarını Nuvio'nun yerel kopyası yerine, bağlantıyı yapıştırdığında olduğu gibi doğrudan sağlayıcının adresinden oynatır. Bir kanal Nuvio'da donuyor veya atlıyor ama başka yerde akıcı oynuyorsa dene. Pluto TV gibi birleştirilmiş kanallarda reklam araları atlayabilir ve tekrarlanan altyazılar artık kaldırılmaz.</string>
   <string name="iptv_settings_rewind_standard">Birkaç dakika</string>

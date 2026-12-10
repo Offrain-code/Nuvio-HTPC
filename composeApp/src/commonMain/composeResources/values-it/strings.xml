@@ -4131,6 +4131,8 @@
   <string name="iptv_tab_empty_filter">Nessun canale corrisponde a questo nome.</string>
   <string name="iptv_settings_rewind">Buffer di riavvolgimento</string>
   <string name="iptv_settings_rewind_description">Quanto indietro puoi riavvolgere un canale in diretta. I buffer più lunghi vengono salvati su disco, circa 90 MB al minuto, e cancellati quando la riproduzione si interrompe.</string>
+  <string name="iptv_settings_other_playlists">Prova le altre playlist</string>
+  <string name="iptv_settings_other_playlists_description">Quando un canale non funziona, continua con lo stesso canale da un’altra delle tue playlist ed elenca queste copie in Sorgenti nel player. Può passarti a un altro fornitore e tiene tutte le playlist in memoria mentre guardi.</string>
   <string name="iptv_settings_direct_hls">Riproduci i canali direttamente</string>
   <string name="iptv_settings_direct_hls_description">Riproduce i canali HLS dall’indirizzo del fornitore, come quando incolli il link, invece che tramite la copia locale di Nuvio. Provalo se un canale si blocca o salta in Nuvio ma altrove va fluido. Le pause pubblicitarie dei canali assemblati come Pluto TV possono allora saltare, e i sottotitoli ripetuti non vengono più rimossi.</string>
   <string name="iptv_settings_rewind_standard">Qualche minuto</string>

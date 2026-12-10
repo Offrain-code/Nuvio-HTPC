@@ -4285,6 +4285,8 @@
     <string name="iptv_tab_empty_filter">No channels match that name.</string>
     <string name="iptv_settings_rewind">Rewind buffer</string>
     <string name="iptv_settings_rewind_description">How far back you can rewind a live channel. Longer buffers are kept on disk, about 90 MB per minute, and cleared when playback stops.</string>
+    <string name="iptv_settings_other_playlists">Try other playlists</string>
+    <string name="iptv_settings_other_playlists_description">When a channel fails, carries on with the same channel from another of your playlists, and lists those copies under Sources in the player. This can switch you to another provider, and keeps all your playlists in memory while you watch.</string>
     <string name="iptv_settings_direct_hls">Play channels directly</string>
     <string name="iptv_settings_direct_hls_description">Plays HLS channels from the provider's own address, as pasting the link does, instead of through Nuvio's local copy. Try it if a channel freezes or jumps in Nuvio but plays smoothly elsewhere. Ad breaks on joined-up channels such as Pluto TV can then jump, and repeated subtitles are no longer removed.</string>
     <string name="iptv_settings_rewind_standard">A few minutes</string>

@@ -4262,6 +4262,8 @@
     <string name="iptv_tab_empty_filter">Нет каналов с таким названием.</string>
     <string name="iptv_settings_rewind">Буфер перемотки</string>
     <string name="iptv_settings_rewind_description">Насколько назад можно перемотать прямой эфир. Более длинные буферы хранятся на диске, около 90 МБ в минуту, и очищаются при остановке воспроизведения.</string>
+    <string name="iptv_settings_other_playlists">Пробовать другие плейлисты</string>
+    <string name="iptv_settings_other_playlists_description">Если канал не работает, воспроизведение продолжится с того же канала из другого вашего плейлиста, а эти копии появятся в плеере в разделе «Источники». Это может переключить вас на другого провайдера, и все плейлисты остаются в памяти во время просмотра.</string>
     <string name="iptv_settings_direct_hls">Воспроизводить каналы напрямую</string>
     <string name="iptv_settings_direct_hls_description">Воспроизводит HLS-каналы прямо с адреса провайдера, как при вставке ссылки, а не через локальную копию Nuvio. Попробуйте, если канал в Nuvio зависает или перескакивает, а в других плеерах идёт плавно. Рекламные паузы на склеенных каналах, таких как Pluto TV, тогда могут перескакивать, а повторяющиеся субтитры больше не удаляются.</string>
     <string name="iptv_settings_rewind_standard">Несколько минут</string>

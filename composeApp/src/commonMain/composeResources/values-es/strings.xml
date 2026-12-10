@@ -4133,6 +4133,8 @@
     <string name="iptv_tab_empty_filter">Ningún canal coincide con ese nombre.</string>
     <string name="iptv_settings_rewind">Búfer de retroceso</string>
     <string name="iptv_settings_rewind_description">Cuánto puedes retroceder en un canal en vivo. Los búferes más largos se guardan en disco, unos 90 MB por minuto, y se borran al detener la reproducción.</string>
+    <string name="iptv_settings_other_playlists">Probar otras listas</string>
+    <string name="iptv_settings_other_playlists_description">Cuando un canal falla, sigue con el mismo canal de otra de tus listas y muestra esas copias en Fuentes, en el reproductor. Puede cambiarte a otro proveedor y mantiene todas tus listas en memoria mientras ves un canal.</string>
     <string name="iptv_settings_direct_hls">Reproducir canales directamente</string>
     <string name="iptv_settings_direct_hls_description">Reproduce los canales HLS desde la dirección del proveedor, como al pegar el enlace, en lugar de a través de la copia local de Nuvio. Pruébalo si un canal se congela o salta en Nuvio pero va fluido en otros reproductores. Las pausas publicitarias en canales empalmados como Pluto TV pueden saltar, y los subtítulos repetidos ya no se eliminan.</string>
     <string name="iptv_settings_rewind_standard">Unos minutos</string>
